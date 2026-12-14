@@ -948,34 +948,37 @@ private fun QuranKhatmPage(navy: Color, gold: Color) {
                     validationMessage = "عدد کل صفحات بیش از حد مجاز است."
                 else -> {
                     val update = QuranKhatmCoverage.addRange(coveredPages, from, to)
-                    prefs.edit()
+                    val overlap = (to - from + 1) - update.newlyCoveredPages
+                    val nextTotalPages = totalPages + (to - from + 1)
+                    val nextCompletedKhatms = completedKhatms + if (update.completed) 1 else 0
+                    val line = "${reader.ifBlank { "قاری گرامی" }} | صفحات $from تا $to | ${dedication.ifBlank { "به نیابت از همه شهدا" }} | ${update.newlyCoveredPages} صفحه یکتا"
+                    val nextRecords = listOf(line, records).filter { it.isNotBlank() }.take(30).joinToString("\n")
+                    val saved = prefs.edit()
                         .putInt("undo_total_pages", totalPages)
                         .putString("undo_records", records)
                         .putStringSet("undo_covered_pages", coveredPages.map { it.toString() }.toSet())
                         .putInt("undo_completed_khatms", completedKhatms)
-                        .apply()
-                    totalPages += to - from + 1
-                    coveredPages = update.coveredPages
-                    if (update.completed) completedKhatms += 1
-                    val overlap = (to - from + 1) - update.newlyCoveredPages
-                    val line = "${reader.ifBlank { "قاری گرامی" }} | صفحات $from تا $to | ${dedication.ifBlank { "به نیابت از همه شهدا" }} | ${update.newlyCoveredPages} صفحه یکتا"
-                    records = listOf(line, records).filter { it.isNotBlank() }.take(30).joinToString("\n")
-                    val saved = prefs.edit()
-                        .putInt("total_pages", totalPages)
-                        .putInt("completed_khatms", completedKhatms)
-                        .putStringSet("covered_pages", coveredPages.map { it.toString() }.toSet())
-                        .putString("records", records)
+                        .putInt("total_pages", nextTotalPages)
+                        .putInt("completed_khatms", nextCompletedKhatms)
+                        .putStringSet("covered_pages", update.coveredPages.map { it.toString() }.toSet())
+                        .putString("records", nextRecords)
                         .commit()
-                    canUndo = true
-                    startPage = ""
-                    endPage = ""
-                    validationMessage = if (!saved) {
-                        "ثبت در حافظه دستگاه ناموفق بود؛ لطفاً فضای ذخیره‌سازی را بررسی کنید."
-                    } else if (update.completed) {
-                        "ثبت شد؛ با تکمیل پوشش هر ۶۰۴ صفحه، یک ختم کامل ثبت و دور بعد آغاز شد."
+                    if (saved) {
+                        totalPages = nextTotalPages
+                        completedKhatms = nextCompletedKhatms
+                        coveredPages = update.coveredPages
+                        records = nextRecords
+                        canUndo = true
+                        startPage = ""
+                        endPage = ""
+                        validationMessage = if (update.completed) {
+                            "ثبت شد؛ با تکمیل پوشش هر ۶۰۴ صفحه، یک ختم کامل ثبت و دور بعد آغاز شد."
+                        } else {
+                            "ثبت شد؛ ${update.newlyCoveredPages} صفحه جدید به پوشش اضافه شد" +
+                                if (overlap > 0) " و $overlap صفحه قبلاً پوشش داده شده بود." else "."
+                        }
                     } else {
-                        "ثبت شد؛ ${update.newlyCoveredPages} صفحه جدید به پوشش اضافه شد" +
-                            if (overlap > 0) " و $overlap صفحه قبلاً پوشش داده شده بود." else "."
+                        validationMessage = "ثبت در حافظه دستگاه ناموفق بود؛ اطلاعات قبلی تغییر نکرد."
                     }
                 }
             }
