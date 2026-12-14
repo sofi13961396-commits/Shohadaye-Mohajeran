@@ -25,6 +25,46 @@ private data class WarHistoryCategory(
     val detail: String
 )
 
+private data class VerifiedWarMilestone(
+    val date: String,
+    val title: String,
+    val summary: String,
+    val source: String
+)
+
+private val verifiedWarMilestones = listOf(
+    VerifiedWarMilestone(
+        "۲۲ سپتامبر ۱۹۸۰",
+        "آغاز جنگ ایران و عراق",
+        "دانشنامه ایرانیکا آغاز جنگ را با تهاجم عراق به ایران در این تاریخ ثبت کرده است.",
+        "دانشنامه ایرانیکا، مدخل جنگ ایران و عراق"
+    ),
+    VerifiedWarMilestone(
+        "۲۸ سپتامبر ۱۹۸۰",
+        "قطعنامه ۴۷۹ شورای امنیت",
+        "شورای امنیت از دو کشور خواست فوراً از ادامه استفاده از زور خودداری کنند و اختلاف را از راه مسالمت‌آمیز پیگیری کنند.",
+        "دانشنامه ایرانیکا، بخش واکنش بین‌المللی"
+    ),
+    VerifiedWarMilestone(
+        "۲۰ ژوئیه ۱۹۸۷",
+        "تصویب قطعنامه ۵۹۸",
+        "شورای امنیت سازمان ملل قطعنامه ۵۹۸ را با هدف پایان دادن به اقدامات نظامی تصویب کرد.",
+        "سازمان ملل، پیشینه گروه ناظران نظامی ایران و عراق"
+    ),
+    VerifiedWarMilestone(
+        "۱۷ اوت ۱۹۸۸",
+        "اعلام پذیرش قطعنامه ۵۹۸ از سوی ایران",
+        "بر اساس گزارش سازمان ملل، ایران پذیرش رسمی قطعنامه را در این تاریخ به دبیرکل اطلاع داد.",
+        "سازمان ملل، پیشینه گروه ناظران نظامی ایران و عراق"
+    ),
+    VerifiedWarMilestone(
+        "۲۰ اوت ۱۹۸۸",
+        "برقراری آتش‌بس",
+        "آتش‌بس رسمی برقرار شد و گروه ناظران نظامی سازمان ملل برای نظارت بر توقف مخاصمات و عقب‌نشینی نیروها مستقر شد.",
+        "سازمان ملل، UNIIMOG"
+    )
+)
+
 @Composable
 fun WarHistoryPage(navy: Color, gold: Color) {
     val categories = listOf(
@@ -75,6 +115,30 @@ fun WarHistoryPage(navy: Color, gold: Color) {
             Text("موضوعات دانشنامه", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    Text("گاه‌شمار مستند اولیه", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("تاریخ‌ها میلادی هستند تا پیش از تطبیق تقویمی، تبدیل نادرست نمایش داده نشود.", color = Color.Gray, fontSize = 10.sp)
+                    Spacer(Modifier.height(6.dp))
+                }
+                items(verifiedWarMilestones) { event ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(13.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End) {
+                            Text(event.date, color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(event.title, color = navy, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(event.summary, color = Color.DarkGray, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
+                            Spacer(Modifier.height(5.dp))
+                            Text("منبع: ${event.source}", color = Color(0xFF64748B), fontSize = 9.sp, textAlign = TextAlign.Right)
+                        }
+                    }
+                }
+                item {
+                    Spacer(Modifier.height(4.dp))
+                    Text("دسته‌بندی‌های دانشنامه", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
                 items(filtered) { item ->
                     Row(
                         Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(14.dp))
