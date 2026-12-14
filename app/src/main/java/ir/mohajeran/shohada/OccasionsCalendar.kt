@@ -25,7 +25,7 @@ import java.util.Date
 import java.util.Locale
 
 
-private fun String.toPersianDigits(): String = map { char -> "۰۱۲۳۴۵۶۷۸۹"[char.digitToIntOrNull() ?: -1].takeIf { char.isDigit() } ?: char }.joinToString("")
+private fun String.toPersianDigits(): String = map { char -> if (char.isDigit()) "۰۱۲۳۴۵۶۷۸۹"[char.digitToInt()] else char }.joinToString("")
 
 private data class ApprovedOccasionDate(
     val date: String,
