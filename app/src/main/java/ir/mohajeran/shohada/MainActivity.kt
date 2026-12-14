@@ -300,6 +300,7 @@ private fun MemorialApp() {
     val settingsPrefs = remember { context.getSharedPreferences("memorial_settings", android.content.Context.MODE_PRIVATE) }
     var darkMode by remember { mutableStateOf(settingsPrefs.getBoolean("dark_mode_preference", false)) }
     var fontScale by remember { mutableFloatStateOf(settingsPrefs.getFloat("font_scale", 1f)) }
+    var persianDigits by remember { mutableStateOf(settingsPrefs.getBoolean("persian_digits", true)) }
     val favoritesPrefs = remember { context.getSharedPreferences("martyr_favorites", android.content.Context.MODE_PRIVATE) }
     var favoriteIds by remember {
         mutableStateOf(favoritesPrefs.getStringSet("ids", emptySet())?.toSet() ?: emptySet())
@@ -472,11 +473,11 @@ private fun MemorialApp() {
                     Header(navy, gold, page != "خانه", onBack = { returnToPreviousPage() }, onHome = { returnHome() })
                     when (page) {
                         "خانه" -> HomePage(navy, gold, cream, onNavigate = { navigateTo(it) })
-                        "شهدا" -> MartyrsPage(navy, query, favoriteIds, onQuery = { query = it }, onSelect = { selected = it }, onToggleFavorite = { toggleFavorite(it) })
-                        "ختم قرآن" -> QuranKhatmPage(navy, gold)
+                        "شهدا" -> MartyrsPage(navy, query, favoriteIds, persianDigits, onQuery = { query = it }, onSelect = { selected = it }, onToggleFavorite = { toggleFavorite(it) })
+                        "ختم قرآن" -> QuranKhatmPage(navy, gold, persianDigits)
                         "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
-                        "تنظیمات" -> SettingsPage(navy, gold, darkMode, { value -> darkMode = value; settingsPrefs.edit().putBoolean("dark_mode_preference", value).apply() }, fontScale, { value -> fontScale = value; settingsPrefs.edit().putFloat("font_scale", value).apply() })
+                        "تنظیمات" -> SettingsPage(navy, gold, darkMode, { value -> darkMode = value; settingsPrefs.edit().putBoolean("dark_mode_preference", value).apply() }, fontScale, { value -> fontScale = value; settingsPrefs.edit().putFloat("font_scale", value).apply() }, persianDigits, { value -> persianDigits = value; settingsPrefs.edit().putBoolean("persian_digits", value).apply() })
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold) { navigateTo("افزودن عکس برای بررسی") }
                         "افزودن عکس برای بررسی" -> LocalEvidenceQueuePage(title = "ارسال عکس برای بررسی", description = "عکس‌ها فقط در صف محلی این گوشی ثبت می‌شوند. تا زمان احراز ارتباط با مهاجران، منبع و اجازه انتشار، در گالری عمومی نمایش داده نمی‌شوند.", preferenceName = "gallery_local_queue", mimeTypes = arrayOf("image/*"), navy = navy, gold = gold, emptyText = "هنوز عکسی برای بررسی انتخاب نشده است.")
@@ -499,7 +500,7 @@ private fun MemorialApp() {
 }
 
 @Composable
-private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, fontScale: Float, onFontScaleChange: (Float) -> Unit) {
+private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, fontScale: Float, onFontScaleChange: (Float) -> Unit, persianDigits: Boolean, onPersianDigitsChange: (Boolean) -> Unit) {
     val context = LocalContext.current
     var backupPassword by remember { mutableStateOf("") }
     var backupDialog by remember { mutableStateOf("") }
@@ -532,7 +533,6 @@ private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkMode
     var occasionAlerts by remember { mutableStateOf(prefs.getBoolean("occasion_alerts", true)) }
     var anniversaryAlerts by remember { mutableStateOf(prefs.getBoolean("anniversary_alerts", true)) }
     var contentAlerts by remember { mutableStateOf(prefs.getBoolean("content_alerts", false)) }
-    var persianDigits by remember { mutableStateOf(prefs.getBoolean("persian_digits", true)) }
     var mobileDataAllowed by remember { mutableStateOf(prefs.getBoolean("mobile_data_downloads", false)) }
     var anonymousDefault by remember { mutableStateOf(prefs.getBoolean("anonymous_default", false)) }
     Column(
@@ -544,17 +544,14 @@ private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkMode
         Spacer(Modifier.height(14.dp))
         SettingsGroup("ظاهر و نمایش", navy) {
             SettingsSwitch("حالت شب", "تغییر پوسته در همه بخش‌های اصلی برنامه.", darkMode, onDarkModeChange)
-            SettingsSwitch("استفاده از ارقام فارسی", "برای نمایش تاریخ‌ها و اعداد در بخش‌های پشتیبانی‌شده.", persianDigits) {
-                persianDigits = it; prefs.edit().putBoolean("persian_digits", it).apply()
-            }
+            SettingsSwitch("استفاده از ارقام فارسی", "نمایش شمارنده‌ها و آمار با رقم‌های فارسی در بخش‌های پشتیبانی‌شده.", persianDigits, onPersianDigitsChange)
             Text("اندازه نوشته: ${(fontScale * 100).toInt()}٪", color = navy, fontWeight = FontWeight.SemiBold)
             Slider(value = fontScale, onValueChange = onFontScaleChange, valueRange = 0.85f..1.25f)
             Text("اندازه قلم روی متن‌های برنامه اعمال می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
             OutlinedButton(onClick = {
                 onDarkModeChange(false)
                 onFontScaleChange(1f)
-                persianDigits = true
-                prefs.edit().putBoolean("persian_digits", true).apply()
+                onPersianDigitsChange(true)
             }, modifier = Modifier.fillMaxWidth()) { Text("بازگردانی تنظیمات ظاهری به حالت پیش‌فرض") }
         }
         SettingsGroup("اعلان‌ها", navy) {
@@ -801,6 +798,11 @@ private fun SectionCard(title: String, body: String) {
     }
 }
 
+private fun displayDigits(value: String, enabled: Boolean): String {
+    if (!enabled) return value
+    return value.map { char -> if (char in '0'..'9') "۰۱۲۳۴۵۶۷۸۹"[char - '0'] else char }.joinToString("")
+}
+
 private fun normalizeSearchText(value: String): String {
     return value
         .lowercase()
@@ -820,6 +822,7 @@ private fun MartyrsPage(
     navy: Color,
     query: String,
     favoriteIds: Set<String>,
+    persianDigits: Boolean,
     onQuery: (String) -> Unit,
     onSelect: (Martyr) -> Unit,
     onToggleFavorite: (String) -> Unit
@@ -902,7 +905,7 @@ private fun MartyrsPage(
                 FilterChip(selected = activeFilter == filter, onClick = { activeFilter = filter }, label = { Text(filter, fontSize = 10.sp) })
             }
         }
-        Text(filtered.size.toString() + " پرونده", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Text(displayDigits(filtered.size.toString(), persianDigits) + " پرونده", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Text("ذخیره‌شده روی همین گوشی: ${favoriteIds.size} شهید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(6.dp))
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -969,7 +972,7 @@ private fun MartyrsPage(
 
 
 @Composable
-private fun QuranKhatmPage(navy: Color, gold: Color) {
+private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("quran_khatm_local", android.content.Context.MODE_PRIVATE) }
     var reader by remember { mutableStateOf("") }
@@ -1001,19 +1004,19 @@ private fun QuranKhatmPage(navy: Color, gold: Color) {
         Spacer(Modifier.height(14.dp))
         SectionCard("نیت و هدف", "هر فرد می‌تواند بخشی از قرآن را بخواند و ثواب آن را به نیابت از یک شهید یا همه شهدای مهاجران هدیه کند. برای جلوگیری از دوباره‌شماری، شماره صفحه آغاز و پایان ثبت می‌شود.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatCard(completedKhatms.toString(), "ختم کاملِ پوشش‌شده", Modifier.weight(1f), navy)
-            StatCard(totalPages.toString(), "صفحه تلاوت تجمیعی", Modifier.weight(1f), navy)
+            StatCard(displayDigits(completedKhatms.toString(), persianDigits), "ختم کاملِ پوشش‌شده", Modifier.weight(1f), navy)
+            StatCard(displayDigits(totalPages.toString(), persianDigits), "صفحه تلاوت تجمیعی", Modifier.weight(1f), navy)
         }
-        Text("پوشش ختم جاری: ${coveredPages.size} از ۶۰۴ صفحه یکتا", color = navy, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Text("پوشش ختم جاری: ${displayDigits(coveredPages.size.toString(), persianDigits)} از ${displayDigits("604", persianDigits)} صفحه یکتا", color = navy, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         LinearProgressIndicator(progress = coveredPages.size / 604f, modifier = Modifier.fillMaxWidth(), color = gold)
-        Text("صفحات باقی‌مانده برای تکمیل این دور: $remaining", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-        Text("پیشرفت این دور: ${(coveredPages.size * 100f / QuranKhatmCoverage.PAGE_COUNT).toInt()}٪", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text("صفحات باقی‌مانده برای تکمیل این دور: ${displayDigits(remaining.toString(), persianDigits)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+        Text("پیشرفت این دور: ${displayDigits((coveredPages.size * 100f / QuranKhatmCoverage.PAGE_COUNT).toInt().toString(), persianDigits)}٪", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         if (nextSuggestedStart > 0) {
             OutlinedButton(onClick = {
                 startPage = nextSuggestedStart.toString()
                 endPage = minOf(nextSuggestedStart + 19, QuranKhatmCoverage.PAGE_COUNT).toString()
                 validationMessage = ""
-            }, modifier = Modifier.fillMaxWidth()) { Text("انتخاب ۲۰ صفحه بعدی از صفحه $nextSuggestedStart") }
+            }, modifier = Modifier.fillMaxWidth()) { Text("انتخاب ۲۰ صفحه بعدی از صفحه ${displayDigits(nextSuggestedStart.toString(), persianDigits)}") }
         } else {
             SectionCard("آفرین؛ این دور کامل شد", "تمام ۶۰۴ صفحه یکتا پوشش داده شده است. ثبت بعدی در دور تازه محاسبه می‌شود.")
         }
