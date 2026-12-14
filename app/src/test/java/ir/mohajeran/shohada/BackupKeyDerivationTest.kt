@@ -36,7 +36,6 @@ class BackupKeyDerivationTest {
     fun rejectsZeroIterations() {
         BackupKeyDerivation.derive("password", byteArrayOf(1), 0, 32)
     }
-}
 
     @Test(expected = IllegalArgumentException::class)
     fun rejectsEmptySalt() {
@@ -47,3 +46,4 @@ class BackupKeyDerivationTest {
     fun rejectsKeyLongerThanSha256Digest() {
         BackupKeyDerivation.derive("password", byteArrayOf(1), 1, 33)
     }
+}
