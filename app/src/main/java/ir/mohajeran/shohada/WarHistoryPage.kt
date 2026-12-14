@@ -1,5 +1,6 @@
 package ir.mohajeran.shohada
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -110,6 +111,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
     )
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<WarHistoryCategory?>(null) }
+    BackHandler(enabled = selected != null) { selected = null }
     val filtered = categories.filter {
         it.title.contains(query.trim(), true) || it.subtitle.contains(query.trim(), true)
     }
