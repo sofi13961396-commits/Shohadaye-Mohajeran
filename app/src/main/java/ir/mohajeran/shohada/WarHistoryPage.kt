@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
@@ -114,11 +115,32 @@ fun WarHistoryPage(navy: Color, gold: Color) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Color(0xFFF7F4EC)).padding(16.dp),
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFE9E3D7), Color(0xFFF8F6F0), Color(0xFFE5EAF0)))).padding(16.dp),
         horizontalAlignment = Alignment.End
     ) {
-        Text("دانشنامه دفاع مقدس", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("تاریخ جنگ هشت‌ساله؛ دسته‌بندی‌شده و منبع‌محور", color = Color.Gray, fontSize = 12.sp)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = navy),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().background(
+                    Brush.linearGradient(listOf(Color(0xFF142638), Color(0xFF29465B), Color(0xFF142638)))
+                ).padding(20.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                Text("گنجینه تاریخ و ایثار", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("دانشنامه دفاع مقدس", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                Text("روایت مستند جنگ هشت‌ساله؛ از آغاز تا آتش‌بس", color = Color.White.copy(alpha = .88f), fontSize = 11.sp)
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("تاریخ | اسناد | عملیات‌ها", color = gold, fontSize = 10.sp)
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Default.AccountBalance, contentDescription = null, tint = gold, modifier = Modifier.size(28.dp))
+                }
+            }
+        }
         Spacer(Modifier.height(12.dp))
         Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(14.dp)) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top) {
