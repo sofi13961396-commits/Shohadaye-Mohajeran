@@ -648,7 +648,7 @@ private fun SettingsSwitch(title: String, subtitle: String, checked: Boolean, on
 
 @Composable
 private fun Header(navy: Color, gold: Color, showNavigation: Boolean, onBack: () -> Unit, onHome: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(navy).padding(horizontal = 16.dp, vertical = 13.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.fillMaxWidth().background(Color(0xFF142638)).padding(horizontal = 16.dp, vertical = 13.dp), horizontalAlignment = Alignment.End) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 Text("یادمان و آرشیو دیجیتال", color = gold, fontSize = 11.sp)
@@ -709,13 +709,13 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item {
-            Column(Modifier.fillMaxWidth().background(navy, RoundedCornerShape(18.dp)).padding(18.dp), horizontalAlignment = Alignment.End) {
+            Column(Modifier.fillMaxWidth().background(Color(0xFF142638), RoundedCornerShape(18.dp)).padding(18.dp), horizontalAlignment = Alignment.End) {
                 Text("به یاد ۵۸ شهید مهاجران", color = gold, fontSize = 13.sp)
                 Text("روایت زندگی، ایثار و خاطره", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text("یک آرشیو محلی، مستند و ماندگار برای نسل‌های آینده", color = Color.White.copy(alpha = .8f), fontSize = 12.sp)
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = { onNavigate("شهدا") }, colors = ButtonDefaults.buttonColors(containerColor = gold)) {
-                    Text("مشاهده فهرست شهدا", color = navy)
+                    Text("مشاهده فهرست شهدا", color = Color(0xFF142638))
                 }
             }
         }
@@ -752,7 +752,7 @@ private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onOpen() },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = navy),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
@@ -861,7 +861,7 @@ private fun MartyrsPage(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = navy),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End) {
@@ -1089,7 +1089,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                     }
                 }
             }
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = navy)) {
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))) {
             Text("ثبت بازه صفحات قرائت‌شده", color = Color.White)
         }
         if (canUndo) {
@@ -1151,7 +1151,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = navy),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Box(Modifier.fillMaxWidth()) {
@@ -1577,7 +1577,7 @@ private fun LocalEvidenceQueuePage(
         Button(
             onClick = { picker.launch(mimeTypes) },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = navy)
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))
         ) {
             Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
             Spacer(Modifier.width(6.dp))
@@ -1745,7 +1745,7 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = navy)
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))
                 ) { Text("ذخیره پیش‌نویس روی گوشی", color = Color.White) }
                 if (feedback.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
