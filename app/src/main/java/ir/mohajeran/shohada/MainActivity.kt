@@ -119,12 +119,96 @@ private fun MemorialApp() {
                         "ختم قرآن" -> QuranKhatmPage(navy, gold)
                         "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
+                        "تنظیمات" -> SettingsPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold)
                         "اسناد" -> DocumentsPage(navy, gold)
                         else -> AboutPage(navy, gold)
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsPage(navy: Color, gold: Color) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("memorial_settings", android.content.Context.MODE_PRIVATE) }
+    var darkMode by remember { mutableStateOf(prefs.getBoolean("dark_mode_preference", false)) }
+    var occasionAlerts by remember { mutableStateOf(prefs.getBoolean("occasion_alerts", true)) }
+    var anniversaryAlerts by remember { mutableStateOf(prefs.getBoolean("anniversary_alerts", true)) }
+    var contentAlerts by remember { mutableStateOf(prefs.getBoolean("content_alerts", false)) }
+    var persianDigits by remember { mutableStateOf(prefs.getBoolean("persian_digits", true)) }
+    var wifiOnly by remember { mutableStateOf(prefs.getBoolean("wifi_only_downloads", true)) }
+    var anonymousDefault by remember { mutableStateOf(prefs.getBoolean("anonymous_default", false)) }
+    var fontScale by remember { mutableFloatStateOf(prefs.getFloat("font_scale", 1f)) }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Text("تنظیمات برنامه", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("انتخاب‌های این صفحه فعلاً روی همین دستگاه ذخیره می‌شوند.", color = Color.Gray, fontSize = 12.sp)
+        Spacer(Modifier.height(14.dp))
+        SettingsGroup("ظاهر و نمایش", navy) {
+            SettingsSwitch("ترجیح حالت تاریک", "ذخیره انتخاب حالت تاریک؛ اعمال سراسری پوسته در مرحله بعد تکمیل می‌شود.", darkMode) {
+                darkMode = it; prefs.edit().putBoolean("dark_mode_preference", it).apply()
+            }
+            SettingsSwitch("استفاده از ارقام فارسی", "برای نمایش تاریخ‌ها و اعداد در بخش‌های پشتیبانی‌شده.", persianDigits) {
+                persianDigits = it; prefs.edit().putBoolean("persian_digits", it).apply()
+            }
+            Text("اندازه نوشته: ${(fontScale * 100).toInt()}٪", color = navy, fontWeight = FontWeight.SemiBold)
+            Slider(value = fontScale, onValueChange = { fontScale = it }, onValueChangeFinished = {
+                prefs.edit().putFloat("font_scale", fontScale).apply()
+            }, valueRange = 0.85f..1.25f)
+            Text("ذخیره اندازه انتخابی؛ اعمال سراسری متن‌ها در به‌روزرسانی بعدی انجام می‌شود.", color = Color.Gray, fontSize = 10.sp)
+        }
+        SettingsGroup("اعلان‌ها", navy) {
+            SettingsSwitch("مناسبت‌های مذهبی و ملی", "ترجیح دریافت یادآوری مناسبت‌ها.", occasionAlerts) {
+                occasionAlerts = it; prefs.edit().putBoolean("occasion_alerts", it).apply()
+            }
+            SettingsSwitch("سالگرد شهدا", "ترجیح یادآوری سالگردهای تأییدشده.", anniversaryAlerts) {
+                anniversaryAlerts = it; prefs.edit().putBoolean("anniversary_alerts", it).apply()
+            }
+            SettingsSwitch("محتوای تازه برنامه", "ترجیح اطلاع از انتشار محتوای جدید.", contentAlerts) {
+                contentAlerts = it; prefs.edit().putBoolean("content_alerts", it).apply()
+            }
+            Text("توجه: این گزینه‌ها ترجیحات شما را ذخیره می‌کنند؛ سامانه زمان‌بندی و ارسال اعلان هنوز متصل نشده است.", color = Color(0xFF8A6428), fontSize = 11.sp)
+        }
+        SettingsGroup("ذخیره‌سازی و مشارکت", navy) {
+            SettingsSwitch("دانلود فقط با Wi-Fi", "ترجیح مصرف کمتر اینترنت همراه.", wifiOnly) {
+                wifiOnly = it; prefs.edit().putBoolean("wifi_only_downloads", it).apply()
+            }
+            SettingsSwitch("ناشناس بودن به‌صورت پیش‌فرض", "برای فرم‌های مشارکت آینده؛ هر ارسال همچنان نیازمند رضایت و بررسی است.", anonymousDefault) {
+                anonymousDefault = it; prefs.edit().putBoolean("anonymous_default", it).apply()
+            }
+        }
+        SettingsGroup("حریم خصوصی", navy) {
+            Text("اطلاعات تنظیمات در حافظه محلی برنامه ذخیره می‌شود. حساب کاربری، همگام‌سازی ابری و پشتیبان رمزگذاری‌شده هنوز راه‌اندازی نشده‌اند.", color = Color.Gray, fontSize = 12.sp, lineHeight = 21.sp)
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("نسخه اولیه تنظیمات — برخی گزینه‌ها تا اتصال قابلیت مربوطه فقط به‌عنوان ترجیح ذخیره می‌شوند.", color = Color.Gray, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun SettingsGroup(title: String, navy: Color, content: @Composable ColumnScope.() -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
+            Text(title, color = navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SettingsSwitch(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+            Text(title, color = Color(0xFF142638), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text(subtitle, color = Color.Gray, fontSize = 10.sp, lineHeight = 16.sp)
         }
     }
 }
@@ -171,6 +255,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها با اطلاعات مستند", Icons.Default.Map, navy) { onNavigate("اسناد") } }
         item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("اسناد") } }
         item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("اسناد") } }
+        item { MenuCard("تنظیمات برنامه", "ظاهر، اعلان‌ها، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
         item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
     }
 }
