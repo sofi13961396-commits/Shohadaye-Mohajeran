@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -64,8 +65,8 @@ private fun MemorialApp() {
     val navy = Color(0xFF142638)
     val gold = Color(0xFFC6A45B)
     val cream = Color(0xFFF7F4EC)
-    val pages = listOf("خانه", "شهدا", "گالری", "اسناد", "درباره")
-    val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.PhotoLibrary, Icons.Default.Description, Icons.Default.Info)
+    val pages = listOf("خانه", "شهدا", "ختم قرآن", "گالری", "اسناد", "درباره")
+    val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.MenuBook, Icons.Default.PhotoLibrary, Icons.Default.Description, Icons.Default.Info)
 
     MaterialTheme(colorScheme = lightColorScheme(primary = navy, secondary = gold, background = cream, surface = Color.White)) {
         if (selected != null) {
@@ -114,6 +115,7 @@ private fun MemorialApp() {
                     when (page) {
                         "خانه" -> HomePage(navy, gold, cream, onNavigate = { page = it })
                         "شهدا" -> MartyrsPage(navy, query, onQuery = { query = it }, onSelect = { selected = it })
+                        "ختم قرآن" -> QuranKhatmPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold)
                         "اسناد" -> DocumentsPage(navy, gold)
                         else -> AboutPage(navy, gold)
@@ -154,6 +156,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         } }
         item { Text("بخش‌های یادمان", color = navy, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End) }
         item { MenuCard("فهرست شهدا", "جست‌وجو و مشاهده پرونده ۵۸ شهید", Icons.Default.Groups, navy) { onNavigate("شهدا") } }
+        item { MenuCard("ختم قرآن به نیابت از شهدا", "مشارکت در قرائت و ثبت صفحات خوانده‌شده", Icons.Default.MenuBook, navy) { onNavigate("ختم قرآن") } }
         item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
         item { MenuCard("وصیت‌نامه و اسناد", "دست‌نوشته‌ها، مدارک و منابع تاریخی", Icons.Default.Description, navy) { onNavigate("اسناد") } }
         item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("اسناد") } }
@@ -234,6 +237,54 @@ private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, o
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun QuranKhatmPage(navy: Color, gold: Color) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("quran_khatm_local", android.content.Context.MODE_PRIVATE) }
+    var reader by remember { mutableStateOf("") }
+    var pagesRead by remember { mutableStateOf("") }
+    var dedication by remember { mutableStateOf("به نیابت از همه شهدای مهاجران") }
+    var totalPages by remember { mutableIntStateOf(prefs.getInt("total_pages", 0)) }
+    var records by remember { mutableStateOf(prefs.getString("records", "") ?: "") }
+    val khatms = totalPages / 604
+    val remainder = totalPages % 604
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.End) {
+        Text("ختم قرآن کریم", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("قرائت هر چند صفحه، هدیه‌ای به روح شهدا", color = Color.Gray, fontSize = 12.sp)
+        Spacer(Modifier.height(14.dp))
+        SectionCard("نیت و هدف", "هر فرد می‌تواند به اندازه توان خود چند صفحه از قرآن کریم را بخواند و ثواب آن را به نیابت از یک شهید یا همه شهدای مهاجران هدیه کند.")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatCard(khatms.toString(), "ختم کامل ثبت‌شده", Modifier.weight(1f), navy)
+            StatCard(totalPages.toString(), "صفحه ثبت‌شده", Modifier.weight(1f), navy)
+        }
+        Text("پیشرفت ختم بعدی: $remainder از ۶۰۴ صفحه", color = navy, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(value = reader, onValueChange = { reader = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نام قاری (اختیاری)") })
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(value = dedication, onValueChange = { dedication = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("به نیابت از") })
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(value = pagesRead, onValueChange = { pagesRead = it.filter(Char::isDigit) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("تعداد صفحات خوانده‌شده") })
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = {
+            val count = pagesRead.toIntOrNull()
+            if (count != null && count > 0 && count <= 604) {
+                totalPages += count
+                val line = "${reader.ifBlank { "قاری گرامی" }} | $count صفحه | ${dedication.ifBlank { "به نیابت از همه شهدا" }}"
+                records = listOf(line, records).filter { it.isNotBlank() }.take(30).joinToString("\n")
+                prefs.edit().putInt("total_pages", totalPages).putString("records", records).apply()
+                pagesRead = ""
+            }
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = navy)) {
+            Text("ثبت صفحات قرائت‌شده", color = Color.White)
+        }
+        Spacer(Modifier.height(12.dp))
+        SectionCard("گزارش مشارکت", if (records.isBlank()) "هنوز قرائتی در این دستگاه ثبت نشده است." else records)
+        SectionCard("شفافیت آمار", "در این نسخه، آمار فقط روی همین دستگاه ذخیره می‌شود. برای نمایش آمار کل مشارکت‌کنندگان و ختم مشترک بین همه کاربران، باید پایگاه داده و همگام‌سازی اینترنتی به برنامه متصل شود؛ تا آن زمان آمار سراسری اعلام نمی‌شود.")
+        Text("مبنای محاسبه: هر ختم کامل برابر ۶۰۴ صفحه در نظر گرفته شده است.", color = gold, fontSize = 11.sp)
     }
 }
 
