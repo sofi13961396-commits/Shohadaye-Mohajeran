@@ -13,6 +13,8 @@ import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import javax.crypto.Mac
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -175,7 +177,14 @@ private object MemorialBackup {
     }
 
     private fun deriveKey(password: String, salt: ByteArray): SecretKeySpec {
-        // PBKDF2-HMAC-SHA256 built on Android's HmacSHA256 primitive (API 23+).
+        // Keep the original provider implementation on API 26+ so existing backup
+        // files remain readable; use the equivalent HMAC primitive on API 23-25.
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            val spec = PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_BITS)
+            return try {
+                SecretKeySpec(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded, "AES")
+            } finally { spec.clearPassword() }
+        }
         val passwordBytes = password.toByteArray(Charsets.UTF_8)
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
