@@ -137,10 +137,17 @@ private fun MemorialApp() {
                 }
                 SectionCard("وصیت‌نامه و خاطرات", "اسناد و روایت‌ها پس از تطبیق با صاحب اثر و منبع افزوده می‌شوند.")
                 Text(
-                    "مسیر پژوهش: بنیاد شهید همدان اعلام کرده وصیت‌نامه‌های شهدای استان در ۲۱ جلد تدوین شده‌اند. وجود وصیت‌نامه هر شهید در این مجموعه باید جداگانه بررسی و تطبیق شود. مشاهده گزارش ↗",
+                    "مسیر پژوهش: در آذر ۱۴۰۴ از انتشار دفتر هشتم مجموعه «وصیت‌نامه کامل شهدای استان همدان» خبر داده شد. باید نام هر شهید مهاجران در متن دفتر بررسی و با اسناد خانواده تطبیق شود؛ صرف انتشار مجموعه، اثبات وجود وصیت‌نامه هر فرد نیست. گزارش رونمایی ↗",
                     color = Color(0xFF315B78), fontSize = 11.sp, textAlign = TextAlign.End,
                     modifier = Modifier.fillMaxWidth().clickable {
-                        uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1395/03/30/1109086/%D9%88%D8%B5%DB%8C%D8%AA-%D9%86%D8%A7%D9%85%D9%87-%D8%B4%D9%87%D8%AF%D8%A7%DB%8C-%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D9%87%D9%85%D8%AF%D8%A7%D9%86-%D8%AF%D8%B1-21-%D8%AC%D9%84%D8%AF-%D8%AA%D8%AF%D9%88%DB%8C%D9%86-%D8%B4%D8%AF-%D8%B3%D8%A7%D9%85%D8%A7%D9%86%D8%AF%D9%87%DB%8C-%D8%A7%DA%A9%D8%AB%D8%B1-%DA%AF%D9%84%D8%B2%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%B4%D9%87%D8%AF%D8%A7")
+                        uriHandler.openUri("https://seraj24.ir/news-details/253849/%D9%88%DB%8C%DA%98%DA%AF%DB%8C%E2%80%8C%D9%87%D8%A7%DB%8C-%D9%81%D8%B1%D9%85%D8%A7%D9%86%D8%AF%D9%87-%D8%AC%D8%AF%DB%8C%D8%AF-%D9%87%D9%88%D8%A7%D9%81%D8%B6%D8%A7%DB%8C-%D8%B3%D9%BE%D8%A7%D9%87-%D8%A8%D9%87-%D8%B1%D9%88%D8%A7%DB%8C%D8%AA-%D9%87%D9%85%D8%B1%D8%B2%D9%85-%D9%82%D8%AF%DB%8C%D9%85%DB%8C/")
+                    }
+                )
+                Text(
+                    "پیشینه تدوین استانی: بنیاد شهید همدان در سال ۱۳۹۵ از گردآوری وصیت‌نامه‌ها در ۲۱ جلد خبر داده بود. گزارش اولیه ↗",
+                    color = Color(0xFF6C6C6C), fontSize = 10.sp, textAlign = TextAlign.End,
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1395/03/30/1109086/%D9%88%D8%B5%DB%8C%D8%AA-%D9%86%D8%A7%D9%85%D9%87-%D8%B4%D9%87%D8%AF%D8%A7%DB%8C-%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D9%87%D9%85%D8%AF%D8%A7%D9%86-%D8%AF%D8%B1-21-%D8%AC%D9%84%D8%AF-%D8%AA%D8%AF%D9%88%DB%8C%D9%86-%D8%B4%D8%AF")
                     }
                 )
                 SectionCard("تصاویر", "فقط تصاویر تأییدشده مربوط به مهاجران در این بخش قرار می‌گیرند.")
