@@ -32,6 +32,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -285,6 +286,9 @@ private fun MemorialApp() {
     var selected by remember { mutableStateOf<Martyr?>(null) }
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
+    val settingsPrefs = remember { context.getSharedPreferences("memorial_settings", android.content.Context.MODE_PRIVATE) }
+    var darkMode by remember { mutableStateOf(settingsPrefs.getBoolean("dark_mode_preference", false)) }
+    var fontScale by remember { mutableFloatStateOf(settingsPrefs.getFloat("font_scale", 1f)) }
     val favoritesPrefs = remember { context.getSharedPreferences("martyr_favorites", android.content.Context.MODE_PRIVATE) }
     var favoriteIds by remember {
         mutableStateOf(favoritesPrefs.getStringSet("ids", emptySet())?.toSet() ?: emptySet())
@@ -293,13 +297,16 @@ private fun MemorialApp() {
         favoriteIds = if (id in favoriteIds) favoriteIds - id else favoriteIds + id
         favoritesPrefs.edit().putStringSet("ids", favoriteIds.toSet()).apply()
     }
-    val navy = Color(0xFF142638)
+    val navy = if (darkMode) Color(0xFFE5D6B5) else Color(0xFF142638)
     val gold = Color(0xFFC6A45B)
-    val cream = Color(0xFFF7F4EC)
+    val cream = if (darkMode) Color(0xFF101820) else Color(0xFFF7F4EC)
+    val surface = if (darkMode) Color(0xFF1B2935) else Color.White
     val pages = listOf("خانه", "شهدا", "ختم قرآن", "گالری", "اسناد", "درباره")
     val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.MenuBook, Icons.Default.PhotoLibrary, Icons.Default.Description, Icons.Default.Info)
 
-    MaterialTheme(colorScheme = lightColorScheme(primary = navy, secondary = gold, background = cream, surface = Color.White)) {
+    val baseDensity = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * fontScale)) {
+    MaterialTheme(colorScheme = if (darkMode) darkColorScheme(primary = navy, secondary = gold, background = cream, surface = surface) else lightColorScheme(primary = navy, secondary = gold, background = cream, surface = surface)) {
         if (selected != null) {
             Column(Modifier.fillMaxSize().background(cream).verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.End) {
                 Text("بازگشت به فهرست", color = navy, modifier = Modifier.clickable { selected = null }.padding(8.dp))
@@ -410,7 +417,7 @@ private fun MemorialApp() {
                         "ختم قرآن" -> QuranKhatmPage(navy, gold)
                         "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
-                        "تنظیمات" -> SettingsPage(navy, gold)
+                        "تنظیمات" -> SettingsPage(navy, gold, darkMode, { value -> darkMode = value; settingsPrefs.edit().putBoolean("dark_mode_preference", value).apply() }, fontScale, { value -> fontScale = value; settingsPrefs.edit().putFloat("font_scale", value).apply() })
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold)
                         "اسناد" -> DocumentsPage(navy, gold)
@@ -428,10 +435,11 @@ private fun MemorialApp() {
             }
         }
     }
+    }
 }
 
 @Composable
-private fun SettingsPage(navy: Color, gold: Color) {
+private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, fontScale: Float, onFontScaleChange: (Float) -> Unit) {
     val context = LocalContext.current
     var backupPassword by remember { mutableStateOf("") }
     var backupDialog by remember { mutableStateOf("") }
@@ -461,14 +469,12 @@ private fun SettingsPage(navy: Color, gold: Color) {
         if (uri != null) { backupPassword = ""; backupDialog = "import" }
     }
     val prefs = remember { context.getSharedPreferences("memorial_settings", android.content.Context.MODE_PRIVATE) }
-    var darkMode by remember { mutableStateOf(prefs.getBoolean("dark_mode_preference", false)) }
     var occasionAlerts by remember { mutableStateOf(prefs.getBoolean("occasion_alerts", true)) }
     var anniversaryAlerts by remember { mutableStateOf(prefs.getBoolean("anniversary_alerts", true)) }
     var contentAlerts by remember { mutableStateOf(prefs.getBoolean("content_alerts", false)) }
     var persianDigits by remember { mutableStateOf(prefs.getBoolean("persian_digits", true)) }
     var mobileDataAllowed by remember { mutableStateOf(prefs.getBoolean("mobile_data_downloads", false)) }
     var anonymousDefault by remember { mutableStateOf(prefs.getBoolean("anonymous_default", false)) }
-    var fontScale by remember { mutableFloatStateOf(prefs.getFloat("font_scale", 1f)) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.End
@@ -477,17 +483,13 @@ private fun SettingsPage(navy: Color, gold: Color) {
         Text("انتخاب‌های این صفحه فعلاً روی همین دستگاه ذخیره می‌شوند.", color = Color.Gray, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
         SettingsGroup("ظاهر و نمایش", navy) {
-            SettingsSwitch("ترجیح حالت تاریک", "ذخیره انتخاب حالت تاریک؛ اعمال سراسری پوسته در مرحله بعد تکمیل می‌شود.", darkMode) {
-                darkMode = it; prefs.edit().putBoolean("dark_mode_preference", it).apply()
-            }
+            SettingsSwitch("حالت شب", "تغییر پوسته در همه بخش‌های اصلی برنامه.", darkMode, onDarkModeChange)
             SettingsSwitch("استفاده از ارقام فارسی", "برای نمایش تاریخ‌ها و اعداد در بخش‌های پشتیبانی‌شده.", persianDigits) {
                 persianDigits = it; prefs.edit().putBoolean("persian_digits", it).apply()
             }
             Text("اندازه نوشته: ${(fontScale * 100).toInt()}٪", color = navy, fontWeight = FontWeight.SemiBold)
-            Slider(value = fontScale, onValueChange = { fontScale = it }, onValueChangeFinished = {
-                prefs.edit().putFloat("font_scale", fontScale).apply()
-            }, valueRange = 0.85f..1.25f)
-            Text("ذخیره اندازه انتخابی؛ اعمال سراسری متن‌ها در به‌روزرسانی بعدی انجام می‌شود.", color = Color.Gray, fontSize = 10.sp)
+            Slider(value = fontScale, onValueChange = onFontScaleChange, valueRange = 0.85f..1.25f)
+            Text("اندازه قلم روی متن‌های برنامه اعمال می‌شود.", color = Color.Gray, fontSize = 10.sp)
         }
         SettingsGroup("اعلان‌ها", navy) {
             SettingsSwitch("مناسبت‌های مذهبی و ملی", "ترجیح دریافت یادآوری مناسبت‌ها.", occasionAlerts) {
