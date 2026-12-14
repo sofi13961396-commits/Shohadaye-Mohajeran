@@ -95,7 +95,7 @@ fun OccasionsCalendarPage(navy: Color, gold: Color) {
     } else {
         Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.End) {
             Text("تقویم مناسبت‌ها", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-            Text("برای نمایش تقویم شمسی، اندروید ۷ یا بالاتر لازم است.", color = Color.Gray)
+            Text("برای نمایش تقویم شمسی، اندروید ۷ یا بالاتر لازم است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             occasionCatalog.forEach { item ->
                 Text("${item.title} — ${item.lunarDate}", color = navy, modifier = Modifier.padding(vertical = 6.dp))
@@ -123,20 +123,20 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
     val daysInMonth = monthCalendar.getActualMaximum(Calendar.DAY_OF_MONTH)
     val monthNames = listOf("فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
     val weekDays = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
-    val cream = Color(0xFFF7F4EC)
+    val cream = MaterialTheme.colorScheme.background
 
     Column(
         Modifier.fillMaxSize().background(cream).padding(16.dp),
         horizontalAlignment = Alignment.End
     ) {
         Text("تقویم مناسبت‌ها", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("تقویم شمسی و مناسبت‌های مذهبی و یادبودها", color = Color.Gray, fontSize = 12.sp)
+        Text("تقویم شمسی و مناسبت‌های مذهبی و یادبودها", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -182,7 +182,7 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("امروز با رنگ سرمه‌ای مشخص شده است.", color = Color.Gray, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                Text("امروز با رنگ سرمه‌ای مشخص شده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
             }
         }
 
@@ -204,7 +204,7 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                         Text(item.title, color = navy, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.End)
                     }
                     Spacer(Modifier.height(5.dp))
-                    Text(item.description, color = Color.DarkGray, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
+                    Text(item.description, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
                 }
             }
         }
