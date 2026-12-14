@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -317,6 +318,11 @@ private fun MemorialApp() {
                 Spacer(Modifier.height(20.dp))
                 Text(selected!!.name, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = navy)
                 Text(selected!!.id, color = gold)
+                archivalPhotoUrl(selected!!.name)?.let { photoUrl ->
+                    Spacer(Modifier.height(12.dp))
+                    ArchivalPhotoPreview(photoUrl, "تصویر آرشیوی ${selected!!.name}", Modifier.fillMaxWidth().height(230.dp))
+                    Text("تصویر از آرشیو محلی؛ وضعیت تطبیق نهایی و اجازه بازنشر نیازمند بررسی است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.End)
+                }
                 OutlinedButton(onClick = { toggleFavorite(selected!!.id) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(if (selected!!.id in favoriteIds) Icons.Default.Star else Icons.Default.StarBorder, contentDescription = null, tint = gold)
                     Spacer(Modifier.width(8.dp))
@@ -919,19 +925,24 @@ private fun MartyrsPage(
                                 Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                                 Text("برای مشاهده پرونده انتخاب کنید", color = Color(0xFF9A7737), fontSize = 9.sp)
                             }
-                            Surface(
-                                modifier = Modifier.size(58.dp),
-                                shape = RoundedCornerShape(14.dp),
-                                color = Color(0xFFF0E8D7),
-                                contentColor = Color(0xFF8A744B)
-                            ) {
-                                Column(
-                                    Modifier.fillMaxSize().padding(4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
+                            val photoUrl = archivalPhotoUrl(martyr.name)
+                            if (photoUrl != null) {
+                                ArchivalPhotoPreview(photoUrl, "تصویر آرشیوی ${martyr.name}", Modifier.size(58.dp))
+                            } else {
+                                Surface(
+                                    modifier = Modifier.size(58.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color(0xFFF0E8D7),
+                                    contentColor = Color(0xFF8A744B)
                                 ) {
-                                    Icon(Icons.Default.Person, contentDescription = "جایگاه عکس شهید", modifier = Modifier.size(28.dp))
-                                    Text("عکس", fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                    Column(
+                                        Modifier.fillMaxSize().padding(4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(Icons.Default.Person, contentDescription = "جایگاه عکس شهید", modifier = Modifier.size(28.dp))
+                                        Text("عکس", fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                         }
@@ -1256,6 +1267,36 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
         }
         Spacer(Modifier.height(12.dp))
     }
+}
+
+private fun archivalPhotoUrl(name: String): String? = when (name) {
+    "علی‌اکبر زنجانی" -> "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B9%D9%84%DB%8C%20%D8%A7%DA%A9%D8%A8%D8%B1%20%D8%B2%D9%86%D8%AC%D8%A7%D9%86%DB%8C%20%D8%A7%D8%B2%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg"
+    "محسن خلجی" -> "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%A8%D8%B2%D8%B1%DA%AF%D9%88%D8%A7%D8%B1%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%AE%D9%84%D8%AC%DB%8C%20%D8%A7%D8%B2%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg"
+    "رضا سلیمانی" -> "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%B3%D9%84%DB%8C%D9%85%D8%A7%D9%86%DB%8C.jpg"
+    else -> null
+}
+
+@Composable
+private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier = Modifier) {
+    SubcomposeAsyncImage(
+        model = url,
+        contentDescription = title,
+        modifier = modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+        contentScale = ContentScale.Crop,
+        loading = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Color(0xFFC6A45B), modifier = Modifier.size(24.dp))
+            }
+        },
+        error = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.BrokenImage, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("تصویر از میزبان دریافت نشد", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    )
 }
 
 @Composable
