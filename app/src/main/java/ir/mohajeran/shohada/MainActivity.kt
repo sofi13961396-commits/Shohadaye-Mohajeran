@@ -141,6 +141,7 @@ private fun Header(navy: Color, gold: Color) {
 @Composable
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item {
             Column(Modifier.fillMaxWidth().background(navy, RoundedCornerShape(18.dp)).padding(18.dp), horizontalAlignment = Alignment.End) {
                 Text("به یاد ۵۸ شهید مهاجران", color = gold, fontSize = 13.sp)
