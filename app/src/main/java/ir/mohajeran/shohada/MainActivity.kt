@@ -36,6 +36,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -463,7 +466,8 @@ private fun MemorialApp() {
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
                         "تنظیمات" -> SettingsPage(navy, gold, darkMode, { value -> darkMode = value; settingsPrefs.edit().putBoolean("dark_mode_preference", value).apply() }, fontScale, { value -> fontScale = value; settingsPrefs.edit().putFloat("font_scale", value).apply() })
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
-                        "گالری" -> GalleryPage(navy, gold)
+                        "گالری" -> GalleryPage(navy, gold) { page = "افزودن عکس برای بررسی" }
+                        "افزودن عکس برای بررسی" -> LocalEvidenceQueuePage(title = "ارسال عکس برای بررسی", description = "عکس‌ها فقط در صف محلی این گوشی ثبت می‌شوند. تا زمان احراز ارتباط با مهاجران، منبع و اجازه انتشار، در گالری عمومی نمایش داده نمی‌شوند.", preferenceName = "gallery_local_queue", mimeTypes = arrayOf("image/*"), navy = navy, gold = gold, emptyText = "هنوز عکسی برای بررسی انتخاب نشده است.")
                         "اسناد" -> DocumentsPage(navy, gold)
                         "خاطرات و روایت‌ها" -> CollectionHubPage("خاطرات و روایت‌ها", "روایت‌های خانواده‌ها، همرزمان و اهالی مهاجران؛ هر روایت با نام راوی، زمان ثبت و وضعیت بررسی.", listOf("خاطرات خانواده‌ها" to "روایت‌های دریافتی پس از ثبت منبع و رضایت راوی منتشر می‌شوند.", "خاطرات همرزمان" to "نام یگان، دوره حضور و ارتباط روایت با شهید باید تا حد امکان مشخص باشد.", "تاریخ شفاهی مهاجران" to "مصاحبه‌های صوتی و تصویری پس از پیاده‌سازی، بررسی و اجازه انتشار افزوده می‌شوند."), navy, gold)
                         "خانواده‌های دو شهید" -> CollectionHubPage("خانواده‌های دو شهید", "سه پیوند خانوادگی در گزارش یادواره شهدای مهاجران معرفی شده‌اند.", listOf("خانواده جمعه" to "مهدی جمعه و مجید جمعه؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده زارعی" to "یدالله زارعی و مهدی زارعی؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده اسماعیلی" to "علی اسماعیلی و صفدر اسماعیلی؛ پیوند ثبت‌شده در گزارش یادواره."), navy, gold)
@@ -637,8 +641,33 @@ private fun Header(navy: Color, gold: Color) {
 }
 
 @Composable
+private fun HomeLeadersStrip() {
+    val portraits = listOf(
+        Triple("امام خمینی", "https://commons.wikimedia.org/wiki/Special:FilePath/Khomeini_portrait.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Khomeini_portrait.jpg"),
+        Triple("آیت‌الله خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Ali_Khamenei.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Portrait_of_Ali_Khamenei.jpg"),
+        Triple("آیت‌الله مجتبی خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Mojtaba_Khamenei_%282%29.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Portrait_of_Mojtaba_Khamenei_%282%29.jpg")
+    )
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+        Text("یادبود چهره‌های انقلاب", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(7.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            portraits.forEach { (name, imageUrl, _) ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    AsyncImage(model = imageUrl, contentDescription = name, contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(width = 76.dp, height = 88.dp).clip(RoundedCornerShape(13.dp)))
+                    Spacer(Modifier.height(4.dp))
+                    Text(name, color = MaterialTheme.colorScheme.onSurface, fontSize = 9.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
+                }
+            }
+        }
+        Text("منابع و مجوز تصاویر: Wikimedia Commons (PD-Iran / CC BY 4.0)", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, textAlign = TextAlign.End)
+    }
+}
+
+@Composable
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { HomeLeadersStrip() }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item {
@@ -849,7 +878,7 @@ private fun MartyrsPage(
         Text(filtered.size.toString() + " پرونده", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Text("ذخیره‌شده روی همین گوشی: ${favoriteIds.size} شهید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(6.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (filtered.isEmpty()) {
                 item {
                     Column(
@@ -1212,16 +1241,29 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
 }
 
 @Composable
-private fun GalleryPage(navy: Color, gold: Color) {
-    LocalEvidenceQueuePage(
-        title = "گنجینه تصاویر مهاجران",
-        description = "تصاویر انتخابی فقط به‌صورت محلی نگهداری می‌شوند و تا زمان احراز ارتباط با مهاجران، منبع و اجازه انتشار، در گالری عمومی قرار نمی‌گیرند.",
-        preferenceName = "gallery_local_queue",
-        mimeTypes = arrayOf("image/*"),
-        navy = navy,
-        gold = gold,
-        emptyText = "هنوز تصویری از گوشی به صف بررسی محلی افزوده نشده است."
-    )
+private fun GalleryPage(navy: Color, gold: Color, onAddForReview: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), horizontalAlignment = Alignment.End) {
+        Text("گالری تصاویر شهدای مهاجران", color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("این بخش فقط برای نمایش عکس‌های شناسایی‌شده و تأییدشده است؛ انتخاب فایل و بارگذاری در صفحه‌ای جدا انجام می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End)
+        Spacer(Modifier.height(14.dp))
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = gold, modifier = Modifier.size(52.dp))
+                Spacer(Modifier.height(10.dp))
+                Text("هنوز عکس تأییدشده‌ای در گالری ثبت نشده است", color = navy, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text("برای جلوگیری از انتساب اشتباه، تا دریافت عکس معتبر و اجازه انتشار، تصویر جایگزین یا عکس نامرتبط نمایش داده نمی‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Text("تعداد تصاویر عمومی: ۰", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = onAddForReview, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.AddPhotoAlternate, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("افزودن عکس در صف بررسی")
+        }
+        SectionCard("قانون انتشار", "عکس انتخاب‌شده فوراً وارد گالری نمی‌شود. ابتدا باید هویت فرد، ارتباط عکس با مهاجران، منبع تصویر و اجازه صاحب اثر بررسی شود.")
+    }
 }
 
 @Composable
