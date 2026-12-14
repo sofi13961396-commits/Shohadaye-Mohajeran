@@ -15,6 +15,8 @@ import javax.crypto.spec.SecretKeySpec
 import javax.crypto.Mac
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -108,10 +110,19 @@ private object MemorialBackup {
         val salt = file.copyOfRange(saltStart, saltStart + 16)
         val nonce = file.copyOfRange(saltStart + 16, saltStart + 28)
         val ciphertext = file.copyOfRange(saltStart + 28, file.size)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, deriveKey(password, salt), GCMParameterSpec(128, nonce))
-        cipher.updateAAD(magic)
-        val json = JSONObject(String(cipher.doFinal(ciphertext), Charsets.UTF_8))
+        // New backups use the same UTF-8 PBKDF2 implementation on every API.
+        // Also try the original Android provider derivation for older API-26+ backups.
+        val plain = try {
+            decryptBackup(password, salt, nonce, ciphertext, magic, legacy = false)
+        } catch (currentFailure: Exception) {
+            if (android.os.Build.VERSION.SDK_INT < 26) throw currentFailure
+            try {
+                decryptBackup(password, salt, nonce, ciphertext, magic, legacy = true)
+            } catch (_: Exception) {
+                throw currentFailure
+            }
+        }
+        val json = JSONObject(String(plain, Charsets.UTF_8))
         require(json.optInt("format") == 1) { "Unsupported backup version" }
         val all = json.getJSONObject("preferences")
         val restored = mutableMapOf<String, Map<String, Any>>()
@@ -137,10 +148,12 @@ private object MemorialBackup {
         }
 
         // Snapshot every target first. If any commit fails, try to roll all files back.
-        val original = preferenceFiles.associateWith { fileName ->
-            context.getSharedPreferences(fileName, android.content.Context.MODE_PRIVATE).all.mapValues { (_, value) ->
-                if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
-            }
+        val original: Map<String, Map<String, Any>> = preferenceFiles.associateWith { fileName ->
+            context.getSharedPreferences(fileName, android.content.Context.MODE_PRIVATE).all
+                .mapNotNull { (key, value) ->
+                    if (value == null) null
+                    else key to (if (value is Set<*>) value.filterIsInstance<String>().toSet() else value)
+                }.toMap()
         }
         try {
             restored.forEach { (fileName, entries) -> writePreferences(context, fileName, entries) }
@@ -176,15 +189,30 @@ private object MemorialBackup {
         check(editor.commit()) { "Could not save restored preferences" }
     }
 
+    private fun decryptBackup(
+        password: String,
+        salt: ByteArray,
+        nonce: ByteArray,
+        ciphertext: ByteArray,
+        magic: ByteArray,
+        legacy: Boolean
+    ): ByteArray {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        val key = if (legacy) deriveLegacyKey(password, salt) else deriveKey(password, salt)
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, nonce))
+        cipher.updateAAD(magic)
+        return cipher.doFinal(ciphertext)
+    }
+
+    private fun deriveLegacyKey(password: String, salt: ByteArray): SecretKeySpec {
+        val spec = PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_BITS)
+        return try {
+            SecretKeySpec(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded, "AES")
+        } finally { spec.clearPassword() }
+    }
+
     private fun deriveKey(password: String, salt: ByteArray): SecretKeySpec {
-        // Keep the original provider implementation on API 26+ so existing backup
-        // files remain readable; use the equivalent HMAC primitive on API 23-25.
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            val spec = PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_BITS)
-            return try {
-                SecretKeySpec(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded, "AES")
-            } finally { spec.clearPassword() }
-        }
+        // PBKDF2-HMAC-SHA256 using UTF-8 password bytes, consistent on API 23+.
         val passwordBytes = password.toByteArray(Charsets.UTF_8)
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
