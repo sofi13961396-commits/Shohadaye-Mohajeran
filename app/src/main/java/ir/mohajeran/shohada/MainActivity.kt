@@ -120,6 +120,7 @@ private fun MemorialApp() {
                         "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
                         "تنظیمات" -> SettingsPage(navy, gold)
+                        "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold)
                         "اسناد" -> DocumentsPage(navy, gold)
                         else -> AboutPage(navy, gold)
@@ -248,6 +249,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("ختم قرآن به نیابت از شهدا", "مشارکت در قرائت و ثبت صفحات خوانده‌شده", Icons.Default.MenuBook, navy) { onNavigate("ختم قرآن") } }
         item { MenuCard("آیه و حدیث روز", "هر روز یک آیه و یک حدیث با ترجمه و منبع", Icons.Default.AutoStories, navy) { onNavigate("آیه و حدیث روز") } }
         item { MenuCard("تقویم و مناسبت‌ها", "تقویم شمسی و مناسبت‌های مذهبی و یادبودها", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
+        item { MenuCard("تاریخچه دفاع مقدس", "دانشنامه جنگ هشت‌ساله، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
         item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
         item { MenuCard("وصیت‌نامه و اسناد", "دست‌نوشته‌ها، مدارک و منابع تاریخی", Icons.Default.Description, navy) { onNavigate("اسناد") } }
         item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("اسناد") } }
