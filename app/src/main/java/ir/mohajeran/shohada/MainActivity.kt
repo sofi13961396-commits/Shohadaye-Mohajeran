@@ -397,7 +397,7 @@ private fun MemorialApp() {
             Scaffold(
                 containerColor = cream,
                 bottomBar = {
-                    NavigationBar(containerColor = Color.White) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                         pages.forEachIndexed { index, label ->
                             NavigationBarItem(
                                 selected = page == label,
@@ -562,7 +562,7 @@ private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkMode
 
 @Composable
 private fun SettingsGroup(title: String, navy: Color, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
             Text(title, color = navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
@@ -577,7 +577,7 @@ private fun SettingsSwitch(title: String, subtitle: String, checked: Boolean, on
         Switch(checked = checked, onCheckedChange = onCheckedChange)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-            Text(title, color = Color(0xFF142638), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             Text(subtitle, color = Color.Gray, fontSize = 10.sp, lineHeight = 16.sp)
         }
     }
@@ -673,7 +673,7 @@ private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
 
 @Composable
 private fun StatCard(number: String, label: String, modifier: Modifier, navy: Color) {
-    Column(modifier.background(Color.White, RoundedCornerShape(14.dp)).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(number, color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(label, color = Color.Gray, fontSize = 10.sp)
     }
@@ -681,7 +681,7 @@ private fun StatCard(number: String, label: String, modifier: Modifier, navy: Co
 
 @Composable
 private fun MenuCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, navy: Color, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
         Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
@@ -695,9 +695,9 @@ private fun MenuCard(title: String, subtitle: String, icon: androidx.compose.ui.
 
 @Composable
 private fun SectionCard(title: String, body: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(14.dp), horizontalAlignment = Alignment.End) {
-        Text(title, fontWeight = FontWeight.Bold, color = Color(0xFF142638))
-        Text(body, color = Color.Gray, textAlign = TextAlign.Right, fontSize = 12.sp, lineHeight = 21.sp)
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(14.dp), horizontalAlignment = Alignment.End) {
+        Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Right, fontSize = 12.sp, lineHeight = 21.sp)
     }
 }
 
