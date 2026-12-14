@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -55,57 +57,185 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MemorialApp() {
+    var page by remember { mutableStateOf("خانه") }
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<Martyr?>(null) }
     val navy = Color(0xFF142638)
     val gold = Color(0xFFC6A45B)
     val cream = Color(0xFFF7F4EC)
+    val pages = listOf("خانه", "شهدا", "گالری", "اسناد", "درباره")
+    val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.PhotoLibrary, Icons.Default.Description, Icons.Default.Info)
+
     MaterialTheme(colorScheme = lightColorScheme(primary = navy, secondary = gold, background = cream, surface = Color.White)) {
         if (selected != null) {
             Column(Modifier.fillMaxSize().background(cream).padding(20.dp), horizontalAlignment = Alignment.End) {
                 Text("بازگشت به فهرست", color = navy, modifier = Modifier.clickable { selected = null }.padding(8.dp))
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(20.dp))
                 Text(selected!!.name, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = navy)
                 Text(selected!!.id, color = gold)
+                selected!!.tags.forEach { Text(it, color = navy, fontSize = 12.sp) }
                 Spacer(Modifier.height(18.dp))
                 Text("پرونده شهید", fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
-                Text("اطلاعات زندگی‌نامه، تصاویر و اسناد این پرونده پس از بررسی منابع و تأیید ارتباط با مهاجران منتشر خواهد شد.", textAlign = TextAlign.Right, lineHeight = 27.sp)
-                Spacer(Modifier.height(14.dp))
-                Text("وضعیت: نیازمند تکمیل مستندات", color = Color(0xFF8A6428))
+                SectionCard("زندگی‌نامه", "شرح زندگی و سوابق پس از بررسی منابع معتبر تکمیل می‌شود.")
+                SectionCard("وصیت‌نامه و خاطرات", "اسناد و روایت‌ها پس از تطبیق با صاحب اثر و منبع افزوده می‌شوند.")
+                SectionCard("تصاویر", "فقط تصاویر تأییدشده مربوط به مهاجران در این بخش قرار می‌گیرند.")
+                Spacer(Modifier.height(10.dp))
+                Text("وضعیت پرونده: در حال تکمیل مستندات", color = Color(0xFF8A6428))
             }
         } else {
-            Column(Modifier.fillMaxSize().background(cream)) {
-                Column(Modifier.fillMaxWidth().background(navy).padding(22.dp), horizontalAlignment = Alignment.End) {
-                    Text("یادمان و آرشیو دیجیتال", color = gold, fontSize = 13.sp)
-                    Text("شهدای مهاجران", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                    Text("همدان | گنجینه‌ای برای نسل‌های آینده", color = Color(0xFFE5DFD2), fontSize = 13.sp)
-                }
-                Column(Modifier.padding(16.dp)) {
-                    Text("فهرست ۵۸ شهید", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.End))
-                    Spacer(Modifier.height(12.dp))
-                    Box(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(14.dp)).padding(14.dp)) {
-                        if (query.isEmpty()) Text("جست‌وجوی نام شهید...", color = Color.Gray)
-                        BasicTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                            textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Right, color = navy))
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(martyrs.filter { it.name.contains(query.trim(), true) || it.id.contains(query.trim(), true) }) { martyr ->
-                            Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp))
-                                .clickable { selected = martyr }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("‹", color = gold, fontSize = 24.sp)
-                                Spacer(Modifier.weight(1f))
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                                    Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "",
-                                        color = Color.Gray, fontSize = 11.sp)
-                                }
-                            }
+            Scaffold(
+                containerColor = cream,
+                bottomBar = {
+                    NavigationBar(containerColor = Color.White) {
+                        pages.forEachIndexed { index, label ->
+                            NavigationBarItem(
+                                selected = page == label,
+                                onClick = { page = label; query = "" },
+                                icon = { Icon(icons[index], contentDescription = label) },
+                                label = { Text(label, fontSize = 10.sp) }
+                            )
                         }
+                    }
+                }
+            ) { padding ->
+                Column(Modifier.fillMaxSize().padding(padding)) {
+                    Header(navy, gold)
+                    when (page) {
+                        "خانه" -> HomePage(navy, gold, cream, onNavigate = { page = it })
+                        "شهدا" -> MartyrsPage(navy, query, onQuery = { query = it }, onSelect = { selected = it })
+                        "گالری" -> GalleryPage(navy, gold)
+                        "اسناد" -> DocumentsPage(navy, gold)
+                        else -> AboutPage(navy, gold)
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Header(navy: Color, gold: Color) {
+    Column(Modifier.fillMaxWidth().background(navy).padding(horizontal = 20.dp, vertical = 22.dp), horizontalAlignment = Alignment.End) {
+        Text("یادمان و آرشیو دیجیتال", color = gold, fontSize = 12.sp)
+        Text("شهدای مهاجران", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text("همدان | گنجینه‌ای برای نسل‌های آینده", color = Color(0xFFE5DFD2), fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Column(Modifier.fillMaxWidth().background(navy, RoundedCornerShape(18.dp)).padding(18.dp), horizontalAlignment = Alignment.End) {
+                Text("به یاد ۵۸ شهید مهاجران", color = gold, fontSize = 13.sp)
+                Text("روایت زندگی، ایثار و خاطره", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("یک آرشیو محلی، مستند و ماندگار برای نسل‌های آینده", color = Color.White.copy(alpha = .8f), fontSize = 12.sp)
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = { onNavigate("شهدا") }, colors = ButtonDefaults.buttonColors(containerColor = gold)) {
+                    Text("مشاهده فهرست شهدا", color = navy)
+                }
+            }
+        }
+        item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatCard("۵۸", "شهید", Modifier.weight(1f), navy)
+            StatCard("۲", "جاویدالاثر", Modifier.weight(1f), navy)
+            StatCard("۳", "سردار شاخص", Modifier.weight(1f), navy)
+        } }
+        item { Text("بخش‌های یادمان", color = navy, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End) }
+        item { MenuCard("فهرست شهدا", "جست‌وجو و مشاهده پرونده ۵۸ شهید", Icons.Default.Groups, navy) { onNavigate("شهدا") } }
+        item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
+        item { MenuCard("وصیت‌نامه و اسناد", "دست‌نوشته‌ها، مدارک و منابع تاریخی", Icons.Default.Description, navy) { onNavigate("اسناد") } }
+        item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("اسناد") } }
+        item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
+    }
+}
+
+@Composable
+private fun StatCard(number: String, label: String, modifier: Modifier, navy: Color) {
+    Column(modifier.background(Color.White, RoundedCornerShape(14.dp)).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(number, color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Color.Gray, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun MenuCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, navy: Color, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
+        Spacer(Modifier.weight(1f))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(title, color = navy, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(subtitle, color = Color.Gray, fontSize = 11.sp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Icon(icon, contentDescription = null, tint = navy, modifier = Modifier.size(26.dp))
+    }
+}
+
+@Composable
+private fun SectionCard(title: String, body: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(14.dp), horizontalAlignment = Alignment.End) {
+        Text(title, fontWeight = FontWeight.Bold, color = Color(0xFF142638))
+        Text(body, color = Color.Gray, textAlign = TextAlign.Right, fontSize = 12.sp, lineHeight = 21.sp)
+    }
+}
+
+@Composable
+private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, onSelect: (Martyr) -> Unit) {
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("فهرست ۵۸ شهید", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("جست‌وجوی نام یا شناسه شهید") }, trailingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(martyrs.filter { it.name.contains(query.trim(), true) || it.id.contains(query.trim(), true) }) { martyr ->
+                Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).clickable { onSelect(martyr) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
+                    Spacer(Modifier.weight(1f))
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
+                        Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = Color.Gray, fontSize = 10.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GalleryPage(navy: Color, gold: Color) {
+    Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.End) {
+        Text("گنجینه تصاویر مهاجران", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        SectionCard("پرتره شهدا", "پس از دریافت و تأیید عکس‌های اختصاصی شهدا تکمیل می‌شود.")
+        SectionCard("رزمندگان و جبهه", "فقط عکس‌هایی که ارتباط آن‌ها با رزمندگان مهاجران احراز شود منتشر می‌شوند.")
+        SectionCard("یادواره و گلزار شهدا", "تصاویر مراسم و مزارهای مرتبط با مهاجران.")
+        Spacer(Modifier.height(14.dp))
+        Text("اصل مهم: هیچ عکس متعلق به شهرهای دیگر یا تصویر عمومی جنگ در این گالری قرار نمی‌گیرد.", color = gold, textAlign = TextAlign.Right, lineHeight = 25.sp)
+    }
+}
+
+@Composable
+private fun DocumentsPage(navy: Color, gold: Color) {
+    Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.End) {
+        Text("اسناد و یادمان‌ها", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        SectionCard("وصیت‌نامه‌ها", "متن و تصویر اصل وصیت‌نامه‌ها پس از تطبیق هویت و منبع.")
+        SectionCard("خاطرات خانواده و همرزمان", "روایت‌ها با نام راوی و زمان ثبت.")
+        SectionCard("شهدای گمنام", "بخش جداگانه یادمان شهدای گمنام مدفون در مهاجران؛ خارج از شمار ۵۸ نفر.")
+        SectionCard("منابع و پژوهش", "ارجاع به کتاب‌ها، خبرها، اسناد و موارد اختلافی.")
+    }
+}
+
+@Composable
+private fun AboutPage(navy: Color, gold: Color) {
+    Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.End) {
+        Text("درباره یادمان شهدای مهاجران", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(12.dp))
+        SectionCard("هدف", "حفظ و ارائه مستند زندگی، خاطرات و اسناد شهدای مرتبط با مهاجران همدان.")
+        SectionCard("روش اعتبارسنجی", "اطلاعات اختلافی بدون سند قطعی نمی‌شوند؛ منبع و میزان اطمینان هر مدرک ثبت خواهد شد.")
+        SectionCard("سیاست تصاویر", "فقط عکس‌های مختص مهاجران و شهدای مرتبط با مهاجران. تصاویر نامشخص تا زمان شناسایی منتشر نمی‌شوند.")
+        Text("نسخه اولیه؛ محتوا به‌تدریج با اسناد معتبر تکمیل می‌شود.", color = gold, fontSize = 12.sp)
     }
 }
