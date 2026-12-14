@@ -1439,11 +1439,14 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
             SectionCard("هنوز پیش‌نویسی ندارید", "پس از تکمیل فرم، متن شما در حافظه محلی همین گوشی نگهداری می‌شود.")
         } else {
             parsedDrafts.take(10).forEach { item ->
+                val authorLabel = item.optString("author").takeIf { it.isNotBlank() } ?: "نام ثبت نشده"
+                val permissionLabel = if (item.optBoolean("permission", false)) "اجازه ارائه برای بررسی ثبت شده" else "اجازه ارائه برای بررسی اعلام نشده"
                 SectionCard(
-                    item.optString("category", "مشارکت"),
+                    item.optString("category", "مشارکت") + " • " + authorLabel,
                     item.optString("body", "").take(220) + (if (item.optString("body", "").length > 220) "…" else "") +
-                        "\nوضعیت: پیش‌نویس محلی — ارسال نشده"
+                        "\nوضعیت: پیش‌نویس محلی — ارسال نشده\n$permissionLabel"
                 )
+            }
             }
         }
         Spacer(Modifier.height(8.dp))
