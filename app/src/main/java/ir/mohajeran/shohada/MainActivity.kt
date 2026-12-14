@@ -146,7 +146,11 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("فهرست شهدا", "جست‌وجو و مشاهده پرونده ۵۸ شهید", Icons.Default.Groups, navy) { onNavigate("شهدا") } }
         item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
         item { MenuCard("وصیت‌نامه و اسناد", "دست‌نوشته‌ها، مدارک و منابع تاریخی", Icons.Default.Description, navy) { onNavigate("اسناد") } }
+        item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("اسناد") } }
+        item { MenuCard("خانواده‌های دو شهید", "معرفی سه خانواده دارای دو شهید", Icons.Default.FamilyRestroom, navy) { onNavigate("اسناد") } }
+        item { MenuCard("مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها با اطلاعات مستند", Icons.Default.Map, navy) { onNavigate("اسناد") } }
         item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("اسناد") } }
+        item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("اسناد") } }
         item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
     }
 }
@@ -222,9 +226,11 @@ private fun DocumentsPage(navy: Color, gold: Color) {
         Text("اسناد و یادمان‌ها", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         SectionCard("وصیت‌نامه‌ها", "متن و تصویر اصل وصیت‌نامه‌ها پس از تطبیق هویت و منبع.")
-        SectionCard("خاطرات خانواده و همرزمان", "روایت‌ها با نام راوی و زمان ثبت.")
+        SectionCard("خاطرات خانواده و همرزمان", "روایت‌ها با نام راوی، نسبت یا سابقه حضور و زمان ثبت.")
+        SectionCard("خانواده‌های دو شهید", "مهدی و مجید جمعه؛ یدالله و مهدی زارعی؛ علی و صفدر اسماعیلی.")
+        SectionCard("مناطق عملیاتی", "اطلاعات هر منطقه فقط پس از تطبیق با پرونده شهید و منبع معتبر ثبت می‌شود.")
         SectionCard("شهدای گمنام", "بخش جداگانه یادمان شهدای گمنام مدفون در مهاجران؛ خارج از شمار ۵۸ نفر.")
-        SectionCard("منابع و پژوهش", "ارجاع به کتاب‌ها، خبرها، اسناد و موارد اختلافی.")
+        SectionCard("کتابخانه و منابع", "ارجاع به کتاب‌ها، خبرها، اسناد و موارد اختلافی؛ هر مدرک با منبع ثبت می‌شود.")
     }
 }
 
