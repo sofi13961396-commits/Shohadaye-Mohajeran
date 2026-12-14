@@ -18,7 +18,7 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: gradle testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Shohadaye-Mohajeran-debug-apk
