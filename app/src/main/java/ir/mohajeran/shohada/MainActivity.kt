@@ -139,7 +139,7 @@ private fun SettingsPage(navy: Color, gold: Color) {
     var anniversaryAlerts by remember { mutableStateOf(prefs.getBoolean("anniversary_alerts", true)) }
     var contentAlerts by remember { mutableStateOf(prefs.getBoolean("content_alerts", false)) }
     var persianDigits by remember { mutableStateOf(prefs.getBoolean("persian_digits", true)) }
-    var wifiOnly by remember { mutableStateOf(prefs.getBoolean("wifi_only_downloads", true)) }
+    var mobileDataAllowed by remember { mutableStateOf(prefs.getBoolean("mobile_data_downloads", false)) }
     var anonymousDefault by remember { mutableStateOf(prefs.getBoolean("anonymous_default", false)) }
     var fontScale by remember { mutableFloatStateOf(prefs.getFloat("font_scale", 1f)) }
     Column(
@@ -175,8 +175,8 @@ private fun SettingsPage(navy: Color, gold: Color) {
             Text("توجه: این گزینه‌ها ترجیحات شما را ذخیره می‌کنند؛ سامانه زمان‌بندی و ارسال اعلان هنوز متصل نشده است.", color = Color(0xFF8A6428), fontSize = 11.sp)
         }
         SettingsGroup("ذخیره‌سازی و مشارکت", navy) {
-            SettingsSwitch("دانلود فقط با Wi-Fi", "ترجیح مصرف کمتر اینترنت همراه.", wifiOnly) {
-                wifiOnly = it; prefs.edit().putBoolean("wifi_only_downloads", it).apply()
+            SettingsSwitch("اجازه دانلود با اینترنت موبایل", "خاموش: فقط Wi-Fi مجاز است. روشن: دانلود با اینترنت سیم‌کارت هم مجاز می‌شود.", mobileDataAllowed) {
+                mobileDataAllowed = it; prefs.edit().putBoolean("mobile_data_downloads", it).apply()
             }
             SettingsSwitch("ناشناس بودن به‌صورت پیش‌فرض", "برای فرم‌های مشارکت آینده؛ هر ارسال همچنان نیازمند رضایت و بررسی است.", anonymousDefault) {
                 anonymousDefault = it; prefs.edit().putBoolean("anonymous_default", it).apply()
