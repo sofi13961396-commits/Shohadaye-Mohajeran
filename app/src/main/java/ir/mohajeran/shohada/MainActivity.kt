@@ -912,88 +912,137 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
     val todayIndex = (day - 1) % dailyWisdoms.size
     val today = dailyWisdoms[todayIndex]
     val cream = MaterialTheme.colorScheme.background
-    Column(Modifier.fillMaxSize().background(cream).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp), horizontalAlignment = Alignment.End) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(14.dp)) {
-                Icon(Icons.Default.AutoStories, contentDescription = null, tint = navy, modifier = Modifier.padding(12.dp).size(27.dp))
-            }
-            Spacer(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.End) {
-                Text("گنجینه نور", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("آیه و حدیث روز", color = navy, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                Text("هر روز، لحظه‌ای برای اندیشیدن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+    val softGold = Color(0xFFF3E8CC)
+    val ink = MaterialTheme.colorScheme.onSurface
+
+    Column(
+        Modifier.fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color(0xFFF4EFE4), cream, Color(0xFFE9EEF0))))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = navy),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        ) {
+            Box(Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.AutoStories, contentDescription = null, tint = Color.White.copy(alpha = .07f), modifier = Modifier.align(Alignment.BottomStart).size(112.dp).padding(10.dp))
+                Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.End) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = Color.White.copy(alpha = .13f), shape = RoundedCornerShape(50)) {
+                            Text("هر روز با یک پیام نورانی", color = Color.White, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp))
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Icon(Icons.Default.WbTwilight, contentDescription = null, tint = gold, modifier = Modifier.size(28.dp))
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Text("گنجینه نور", color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("آیه و حدیث روز", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("اندکی مکث؛ یک آیه، یک حدیث، یک قدم به سوی روشنایی", color = Color.White.copy(alpha = .84f), fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.End)
+                    Spacer(Modifier.height(14.dp))
+                    Surface(color = softGold, shape = RoundedCornerShape(50)) {
+                        Text("برگ روز ${todayIndex + 1}", color = navy, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp))
+                    }
+                }
             }
         }
+
         Spacer(Modifier.height(16.dp))
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = navy), elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF173F3B)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.End) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
-                        Text("قرآن کریم", color = Color.White, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-                    }
+                    Text("کلام خداوند", color = Color.White.copy(alpha = .75f), fontSize = 10.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("آیه امروز", color = gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.Mosque, contentDescription = null, tint = Color(0xFFE6CF94), modifier = Modifier.size(21.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("آیه امروز", color = Color(0xFFE6CF94), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(18.dp))
-                Text(today.verse, color = Color.White, fontSize = 25.sp, lineHeight = 43.sp, textAlign = TextAlign.Right, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.height(14.dp))
-                HorizontalDivider(color = Color.White.copy(alpha = .2f))
+                Text("﴿ ${today.verse} ﴾", color = Color.White, fontSize = 25.sp, lineHeight = 46.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(16.dp))
+                Surface(color = Color.White.copy(alpha = .10f), shape = RoundedCornerShape(16.dp)) {
+                    Text(today.verseMeaning, color = Color.White, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth().padding(14.dp))
+                }
                 Spacer(Modifier.height(12.dp))
-                Text(today.verseMeaning, color = Color.White.copy(alpha = .92f), fontSize = 15.sp, lineHeight = 28.sp, textAlign = TextAlign.Right)
-                Spacer(Modifier.height(12.dp))
-                Text(today.verseSource, color = gold, fontSize = 11.sp, textAlign = TextAlign.Right)
+                Text(today.verseSource, color = Color(0xFFE6CF94), fontSize = 10.sp)
             }
         }
+
         Spacer(Modifier.height(13.dp))
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        ) {
             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.End) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(50)) {
-                        Text("سخن ماندگار", color = navy, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-                    }
+                    Text("چراغ راه زندگی", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("حدیث امروز", color = navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFB87962), modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("حدیث امروز", color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("«${today.hadith}»", color = navy, fontSize = 21.sp, lineHeight = 37.sp, textAlign = TextAlign.Right, fontWeight = FontWeight.SemiBold)
+                Text("« ${today.hadith} »", color = navy, fontSize = 21.sp, lineHeight = 37.sp, textAlign = TextAlign.End, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(13.dp))
+                HorizontalDivider(color = gold.copy(alpha = .35f))
                 Spacer(Modifier.height(12.dp))
-                Text(today.hadithMeaning, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.Right)
+                Text(today.hadithMeaning, color = ink, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.End)
                 Spacer(Modifier.height(12.dp))
-                Text(today.hadithSource, color = Color(0xFF9A7737), fontSize = 11.sp, textAlign = TextAlign.Right)
+                Text(today.hadithSource, color = Color(0xFF9A7737), fontSize = 10.sp)
             }
         }
+
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("آرشیو نمونه‌ها", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(50)) {
+                Text(" ${dailyWisdoms.size} نمونه موجود ", color = navy, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+            }
             Spacer(Modifier.weight(1f))
-            Text("روزهای گذشته", color = navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("دفتر روزهای پیشین", color = navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
+        Text("برای مرور، هر برگ را باز کنید و آیه و حدیث آن روز را بخوانید.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         dailyWisdoms.forEachIndexed { index, item ->
             if (index != todayIndex) {
                 Spacer(Modifier.height(9.dp))
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
-                        Text("آیه ${index + 1}", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text(item.verse, color = navy, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 29.sp, textAlign = TextAlign.Right)
-                        Text(item.verseMeaning, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.Right)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("برگ ${index + 1}", color = Color(0xFF9A7737), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.weight(1f))
+                            Text("آیه و حدیث", color = navy, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(5.dp))
+                            Icon(Icons.Default.MenuBook, contentDescription = null, tint = gold, modifier = Modifier.size(17.dp))
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text(item.verse, color = Color(0xFF24534C), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 31.sp, textAlign = TextAlign.End)
+                        Text(item.verseMeaning, color = ink, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.End)
                         Spacer(Modifier.height(9.dp))
-                        HorizontalDivider(color = cream)
+                        HorizontalDivider(color = gold.copy(alpha = .25f))
                         Spacer(Modifier.height(9.dp))
-                        Text("حدیث", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text(item.hadith, color = navy, fontSize = 14.sp, lineHeight = 25.sp, textAlign = TextAlign.Right)
-                        Text(item.hadithMeaning, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.Right)
+                        Text(item.hadith, color = navy, fontSize = 14.sp, lineHeight = 25.sp, textAlign = TextAlign.End)
+                        Text(item.hadithMeaning, color = ink, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.End)
                         Spacer(Modifier.height(6.dp))
-                        Text("${item.verseSource} | ${item.hadithSource}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, textAlign = TextAlign.Right)
+                        Text("${item.verseSource} | ${item.hadithSource}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, textAlign = TextAlign.End)
                     }
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
-        Surface(color = gold.copy(alpha = .13f), shape = RoundedCornerShape(14.dp)) {
+        Surface(color = softGold, shape = RoundedCornerShape(16.dp)) {
             Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.Top) {
                 Icon(Icons.Default.Info, contentDescription = null, tint = navy, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("این بخش فعلاً نمونه هفت‌روزه است. نسخه کامل روزانه پس از اتصال متن تأییدشده همه ۶۲۳۶ آیه و ترجمه دارای مجوز فعال می‌شود.", color = navy, fontSize = 11.sp, lineHeight = 21.sp, textAlign = TextAlign.Right)
+                Text("این نسخه ۷ نمونه درج‌شده دارد که به‌صورت چرخشی نمایش داده می‌شوند. برای تبدیل آن به برنامه کامل ۳۶۵روزه، باید مجموعه آیات، ترجمه و احادیث با متن و منبع دقیق بررسی و افزوده شود؛ متن تکراری یا منبع نامطمئن به‌عنوان محتوای تازه نمایش داده نمی‌شود.", color = navy, fontSize = 10.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
             }
         }
         Spacer(Modifier.height(12.dp))
