@@ -115,7 +115,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFE9E3D7), Color(0xFFF8F6F0), Color(0xFFE5EAF0)))).padding(16.dp),
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp),
         horizontalAlignment = Alignment.End
     ) {
         Card(
@@ -168,19 +168,19 @@ fun WarHistoryPage(navy: Color, gold: Color) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     Text("گاه‌شمار مستند اولیه", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("تاریخ‌ها میلادی هستند تا پیش از تطبیق تقویمی، تبدیل نادرست نمایش داده نشود.", color = Color.Gray, fontSize = 10.sp)
+                    Text("تاریخ‌ها میلادی هستند تا پیش از تطبیق تقویمی، تبدیل نادرست نمایش داده نشود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     Spacer(Modifier.height(6.dp))
                 }
                 items(verifiedWarMilestones) { event ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(13.dp)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End) {
                             Text(event.date, color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Text(event.title, color = navy, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text(event.summary, color = Color.DarkGray, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
+                            Text(event.summary, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
                             Spacer(Modifier.height(5.dp))
                             Text("منبع: ${event.source}  ↗", color = Color(0xFF315B78), fontSize = 9.sp, textAlign = TextAlign.Right, modifier = Modifier.clickable { uriHandler.openUri(event.sourceUrl) })
                         }
@@ -192,7 +192,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
                 }
                 items(filtered) { item ->
                     Row(
-                        Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(14.dp))
+                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
                             .clickable { selected = item }.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -200,7 +200,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
                         Spacer(Modifier.weight(1f))
                         Column(horizontalAlignment = Alignment.End) {
                             Text(item.title, color = navy, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text(item.subtitle, color = Color.Gray, fontSize = 10.sp)
+                            Text(item.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                             Text("در حال گردآوری منابع", color = Color(0xFF8A6428), fontSize = 10.sp)
                         }
                         Spacer(Modifier.width(10.dp))
@@ -209,7 +209,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
                 }
                 if (filtered.isEmpty()) {
                     item {
-                        Text("موضوعی با این عبارت پیدا نشد.", color = Color.Gray,
+                        Text("موضوعی با این عبارت پیدا نشد.", color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth().padding(20.dp), textAlign = TextAlign.Center)
                     }
                 }
@@ -219,16 +219,16 @@ fun WarHistoryPage(navy: Color, gold: Color) {
             Spacer(Modifier.height(10.dp))
             Text(selected!!.title, color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
                     Text(selected!!.subtitle, color = gold, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(10.dp))
-                    Text(selected!!.detail, color = Color.DarkGray, fontSize = 13.sp, lineHeight = 24.sp, textAlign = TextAlign.Right)
+                    Text(selected!!.detail, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, lineHeight = 24.sp, textAlign = TextAlign.Right)
                     Spacer(Modifier.height(14.dp))
                     HorizontalDivider()
                     Spacer(Modifier.height(10.dp))
                     Text("وضعیت محتوا: در حال گردآوری منابع", color = Color(0xFF8A6428), fontSize = 11.sp)
-                    Text("پس از دریافت اسناد، منبع هر مطلب، تاریخ بررسی و وضعیت اعتبار در همین پرونده نمایش داده می‌شود.", color = Color.Gray, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.Right)
+                    Text("پس از دریافت اسناد، منبع هر مطلب، تاریخ بررسی و وضعیت اعتبار در همین پرونده نمایش داده می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.Right)
                 }
             }
         }
