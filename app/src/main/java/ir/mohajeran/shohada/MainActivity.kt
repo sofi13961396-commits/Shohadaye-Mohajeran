@@ -10,10 +10,9 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.security.SecureRandom
 import javax.crypto.Cipher
-import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
+import javax.crypto.Mac
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -49,6 +48,7 @@ private object MemorialBackup {
     private const val MAGIC = "SHOHADA1"
     private const val ITERATIONS = 310_000
     private const val KEY_BITS = 256
+    private const val MAX_BACKUP_BYTES = 10 * 1024 * 1024
     private val preferenceFiles = listOf("martyr_favorites", "quran_khatm_local", "memorial_settings")
 
     fun create(context: android.content.Context, password: String): ByteArray {
@@ -82,7 +82,23 @@ private object MemorialBackup {
         }.toByteArray()
     }
 
+    fun readBackup(context: android.content.Context, uri: Uri): ByteArray {
+        val input = context.contentResolver.openInputStream(uri) ?: error("Could not open backup")
+        input.use { stream ->
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            while (true) {
+                val count = stream.read(buffer)
+                if (count < 0) break
+                require(output.size() + count <= MAX_BACKUP_BYTES) { "Backup file is too large" }
+                output.write(buffer, 0, count)
+            }
+            return output.toByteArray()
+        }
+    }
+
     fun restore(context: android.content.Context, password: String, file: ByteArray) {
+        require(file.size <= MAX_BACKUP_BYTES) { "Backup file is too large" }
         val magic = MAGIC.toByteArray(Charsets.US_ASCII)
         require(file.size > magic.size + 16 + 12 + 16) { "Invalid backup" }
         require(file.copyOfRange(0, magic.size).contentEquals(magic)) { "Unknown backup format" }
@@ -117,29 +133,67 @@ private object MemorialBackup {
             }
             restored[fileName] = entries
         }
-        // Validate and decrypt the entire file before changing any local preference file.
-        restored.forEach { (fileName, entries) ->
-            val editor = context.getSharedPreferences(fileName, android.content.Context.MODE_PRIVATE).edit().clear()
-            entries.forEach { (key, value) ->
-                when (value) {
-                    is String -> editor.putString(key, value)
-                    is Boolean -> editor.putBoolean(key, value)
-                    is Int -> editor.putInt(key, value)
-                    is Long -> editor.putLong(key, value)
-                    is Float -> editor.putFloat(key, value)
-                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
-                }
+
+        // Snapshot every target first. If any commit fails, try to roll all files back.
+        val original = preferenceFiles.associateWith { fileName ->
+            context.getSharedPreferences(fileName, android.content.Context.MODE_PRIVATE).all.mapValues { (_, value) ->
+                if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
             }
-            check(editor.commit()) { "Could not save restored preferences" }
+        }
+        try {
+            restored.forEach { (fileName, entries) -> writePreferences(context, fileName, entries) }
+        } catch (failure: Throwable) {
+            var rollbackFailure: Throwable? = null
+            original.forEach { (fileName, entries) ->
+                try { writePreferences(context, fileName, entries) }
+                catch (rollback: Throwable) { if (rollbackFailure == null) rollbackFailure = rollback }
+            }
+            if (rollbackFailure != null) {
+                throw IllegalStateException("Restore failed and rollback was incomplete", failure)
+            }
+            throw failure
         }
     }
 
+    private fun writePreferences(
+        context: android.content.Context,
+        fileName: String,
+        entries: Map<String, Any>
+    ) {
+        val editor = context.getSharedPreferences(fileName, android.content.Context.MODE_PRIVATE).edit().clear()
+        entries.forEach { (key, value) ->
+            when (value) {
+                is String -> editor.putString(key, value)
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is Float -> editor.putFloat(key, value)
+                is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+            }
+        }
+        check(editor.commit()) { "Could not save restored preferences" }
+    }
+
     private fun deriveKey(password: String, salt: ByteArray): SecretKeySpec {
-        val spec = PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_BITS)
-        return try {
-            val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-            SecretKeySpec(key, "AES")
-        } finally { spec.clearPassword() }
+        // PBKDF2-HMAC-SHA256 built on Android's HmacSHA256 primitive (API 23+).
+        val passwordBytes = password.toByteArray(Charsets.UTF_8)
+        val mac = Mac.getInstance("HmacSHA256")
+        mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
+        var u = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
+        val derived = u.copyOf()
+        try {
+            repeat(ITERATIONS - 1) {
+                u = mac.doFinal(u)
+                for (index in derived.indices) {
+                    derived[index] = (derived[index].toInt() xor u[index].toInt()).toByte()
+                }
+            }
+            return SecretKeySpec(derived.copyOf(KEY_BITS / 8), "AES")
+        } finally {
+            passwordBytes.fill(0)
+            u.fill(0)
+            derived.fill(0)
+        }
     }
 }
 
@@ -427,7 +481,7 @@ private fun SettingsPage(navy: Color, gold: Color) {
                             val uri = selectedBackupUri
                             if (uri != null) {
                                 runCatching {
-                                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("خواندن فایل ممکن نشد")
+                                    val bytes = MemorialBackup.readBackup(context, uri)
                                     MemorialBackup.restore(context, backupPassword, bytes)
                                 }.onSuccess { backupMessage = "بازیابی انجام شد. برای مشاهده همه تغییرات، برنامه را یک‌بار ببندید و دوباره باز کنید." }
                                     .onFailure { backupMessage = "بازیابی ناموفق بود؛ رمز یا فایل را بررسی کنید." }
