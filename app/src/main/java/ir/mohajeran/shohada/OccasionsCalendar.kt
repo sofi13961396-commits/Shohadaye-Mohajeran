@@ -3,6 +3,7 @@ package ir.mohajeran.shohada
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -64,6 +65,18 @@ fun TodayApprovedOccasionBanner(navy: Color, gold: Color, onOpenCalendar: () -> 
                 }
             }
         }
+    } else {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End) {
+                Text("مناسبت امروز", color = navy, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("هنوز تاریخ مناسبت‌ها برای سال جاری با تقویم مرجع تطبیق و تأیید نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End)
+                TextButton(onClick = onOpenCalendar) { Text("مشاهده تقویم", color = navy) }
+            }
+        }
     }
 }
 
@@ -119,6 +132,7 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
     val today = Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian"))
     val isCurrentMonth = monthOffset == 0
     val currentDay = today.get(Calendar.DAY_OF_MONTH)
+    var selectedDay by remember(monthOffset) { mutableIntStateOf(if (monthOffset == 0) currentDay else 1) }
     val firstWeekday = monthCalendar.get(Calendar.DAY_OF_WEEK) % 7
     val daysInMonth = monthCalendar.getActualMaximum(Calendar.DAY_OF_MONTH)
     val monthNames = listOf("فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
@@ -165,9 +179,10 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                             Box(
                                 Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
                                     .background(
-                                        if (isCurrentMonth && dayNumber == currentDay) navy else Color.Transparent,
+                                        if (dayNumber == selectedDay) navy else Color.Transparent,
                                         RoundedCornerShape(10.dp)
-                                    ),
+                                    )
+                                    .clickable(enabled = dayNumber in 1..daysInMonth) { selectedDay = dayNumber },
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (dayNumber in 1..daysInMonth) {
@@ -182,7 +197,8 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("امروز با رنگ سرمه‌ای مشخص شده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                Text("روز انتخاب‌شده: ${selectedDay.toString().toPersianDigits()} ${monthNames[month]} ${year.toString().toPersianDigits()}", color = navy, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                Text("برای مناسبت‌های قمری، تاریخ شمسی هر سال باید جداگانه با تقویم مرجع تطبیق داده شود؛ انتخاب روز به‌تنهایی به معنی وجود مناسبت نیست.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 18.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
             }
         }
 
