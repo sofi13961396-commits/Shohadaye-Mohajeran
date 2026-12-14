@@ -831,9 +831,30 @@ private fun MartyrsPage(
                         }
                         Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
                         Spacer(Modifier.weight(1f))
-                        Column(Modifier.weight(5f).clickable { onSelect(martyr) }.padding(10.dp), horizontalAlignment = Alignment.End) {
-                            Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
-                            Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                        Row(
+                            Modifier.weight(5f).clickable { onSelect(martyr) }.padding(horizontal = 6.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f).padding(end = 8.dp), horizontalAlignment = Alignment.End) {
+                                Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
+                                Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                                Text("برای مشاهده پرونده انتخاب کنید", color = Color(0xFF9A7737), fontSize = 9.sp)
+                            }
+                            Surface(
+                                modifier = Modifier.size(58.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color(0xFFF0E8D7),
+                                contentColor = Color(0xFF8A744B)
+                            ) {
+                                Column(
+                                    Modifier.fillMaxSize().padding(4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(Icons.Default.Person, contentDescription = "جایگاه عکس شهید", modifier = Modifier.size(28.dp))
+                                    Text("عکس", fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }
