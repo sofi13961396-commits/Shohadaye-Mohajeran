@@ -648,6 +648,7 @@ private fun Header(navy: Color, gold: Color) {
 
 @Composable
 private fun HomeLeadersStrip() {
+    val uriHandler = LocalUriHandler.current
     val portraits = listOf(
         Triple("امام خمینی", "https://commons.wikimedia.org/wiki/Special:FilePath/Ruhollah_Khomeini_portrait_2.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Ruhollah_Khomeini_portrait_2.jpg"),
         Triple("آیت‌الله خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Ali_Khamenei.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Portrait_of_Ali_Khamenei.jpg"),
@@ -657,16 +658,16 @@ private fun HomeLeadersStrip() {
         Text("یادبود چهره‌های انقلاب", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            portraits.forEach { (name, imageUrl, _) ->
+            portraits.forEach { (name, imageUrl, sourceUrl) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     AsyncImage(model = imageUrl, contentDescription = name, contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(width = 76.dp, height = 88.dp).clip(RoundedCornerShape(13.dp)))
+                        modifier = Modifier.size(width = 76.dp, height = 88.dp).clip(RoundedCornerShape(13.dp)).clickable { uriHandler.openUri(sourceUrl) })
                     Spacer(Modifier.height(4.dp))
                     Text(name, color = MaterialTheme.colorScheme.onSurface, fontSize = 9.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
                 }
             }
         }
-        Text("منابع: Wikimedia Commons؛ امام خمینی: PD-Iran، آیت‌الله خامنه‌ای و مجتبی خامنه‌ای: CC BY 4.0 با انتساب به Khamenei.ir", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, textAlign = TextAlign.End)
+        Text("برای مشاهده منبع و مجوز هر عکس، روی تصویر بزنید. انتساب: Wikimedia Commons / Khamenei.ir", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, textAlign = TextAlign.End)
     }
 }
 
