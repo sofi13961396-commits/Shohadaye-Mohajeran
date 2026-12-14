@@ -1001,7 +1001,9 @@ private val dailyWisdoms = listOf(
 private fun DailyWisdomPage(navy: Color, gold: Color) {
     val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
     val todayIndex = (day - 1) % dailyWisdoms.size
-    val today = dailyWisdoms[todayIndex]
+    var selectedIndex by remember { mutableIntStateOf(todayIndex) }
+    val today = dailyWisdoms[selectedIndex]
+    val uriHandler = LocalUriHandler.current
     val cream = MaterialTheme.colorScheme.background
     val softGold = Color(0xFFF3E8CC)
     val ink = MaterialTheme.colorScheme.onSurface
@@ -1035,12 +1037,30 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
                     Text("اندکی مکث؛ یک آیه، یک حدیث، یک قدم به سوی روشنایی", color = Color.White.copy(alpha = .84f), fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.End)
                     Spacer(Modifier.height(14.dp))
                     Surface(color = softGold, shape = RoundedCornerShape(50)) {
-                        Text("برگ روز ${todayIndex + 1}", color = navy, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp))
+                        Text("برگ ${selectedIndex + 1} از ${dailyWisdoms.size}", color = navy, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp))
                     }
                 }
             }
         }
 
+        Spacer(Modifier.height(12.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { selectedIndex = (selectedIndex + 1) % dailyWisdoms.size }) {
+                    Text("روز بعد", color = navy)
+                }
+                Spacer(Modifier.weight(1f))
+                Text("مرور برگ‌های موجود", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { selectedIndex = Math.floorMod(selectedIndex - 1, dailyWisdoms.size) }) {
+                    Text("روز قبل", color = navy)
+                }
+            }
+        }
         Spacer(Modifier.height(16.dp))
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -1103,7 +1123,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
         }
         Text("برای مرور، هر برگ را باز کنید و آیه و حدیث آن روز را بخوانید.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         dailyWisdoms.forEachIndexed { index, item ->
-            if (index != todayIndex) {
+            if (index != selectedIndex) {
                 Spacer(Modifier.height(9.dp))
                 Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
@@ -1133,7 +1153,12 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
             Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.Top) {
                 Icon(Icons.Default.Info, contentDescription = null, tint = navy, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("این نسخه ۷ نمونه درج‌شده دارد که به‌صورت چرخشی نمایش داده می‌شوند. برای تبدیل آن به برنامه کامل ۳۶۵روزه، باید مجموعه آیات، ترجمه و احادیث با متن و منبع دقیق بررسی و افزوده شود؛ متن تکراری یا منبع نامطمئن به‌عنوان محتوای تازه نمایش داده نمی‌شود.", color = navy, fontSize = 10.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("این نسخه ۷ نمونه درج‌شده دارد. با دکمه‌های روز قبل/بعد یا لمس برگ‌های دفتر می‌توانید میان همین نمونه‌ها جابه‌جا شوید. این آرشیو هنوز ۳۶۵ محتوای مستقل ندارد و متن تکراری به‌عنوان محتوای تازه معرفی نمی‌شود.", color = navy, fontSize = 10.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
+                    Spacer(Modifier.height(7.dp))
+                    Text("منبع متن عربی آیات: Tanzil Project؛ متن قرآن در صورت افزودن کامل باید عیناً و بدون تغییر، همراه با اعلام منبع و پیوند آن درج شود.", color = navy, fontSize = 10.sp, lineHeight = 18.sp, textAlign = TextAlign.End)
+                    Text("مشاهده شرایط استفاده تنزیل ↗", color = Color(0xFF315B78), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://tanzil.net/docs/Text_License") })
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
