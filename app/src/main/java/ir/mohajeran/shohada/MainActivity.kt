@@ -1023,6 +1023,70 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
         LinearProgressIndicator(progress = coveredPages.size / 604f, modifier = Modifier.fillMaxWidth(), color = gold)
         Text("صفحات باقی‌مانده برای تکمیل این دور: ${displayDigits(remaining.toString(), persianDigits)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         Text("پیشرفت این دور: ${displayDigits((coveredPages.size * 100f / QuranKhatmCoverage.PAGE_COUNT).toInt().toString(), persianDigits)}٪", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        var mode by remember { mutableStateOf("page") }
+        var openSurah by remember { mutableIntStateOf(1) }
+        val surahs = listOf("الفاتحه","البقره","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس")
+        val surahStarts = listOf(1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604)
+        fun saveSelectedPages(selected: Set<Int>, title: String) {
+            val fresh = selected.filter { it in 1..604 && it !in coveredPages }.toSet()
+            if (fresh.isEmpty()) { validationMessage = "این بخش قبلاً ثبت شده است."; return }
+            var next = coveredPages
+            var finished = false
+            fresh.sorted().forEach { p -> val result = QuranKhatmCoverage.addRange(next,p,p); next = result.coveredPages; if (result.completed) finished = true }
+            val total = totalPages + fresh.size
+            val completed = completedKhatms + if (finished) 1 else 0
+            val line = title + " | " + fresh.size + " صفحه تازه | " + dedication
+            val nextRecords = listOf(line,records).filter { it.isNotBlank() }.take(30).joinToString("\n")
+            val ok = prefs.edit().putInt("undo_total_pages",totalPages).putString("undo_records",records)
+                .putStringSet("undo_covered_pages",coveredPages.map { it.toString() }.toSet())
+                .putInt("undo_completed_khatms",completedKhatms).putInt("total_pages",total)
+                .putInt("completed_khatms",completed).putStringSet("covered_pages",next.map { it.toString() }.toSet())
+                .putString("records",nextRecords).commit()
+            if (ok) { totalPages=total; completedKhatms=completed; coveredPages=next; records=nextRecords; canUndo=true
+                validationMessage=if(finished) "ختم کامل ثبت شد؛ همه گزینه‌ها برای دور بعد خاکستری شدند." else title+" ثبت شد." }
+            else validationMessage="ذخیره‌سازی ناموفق بود."
+        }
+        Spacer(Modifier.height(14.dp))
+        Card(Modifier.fillMaxWidth(), shape=RoundedCornerShape(20.dp)) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment=Alignment.End) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.End, verticalAlignment=Alignment.CenterVertically) {
+                    Text("روش انتخاب قرائت",fontWeight=FontWeight.Bold,color=navy)
+                    Spacer(Modifier.width(6.dp)); Icon(Icons.Default.MenuBook,null,tint=gold)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick={mode="juz"},modifier=Modifier.weight(1f),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(mode=="juz") Color(0xFF142638) else Color.LightGray,contentColor=if(mode=="juz") Color.White else navy)) { Icon(Icons.Default.Bookmark,null); Text("انتخاب جزء") }
+                    OutlinedButton(onClick={mode="page"},modifier=Modifier.weight(1f),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(mode=="page") Color(0xFF142638) else Color.LightGray,contentColor=if(mode=="page") Color.White else navy)) { Icon(Icons.Default.GridView,null); Text("انتخاب صفحه") }
+                }
+                if(mode=="juz") {
+                    Text("جزءهای خوانده‌نشده خاکستری و جزءهای تکمیل‌شده سبز می‌شوند.",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    val starts=listOf(1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582)
+                    starts.chunked(5).forEachIndexed { ri,row -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        row.forEachIndexed { ci,from -> val n=ri*5+ci+1; val to=if(n==30)604 else starts[n]-1; val done=(from..to).all{it in coveredPages}
+                            OutlinedButton(onClick={if(!done)saveSelectedPages((from..to).toSet(),"جزء $n")},modifier=Modifier.weight(1f).heightIn(min=46.dp),contentPadding=PaddingValues(1.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(done) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(done) Color.White else Color.DarkGray)) { Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(if(done) Icons.Default.CheckCircle else Icons.Default.Circle,null,Modifier.size(15.dp));Text("جزء "+displayDigits(n.toString(),persianDigits),fontSize=10.sp)} }
+                        }; repeat(5-row.size){Spacer(Modifier.weight(1f))}
+                    } }
+                } else {
+                    Text("نام هر سوره را لمس کنید تا صفحه‌های مربوط به آن باز شود.",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    surahs.forEachIndexed { i,name ->
+                        val from=surahStarts[i]; val nextStart=surahStarts.drop(i+1).firstOrNull{it>from}?:605; val to=(nextStart-1).coerceAtLeast(from)
+                        val pages=(from..to).toList(); val expanded=openSurah==i+1; val done=pages.all{it in coveredPages}
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if(expanded) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface).clickable{openSurah=if(expanded)0 else i+1}.padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Icon(if(done) Icons.Default.CheckCircle else if(expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,null,tint=if(done) Color(0xFF28734A) else gold)
+                            Spacer(Modifier.weight(1f)); Text(name,color=if(done) Color(0xFF28734A) else MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.SemiBold)
+                            Spacer(Modifier.width(8.dp)); Text(displayDigits(from.toString(),persianDigits)+"–"+displayDigits(to.toString(),persianDigits),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if(expanded) pages.chunked(6).forEach { chunk -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                            chunk.forEach { p -> val selected=p in coveredPages
+                                OutlinedButton(onClick={if(!selected)saveSelectedPages(setOf(p),"سوره $name، صفحه $p")},modifier=Modifier.weight(1f).heightIn(min=38.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(selected) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(selected) Color.White else Color.DarkGray)) { Text(displayDigits(p.toString(),persianDigits),fontSize=11.sp) }
+                            }; repeat(6-chunk.size){Spacer(Modifier.weight(1f))}
+                        } }
+                        HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+            }
+        }
+        if(validationMessage.isNotBlank()) Text(validationMessage,color=if(validationMessage.contains("ثبت")||validationMessage.contains("ختم")) Color(0xFF28734A) else MaterialTheme.colorScheme.error,fontSize=12.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.End)
         if (nextSuggestedStart > 0) {
             OutlinedButton(onClick = {
                 startPage = nextSuggestedStart.toString()
