@@ -341,12 +341,12 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
             if (index != todayIndex) {
                 Spacer(Modifier.height(8.dp))
                 Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(13.dp), horizontalAlignment = Alignment.End) {
-                    Text("آیه \${index + 1}: \${item.verse}", color = navy, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Right)
+                    Text("آیه ${index + 1}: ${item.verse}", color = navy, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Right)
                     Text(item.verseMeaning, color = Color.DarkGray, fontSize = 12.sp, textAlign = TextAlign.Right)
                     Spacer(Modifier.height(6.dp))
-                    Text("حدیث: \${item.hadith}", color = navy, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, textAlign = TextAlign.Right)
+                    Text("حدیث: ${item.hadith}", color = navy, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, textAlign = TextAlign.Right)
                     Text(item.hadithMeaning, color = Color.DarkGray, fontSize = 12.sp, textAlign = TextAlign.Right)
-                    Text("\${item.verseSource} | \${item.hadithSource}", color = gold, fontSize = 10.sp, textAlign = TextAlign.Right)
+                    Text("${item.verseSource} | ${item.hadithSource}", color = gold, fontSize = 10.sp, textAlign = TextAlign.Right)
                 }
             }
         }
