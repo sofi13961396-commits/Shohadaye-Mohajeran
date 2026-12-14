@@ -1380,6 +1380,15 @@ private fun LocalEvidenceQueuePage(
                 for (index in start until next.length()) next.optJSONObject(index)?.let { limited.put(it) }
                 val value = limited.toString()
                 check(prefs.edit().putString("entries", value).commit())
+                // Release persisted URI grants for entries dropped by the 50-file cap.
+                for (index in 0 until start) {
+                    val droppedUri = next.optJSONObject(index)?.optString("uri")?.takeIf { it.isNotBlank() } ?: continue
+                    runCatching {
+                        context.contentResolver.releasePersistableUriPermission(
+                            Uri.parse(droppedUri), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        )
+                    }
+                }
                 entriesJson = value
                 message = "$added فایل به فهرست محلی افزوده شد." +
                     (if (skippedLarge > 0) " $skippedLarge فایل به دلیل حجم بیش از ۲۵ مگابایت پذیرفته نشد." else "") +
