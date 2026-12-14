@@ -1,6 +1,7 @@
 package ir.mohajeran.shohada
 
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,6 +44,23 @@ private val occasionCatalog = listOf(
 
 @Composable
 fun OccasionsCalendarPage(navy: Color, gold: Color) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        PersianOccasionsCalendarPage(navy, gold)
+    } else {
+        Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.End) {
+            Text("تقویم مناسبت‌ها", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Text("برای نمایش تقویم شمسی، اندروید ۷ یا بالاتر لازم است.", color = Color.Gray)
+            Spacer(Modifier.height(12.dp))
+            occasionCatalog.forEach { item ->
+                Text("${item.title} — ${item.lunarDate}", color = navy, modifier = Modifier.padding(vertical = 6.dp))
+            }
+        }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.N)
+@Composable
+private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
     var monthOffset by remember { mutableIntStateOf(0) }
     val monthCalendar = remember(monthOffset) {
         PersianCalendar().apply {
