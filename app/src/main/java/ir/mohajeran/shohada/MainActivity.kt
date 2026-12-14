@@ -43,6 +43,36 @@ import androidx.compose.ui.unit.sp
 
 
 /**
+ * PBKDF2-HMAC-SHA256 with UTF-8 password encoding, shared with local JVM tests.
+ * Returns raw key bytes; callers are responsible for wrapping them as a key.
+ */
+internal object BackupKeyDerivation {
+    fun derive(password: String, salt: ByteArray, iterations: Int, keyBytes: Int): ByteArray {
+        require(iterations > 0) { "Iterations must be positive" }
+        require(keyBytes > 0) { "Key length must be positive" }
+        require(salt.isNotEmpty()) { "Salt must not be empty" }
+        val passwordBytes = password.toByteArray(Charsets.UTF_8)
+        val mac = Mac.getInstance("HmacSHA256")
+        mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
+        var u = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
+        val derived = u.copyOf()
+        try {
+            repeat(iterations - 1) {
+                u = mac.doFinal(u)
+                for (index in derived.indices) {
+                    derived[index] = (derived[index].toInt() xor u[index].toInt()).toByte()
+                }
+            }
+            return derived.copyOf(keyBytes)
+        } finally {
+            passwordBytes.fill(0)
+            u.fill(0)
+            derived.fill(0)
+        }
+    }
+}
+
+/**
  * Portable, password-encrypted backup for the app's currently persisted local data.
  * Format: 8-byte magic, 16-byte salt, 12-byte GCM nonce, authenticated ciphertext.
  */
@@ -211,27 +241,8 @@ private object MemorialBackup {
         } finally { spec.clearPassword() }
     }
 
-    private fun deriveKey(password: String, salt: ByteArray): SecretKeySpec {
-        // PBKDF2-HMAC-SHA256 using UTF-8 password bytes, consistent on API 23+.
-        val passwordBytes = password.toByteArray(Charsets.UTF_8)
-        val mac = Mac.getInstance("HmacSHA256")
-        mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
-        var u = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
-        val derived = u.copyOf()
-        try {
-            repeat(ITERATIONS - 1) {
-                u = mac.doFinal(u)
-                for (index in derived.indices) {
-                    derived[index] = (derived[index].toInt() xor u[index].toInt()).toByte()
-                }
-            }
-            return SecretKeySpec(derived.copyOf(KEY_BITS / 8), "AES")
-        } finally {
-            passwordBytes.fill(0)
-            u.fill(0)
-            derived.fill(0)
-        }
-    }
+    private fun deriveKey(password: String, salt: ByteArray): SecretKeySpec =
+        SecretKeySpec(BackupKeyDerivation.derive(password, salt, ITERATIONS, KEY_BITS / 8), "AES")
 }
 
 private data class Martyr(val id: String, val name: String, val tags: List<String> = emptyList())
