@@ -12,6 +12,12 @@ class MartyrCatalogTest {
     }
 
     @Test
+    fun persianDigitPreferenceFormatsVisibleCounters() {
+        assertEquals("۵۸", displayDigits("58", true))
+        assertEquals("58", displayDigits("58", false))
+    }
+
+    @Test
     fun catalogPreservesKnownBoundaryEntriesAndSpecialNames() {
         assertEquals("سید جواد موسوی", martyrNames.first())
         assertEquals("مهدی جمعه", martyrNames.last())
