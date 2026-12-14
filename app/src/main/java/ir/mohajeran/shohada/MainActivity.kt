@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -68,7 +69,7 @@ private fun MemorialApp() {
 
     MaterialTheme(colorScheme = lightColorScheme(primary = navy, secondary = gold, background = cream, surface = Color.White)) {
         if (selected != null) {
-            Column(Modifier.fillMaxSize().background(cream).padding(20.dp), horizontalAlignment = Alignment.End) {
+            Column(Modifier.fillMaxSize().background(cream).verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.End) {
                 Text("بازگشت به فهرست", color = navy, modifier = Modifier.clickable { selected = null }.padding(8.dp))
                 Spacer(Modifier.height(20.dp))
                 Text(selected!!.name, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = navy)
