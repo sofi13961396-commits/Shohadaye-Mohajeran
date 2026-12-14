@@ -182,6 +182,12 @@ private fun MemorialApp() {
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold)
                         "اسناد" -> DocumentsPage(navy, gold)
+                        "خاطرات و روایت‌ها" -> CollectionHubPage("خاطرات و روایت‌ها", "روایت‌های خانواده‌ها، همرزمان و اهالی مهاجران؛ هر روایت با نام راوی، زمان ثبت و وضعیت بررسی.", listOf("خاطرات خانواده‌ها" to "روایت‌های دریافتی پس از ثبت منبع و رضایت راوی منتشر می‌شوند.", "خاطرات همرزمان" to "نام یگان، دوره حضور و ارتباط روایت با شهید باید تا حد امکان مشخص باشد.", "تاریخ شفاهی مهاجران" to "مصاحبه‌های صوتی و تصویری پس از پیاده‌سازی، بررسی و اجازه انتشار افزوده می‌شوند."), navy, gold)
+                        "خانواده‌های دو شهید" -> CollectionHubPage("خانواده‌های دو شهید", "سه پیوند خانوادگی در گزارش یادواره شهدای مهاجران معرفی شده‌اند.", listOf("خانواده جمعه" to "مهدی جمعه و مجید جمعه؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده زارعی" to "یدالله زارعی و مهدی زارعی؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده اسماعیلی" to "علی اسماعیلی و صفدر اسماعیلی؛ پیوند ثبت‌شده در گزارش یادواره."), navy, gold)
+                        "مناطق عملیاتی" -> CollectionHubPage("مناطق عملیاتی", "این بخش به‌تدریج با تطبیق پرونده شهدا و منابع تاریخی تکمیل می‌شود.", listOf("مناطق ذکرشده در منابع" to "نام منطقه فقط زمانی به پرونده شهید پیوند می‌خورد که منبع معتبر آن را تأیید کند.", "نقشه جغرافیایی" to "نقشه تعاملی پس از گردآوری و بازبینی داده‌های مکانی افزوده می‌شود.", "گاه‌شمار عملیات‌ها" to "گاه‌شمار موجود در بخش تاریخچه دفاع مقدس قابل مشاهده است."), navy, gold)
+                        "شهدای گمنام" -> CollectionHubPage("شهدای گمنام مدفون در مهاجران", "گزارش یادواره از وجود دو شهید گمنام مدفون در مهاجران خبر می‌دهد. این بخش جدا از فهرست ۵۸ شهید نام‌دار نگهداری می‌شود.", listOf("اطلاعات یادمان" to "تعداد اعلام‌شده در گزارش محلی: دو شهید گمنام.", "مشخصات و تصاویر" to "هرگونه مشخصات، تصویر یا جزئیات تدفین فقط پس از تأیید مسئولان یادمان و سند معتبر افزوده می‌شود."), navy, gold)
+                        "کتابخانه و منابع" -> CollectionHubPage("کتابخانه و منابع", "منابع پژوهش باید قابل شناسایی، ارجاع و بررسی باشند.", listOf("گزارش یادواره ۵۸ شهید" to "منبع پایه برای فهرست اولیه و پیوندهای خانوادگی؛ گزارش یادواره جایگزین پرونده رسمی هر شهید نیست.", "فرهنگ اعلام شهدای استان همدان" to "مسیر پژوهشی برای تطبیق مدخل‌ها؛ وجود مدخل هر شهید باید در نسخه کتاب بررسی شود.", "مجموعه وصیت‌نامه‌های استان" to "خبر تدوین مجموعه‌های استانی مسیر جست‌وجو را نشان می‌دهد؛ وجود وصیت‌نامه هر شهید باید جداگانه تطبیق شود."), navy, gold)
+                        "مشارکت مردمی" -> CollectionHubPage("مشارکت مردمی", "در نسخه فعلی این صفحه برای معرفی مسیر مشارکت است؛ ارسال آنلاین و ارتباط با مدیر هنوز فعال نشده است.", listOf("ارسال خاطره و دل‌نوشته" to "پس از راه‌اندازی فرم امن، مطالب ابتدا وارد صف بررسی مدیر می‌شوند و بدون تأیید منتشر نخواهند شد.", "ارسال عکس و سند" to "فقط با ذکر صاحب اثر، منبع، ارتباط با مهاجران و اجازه انتشار بررسی می‌شود.", "اصلاح اطلاعات" to "پیشنهاد اصلاح باید همراه دلیل یا منبع باشد؛ نسخه فعلی هنوز ارسال واقعی انجام نمی‌دهد."), navy, gold)
                         else -> AboutPage(navy, gold)
                     }
                 }
@@ -311,11 +317,12 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("تاریخچه دفاع مقدس", "دانشنامه جنگ هشت‌ساله، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
         item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
         item { MenuCard("وصیت‌نامه و اسناد", "دست‌نوشته‌ها، مدارک و منابع تاریخی", Icons.Default.Description, navy) { onNavigate("اسناد") } }
-        item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("اسناد") } }
-        item { MenuCard("خانواده‌های دو شهید", "معرفی سه خانواده دارای دو شهید", Icons.Default.FamilyRestroom, navy) { onNavigate("اسناد") } }
-        item { MenuCard("مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها با اطلاعات مستند", Icons.Default.Map, navy) { onNavigate("اسناد") } }
-        item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("اسناد") } }
-        item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("اسناد") } }
+        item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("خاطرات و روایت‌ها") } }
+        item { MenuCard("خانواده‌های دو شهید", "معرفی سه خانواده دارای دو شهید", Icons.Default.FamilyRestroom, navy) { onNavigate("خانواده‌های دو شهید") } }
+        item { MenuCard("مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها با اطلاعات مستند", Icons.Default.Map, navy) { onNavigate("مناطق عملیاتی") } }
+        item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("شهدای گمنام") } }
+        item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("کتابخانه و منابع") } }
+        item { MenuCard("مشارکت مردمی", "مسیر ارسال خاطره، عکس، سند و اصلاح اطلاعات", Icons.Default.VolunteerActivism, navy) { onNavigate("مشارکت مردمی") } }
         item { MenuCard("تنظیمات برنامه", "ظاهر، اعلان‌ها، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
         item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
     }
@@ -646,6 +653,22 @@ private fun DocumentsPage(navy: Color, gold: Color) {
         SectionCard("مناطق عملیاتی", "اطلاعات هر منطقه فقط پس از تطبیق با پرونده شهید و منبع معتبر ثبت می‌شود.")
         SectionCard("شهدای گمنام", "بخش جداگانه یادمان شهدای گمنام مدفون در مهاجران؛ خارج از شمار ۵۸ نفر.")
         SectionCard("کتابخانه و منابع", "ارجاع به کتاب‌ها، خبرها، اسناد و موارد اختلافی؛ هر مدرک با منبع ثبت می‌شود.")
+    }
+}
+
+@Composable
+private fun CollectionHubPage(title: String, intro: String, sections: List<Pair<String, String>>, navy: Color, gold: Color) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Text(title, color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+        Spacer(Modifier.height(8.dp))
+        Text(intro, color = Color.Gray, fontSize = 13.sp, lineHeight = 23.sp, textAlign = TextAlign.End)
+        Spacer(Modifier.height(12.dp))
+        sections.forEach { (heading, body) -> SectionCard(heading, body) }
+        Spacer(Modifier.height(8.dp))
+        Text("وضعیت: نسخه اولیه؛ تکمیل محتوا پس از دریافت و بررسی اطلاعات", color = gold, fontSize = 11.sp, textAlign = TextAlign.End)
     }
 }
 
