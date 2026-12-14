@@ -2,6 +2,7 @@ package ir.mohajeran.shohada
 
 import android.os.Bundle
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -286,9 +287,14 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MemorialApp() {
-    var page by remember { mutableStateOf("خانه") }
+    val pageStack = remember { mutableStateListOf("خانه") }
+    val page = pageStack.lastOrNull() ?: "خانه"
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<Martyr?>(null) }
+    fun navigateTo(destination: String) { if (destination != page) pageStack.add(destination) }
+    fun returnToPreviousPage() { if (pageStack.size > 1) pageStack.removeAt(pageStack.lastIndex) else if (page != "خانه") { pageStack.clear(); pageStack.add("خانه") } }
+    fun returnHome() { pageStack.clear(); pageStack.add("خانه"); selected = null; query = "" }
+    BackHandler(enabled = selected != null || page != "خانه") { if (selected != null) selected = null else returnToPreviousPage() }
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val settingsPrefs = remember { context.getSharedPreferences("memorial_settings", android.content.Context.MODE_PRIVATE) }
@@ -454,25 +460,25 @@ private fun MemorialApp() {
                         pages.forEachIndexed { index, label ->
                             NavigationBarItem(
                                 selected = page == label,
-                                onClick = { page = label; query = "" },
-                                icon = { Icon(icons[index], contentDescription = label) },
-                                label = { Text(label, fontSize = 10.sp) }
+                                onClick = { pageStack.clear(); pageStack.add(label); query = ""; selected = null },
+                                icon = { Icon(icons[index], contentDescription = label, modifier = Modifier.size(24.dp)) },
+                                label = { Text(label, fontSize = 11.sp, maxLines = 1) }
                             )
                         }
                     }
                 }
             ) { padding ->
                 Column(Modifier.fillMaxSize().padding(padding)) {
-                    Header(navy, gold)
+                    Header(navy, gold, page != "خانه", onBack = { returnToPreviousPage() }, onHome = { returnHome() })
                     when (page) {
-                        "خانه" -> HomePage(navy, gold, cream, onNavigate = { page = it })
+                        "خانه" -> HomePage(navy, gold, cream, onNavigate = { navigateTo(it) })
                         "شهدا" -> MartyrsPage(navy, query, favoriteIds, onQuery = { query = it }, onSelect = { selected = it }, onToggleFavorite = { toggleFavorite(it) })
                         "ختم قرآن" -> QuranKhatmPage(navy, gold)
                         "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
                         "تنظیمات" -> SettingsPage(navy, gold, darkMode, { value -> darkMode = value; settingsPrefs.edit().putBoolean("dark_mode_preference", value).apply() }, fontScale, { value -> fontScale = value; settingsPrefs.edit().putFloat("font_scale", value).apply() })
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
-                        "گالری" -> GalleryPage(navy, gold) { page = "افزودن عکس برای بررسی" }
+                        "گالری" -> GalleryPage(navy, gold) { navigateTo("افزودن عکس برای بررسی") }
                         "افزودن عکس برای بررسی" -> LocalEvidenceQueuePage(title = "ارسال عکس برای بررسی", description = "عکس‌ها فقط در صف محلی این گوشی ثبت می‌شوند. تا زمان احراز ارتباط با مهاجران، منبع و اجازه انتشار، در گالری عمومی نمایش داده نمی‌شوند.", preferenceName = "gallery_local_queue", mimeTypes = arrayOf("image/*"), navy = navy, gold = gold, emptyText = "هنوز عکسی برای بررسی انتخاب نشده است.")
                         "اسناد" -> DocumentsPage(navy, gold)
                         "خاطرات و روایت‌ها" -> CollectionHubPage("خاطرات و روایت‌ها", "روایت‌های خانواده‌ها، همرزمان و اهالی مهاجران؛ هر روایت با نام راوی، زمان ثبت و وضعیت بررسی.", listOf("خاطرات خانواده‌ها" to "روایت‌های دریافتی پس از ثبت منبع و رضایت راوی منتشر می‌شوند.", "خاطرات همرزمان" to "نام یگان، دوره حضور و ارتباط روایت با شهید باید تا حد امکان مشخص باشد.", "تاریخ شفاهی مهاجران" to "مصاحبه‌های صوتی و تصویری پس از پیاده‌سازی، بررسی و اجازه انتشار افزوده می‌شوند."), navy, gold)
@@ -644,11 +650,19 @@ private fun SettingsSwitch(title: String, subtitle: String, checked: Boolean, on
 }
 
 @Composable
-private fun Header(navy: Color, gold: Color) {
-    Column(Modifier.fillMaxWidth().background(navy).padding(horizontal = 20.dp, vertical = 22.dp), horizontalAlignment = Alignment.End) {
-        Text("یادمان و آرشیو دیجیتال", color = gold, fontSize = 12.sp)
-        Text("شهدای مهاجران", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text("همدان | گنجینه‌ای برای نسل‌های آینده", color = Color(0xFFE5DFD2), fontSize = 12.sp)
+private fun Header(navy: Color, gold: Color, showNavigation: Boolean, onBack: () -> Unit, onHome: () -> Unit) {
+    Column(Modifier.fillMaxWidth().background(navy).padding(horizontal = 16.dp, vertical = 13.dp), horizontalAlignment = Alignment.End) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text("یادمان و آرشیو دیجیتال", color = gold, fontSize = 11.sp)
+                Text("شهدای مهاجران", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            }
+            if (showNavigation) {
+                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت به صفحه قبل", tint = gold, modifier = Modifier.size(23.dp)) }
+                IconButton(onClick = onHome) { Icon(Icons.Default.Home, contentDescription = "بازگشت به خانه", tint = Color.White, modifier = Modifier.size(23.dp)) }
+            }
+        }
+        Text("همدان | گنجینه‌ای برای نسل‌های آینده", color = Color(0xFFE5DFD2), fontSize = 11.sp)
     }
 }
 
@@ -1377,11 +1391,28 @@ private fun GalleryPage(navy: Color, gold: Color, onAddForReview: () -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.End) {
-                    AsyncImage(
+                    SubcomposeAsyncImage(
                         model = photo.url,
                         contentDescription = photo.title,
                         modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop
+                        contentScale = ContentScale.Crop,
+                        loading = {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(color = gold, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
+                            }
+                        },
+                        error = {
+                            Column(
+                                Modifier.fillMaxSize().background(Color(0xFFF0E8D7)).padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.Default.BrokenImage, contentDescription = null, tint = Color(0xFF8A744B), modifier = Modifier.size(34.dp))
+                                Spacer(Modifier.height(6.dp))
+                                Text("تصویر از میزبان دریافت نشد", color = Color(0xFF66563A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text("برای دیدن نسخه اصلی، پیوند منبع را باز کنید.", color = Color(0xFF66563A), fontSize = 9.sp)
+                            }
+                        }
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(photo.title, color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
