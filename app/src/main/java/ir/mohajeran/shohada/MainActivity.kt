@@ -1074,7 +1074,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
                     Spacer(Modifier.weight(1f))
                     Icon(Icons.Default.Mosque, contentDescription = null, tint = Color(0xFFE6CF94), modifier = Modifier.size(21.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("آیه امروز", color = Color(0xFFE6CF94), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(if (selectedIndex == todayIndex) "آیه امروز" else "آیه منتخب", color = Color(0xFFE6CF94), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(18.dp))
                 Text("﴿ ${today.verse} ﴾", color = Color.White, fontSize = 25.sp, lineHeight = 46.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Medium)
@@ -1100,7 +1100,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
                     Spacer(Modifier.weight(1f))
                     Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFB87962), modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("حدیث امروز", color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(if (selectedIndex == todayIndex) "حدیث امروز" else "حدیث منتخب", color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(16.dp))
                 Text("« ${today.hadith} »", color = navy, fontSize = 21.sp, lineHeight = 37.sp, textAlign = TextAlign.End, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth())
@@ -1125,7 +1125,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
         dailyWisdoms.forEachIndexed { index, item ->
             if (index != selectedIndex) {
                 Spacer(Modifier.height(9.dp))
-                Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Card(modifier = Modifier.fillMaxWidth().clickable { selectedIndex = index }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text("برگ ${index + 1}", color = Color(0xFF9A7737), fontSize = 10.sp, fontWeight = FontWeight.Bold)
