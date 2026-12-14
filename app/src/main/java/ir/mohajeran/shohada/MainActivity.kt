@@ -1272,7 +1272,6 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
 private fun archivalPhotoUrl(name: String): String? = when (name) {
     "علی‌اکبر زنجانی" -> "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B9%D9%84%DB%8C%20%D8%A7%DA%A9%D8%A8%D8%B1%20%D8%B2%D9%86%D8%AC%D8%A7%D9%86%DB%8C%20%D8%A7%D8%B2%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg"
     "محسن خلجی" -> "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%A8%D8%B2%D8%B1%DA%AF%D9%88%D8%A7%D8%B1%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%AE%D9%84%D8%AC%DB%8C%20%D8%A7%D8%B2%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg"
-    "رضا سلیمانی" -> "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%B3%D9%84%DB%8C%D9%85%D8%A7%D9%86%DB%8C.jpg"
     else -> null
 }
 
@@ -1328,7 +1327,7 @@ private fun GalleryPage(navy: Color, gold: Color, onAddForReview: () -> Unit) {
         ArchivePhoto(
             "شهید رضا سلیمانی",
             "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%B3%D9%84%DB%8C%D9%85%D8%A7%D9%86%DB%8C.jpg",
-            "عنوان تصویر در آرشیو محلی؛ نیازمند تطبیق با پرونده و اجازه بازنشر"
+            "به‌دلیل وجود شهید هم‌نام در منابع استان دیگر، تطبیق هویت با پرونده مهاجران ضروری است؛ تا آن زمان به هیچ پرونده‌ای منتسب نمی‌شود. اجازه بازنشر نیز لازم است."
         ),
         ArchivePhoto(
             "گلزار شهدای شهر مهاجران",
