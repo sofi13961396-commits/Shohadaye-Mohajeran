@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -29,7 +30,8 @@ private data class VerifiedWarMilestone(
     val date: String,
     val title: String,
     val summary: String,
-    val source: String
+    val source: String,
+    val sourceUrl: String
 )
 
 private val verifiedWarMilestones = listOf(
@@ -37,36 +39,42 @@ private val verifiedWarMilestones = listOf(
         "۲۲ سپتامبر ۱۹۸۰",
         "آغاز جنگ ایران و عراق",
         "دانشنامه ایرانیکا آغاز جنگ را با تهاجم عراق به ایران در این تاریخ ثبت کرده است.",
-        "دانشنامه ایرانیکا، مدخل جنگ ایران و عراق"
+        "دانشنامه ایرانیکا، مدخل جنگ ایران و عراق",
+        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
     ),
     VerifiedWarMilestone(
         "۲۸ سپتامبر ۱۹۸۰",
         "قطعنامه ۴۷۹ شورای امنیت",
         "شورای امنیت از دو کشور خواست فوراً از ادامه استفاده از زور خودداری کنند و اختلاف را از راه مسالمت‌آمیز پیگیری کنند.",
-        "دانشنامه ایرانیکا، بخش واکنش بین‌المللی"
+        "دانشنامه ایرانیکا، بخش واکنش بین‌المللی",
+        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
     ),
     VerifiedWarMilestone(
         "۲۰ ژوئیه ۱۹۸۷",
         "تصویب قطعنامه ۵۹۸",
         "شورای امنیت سازمان ملل قطعنامه ۵۹۸ را با هدف پایان دادن به اقدامات نظامی تصویب کرد.",
-        "سازمان ملل، پیشینه گروه ناظران نظامی ایران و عراق"
+        "سازمان ملل، پیشینه گروه ناظران نظامی ایران و عراق",
+        "https://peacekeeping.un.org/sites/default/files/past/uniimogbackgr.html"
     ),
     VerifiedWarMilestone(
         "۱۷ ژوئیه ۱۹۸۸",
         "اعلام پذیرش قطعنامه ۵۹۸ از سوی ایران",
         "بر اساس گزارش سازمان ملل، ایران پذیرش رسمی قطعنامه را در این تاریخ به دبیرکل اطلاع داد.",
-        "سازمان ملل، پیشینه گروه ناظران نظامی ایران و عراق"
+        "سازمان ملل، پیشینه گروه ناظران نظامی ایران و عراق",
+        "https://peacekeeping.un.org/sites/default/files/past/uniimogbackgr.html"
     ),
     VerifiedWarMilestone(
         "۲۰ اوت ۱۹۸۸",
         "برقراری آتش‌بس",
         "آتش‌بس رسمی برقرار شد و گروه ناظران نظامی سازمان ملل برای نظارت بر توقف مخاصمات و عقب‌نشینی نیروها مستقر شد.",
-        "سازمان ملل، UNIIMOG"
+        "سازمان ملل، UNIIMOG",
+        "https://peacekeeping.un.org/sites/default/files/past/uniimogbackgr.html"
     )
 )
 
 @Composable
 fun WarHistoryPage(navy: Color, gold: Color) {
+    val uriHandler = LocalUriHandler.current
     val categories = listOf(
         WarHistoryCategory("گاه‌شمار جنگ", "رویدادها بر پایه دوره‌های زمانی", "از پیش‌زمینه‌ها و آغاز جنگ تا آتش‌بس، تبادل اسرا، پیامدها و بازسازی؛ هر رویداد پس از ثبت تاریخ و منبع معتبر منتشر می‌شود."),
         WarHistoryCategory("عملیات‌های زمینی", "پرونده عملیات‌ها و مراحل آن‌ها", "برای هر عملیات، نام، تاریخ، منطقه، هدف، شرح کلی، نتیجه، پیامدها و منابع ثبت خواهد شد. اطلاعات تأییدنشده فعلاً منتشر نمی‌شود."),
@@ -131,7 +139,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
                             Text(event.title, color = navy, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Text(event.summary, color = Color.DarkGray, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
                             Spacer(Modifier.height(5.dp))
-                            Text("منبع: ${event.source}", color = Color(0xFF64748B), fontSize = 9.sp, textAlign = TextAlign.Right)
+                            Text("منبع: ${event.source}  ↗", color = Color(0xFF315B78), fontSize = 9.sp, textAlign = TextAlign.Right, modifier = Modifier.clickable { uriHandler.openUri(event.sourceUrl) })
                         }
                     }
                 }
