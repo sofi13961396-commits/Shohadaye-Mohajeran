@@ -123,7 +123,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = navy),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
             elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
         ) {
             Column(
