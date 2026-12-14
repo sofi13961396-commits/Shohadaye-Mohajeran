@@ -1260,27 +1260,97 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
 
 @Composable
 private fun GalleryPage(navy: Color, gold: Color, onAddForReview: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), horizontalAlignment = Alignment.End) {
+    val uriHandler = LocalUriHandler.current
+    data class ArchivePhoto(val title: String, val url: String, val note: String)
+    val archiveUrl = "https://yaransaleh.blogfa.com/category/13"
+    val archivePhotos = listOf(
+        ArchivePhoto(
+            "شهید علی‌اکبر زنجانی",
+            "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B9%D9%84%DB%8C%20%D8%A7%DA%A9%D8%A8%D8%B1%20%D8%B2%D9%86%D8%AC%D8%A7%D9%86%DB%8C%20%D8%A7%D8%B2%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg",
+            "عنوان تصویر در آرشیو محلی؛ نیازمند تأیید نهایی خانواده و اجازه بازنشر"
+        ),
+        ArchivePhoto(
+            "شهید محسن خلجی",
+            "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%A8%D8%B2%D8%B1%DA%AF%D9%88%D8%A7%D8%B1%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%AE%D9%84%D8%AC%DB%8C%20%D8%A7%D8%B2%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg",
+            "آرشیو چند تصویر با عنوان شهید محسن خلجی دارد؛ تطبیق نسخه و اجازه انتشار لازم است"
+        ),
+        ArchivePhoto(
+            "شهید رضا سلیمانی",
+            "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%B3%D9%84%DB%8C%D9%85%D8%A7%D9%86%DB%8C.jpg",
+            "عنوان تصویر در آرشیو محلی؛ نیازمند تطبیق با پرونده و اجازه بازنشر"
+        ),
+        ArchivePhoto(
+            "گلزار شهدای شهر مهاجران",
+            "https://veblogmajid.persiangig.com/image/%DA%AF%D9%84%D8%B2%D8%A7%D8%B1%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D8%B4%D9%87%D8%B1%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%863657.JPG",
+            "تصویر مکان یادبود؛ منبع محلی، تاریخ ثبت و اجازه استفاده نیازمند بررسی"
+        ),
+        ArchivePhoto(
+            "مزار شهید محسن خلجی",
+            "https://veblogmajid.persiangig.com/image/%D9%85%D8%B2%D8%A7%D8%B1%20%D8%B4%D9%87%DB%8C%D8%AF%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%AE%D9%84%D8%AC%DB%8C.JPG",
+            "عنوان تصویر در آرشیو محلی؛ تطبیق مکان و اجازه بازنشر لازم است"
+        )
+    )
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+        horizontalAlignment = Alignment.End
+    ) {
         Text("گالری تصاویر شهدای مهاجران", color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("این بخش فقط برای نمایش عکس‌های شناسایی‌شده و تأییدشده است؛ انتخاب فایل و بارگذاری در صفحه‌ای جدا انجام می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End)
-        Spacer(Modifier.height(14.dp))
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = gold, modifier = Modifier.size(52.dp))
-                Spacer(Modifier.height(10.dp))
-                Text("هنوز عکس تأییدشده‌ای در گالری ثبت نشده است", color = navy, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                Text("برای جلوگیری از انتساب اشتباه، تا دریافت عکس معتبر و اجازه انتشار، تصویر جایگزین یا عکس نامرتبط نمایش داده نمی‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(8.dp))
-                Text("تعداد تصاویر عمومی: ۰", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "آرشیو تصویری محلی با ذکر منبع؛ تصاویر زیر از صفحه «نقطه وصل | شهدای مهاجران» شناسایی شده‌اند.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
+            lineHeight = 21.sp, textAlign = TextAlign.End
+        )
+        Spacer(Modifier.height(12.dp))
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = gold.copy(alpha = .14f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End) {
+                Text("وضعیت حقوقی و پژوهشی تصاویر", color = navy, fontWeight = FontWeight.Bold)
+                Text(
+                    "این‌ها تصاویر آرشیویِ دارای عنوان و منبع هستند، نه عکس‌های تأییدشده برای انتشار نهایی. پیش از استفاده رسمی باید هویت، ارتباط محلی، مالک اثر و اجازه خانواده/صاحب اثر تأیید شود. تصاویر از سرور منبع بارگذاری می‌شوند و برای نمایش به اینترنت نیاز دارند.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
+                    lineHeight = 19.sp, textAlign = TextAlign.End
+                )
+                TextButton(onClick = { uriHandler.openUri(archiveUrl) }) {
+                    Text("مشاهده آرشیو اصلی و توضیحات منبع")
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
+        archivePhotos.forEach { photo ->
+            Card(
+                Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.End) {
+                    AsyncImage(
+                        model = photo.url,
+                        contentDescription = photo.title,
+                        modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(photo.title, color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(photo.note, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 17.sp)
+                    TextButton(onClick = { uriHandler.openUri(archiveUrl) }) {
+                        Text("منبع تصویر و مشاهده نسخه اصلی")
+                    }
+                }
+            }
+        }
         OutlinedButton(onClick = onAddForReview, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Default.AddPhotoAlternate, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("افزودن عکس در صف بررسی")
+            Text("افزودن عکس‌های خانوادگی در صف بررسی")
         }
-        SectionCard("قانون انتشار", "عکس انتخاب‌شده فوراً وارد گالری نمی‌شود. ابتدا باید هویت فرد، ارتباط عکس با مهاجران، منبع تصویر و اجازه صاحب اثر بررسی شود.")
+        SectionCard(
+            "تکمیل آرشیو",
+            "این آرشیو هنوز همه ۵۸ شهید را پوشش نمی‌دهد. برای افزودن عکس هر شهید، تصویر باید با نام و هویت تطبیق داده شود و اجازه انتشار آن ثبت گردد."
+        )
     }
 }
 
