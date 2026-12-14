@@ -1167,28 +1167,159 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
 
 @Composable
 private fun GalleryPage(navy: Color, gold: Color) {
-    Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.End) {
-        Text("گنجینه تصاویر مهاجران", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
-        SectionCard("پرتره شهدا", "پس از دریافت و تأیید عکس‌های اختصاصی شهدا تکمیل می‌شود.")
-        SectionCard("رزمندگان و جبهه", "فقط عکس‌هایی که ارتباط آن‌ها با رزمندگان مهاجران احراز شود منتشر می‌شوند.")
-        SectionCard("یادواره و گلزار شهدا", "تصاویر مراسم و مزارهای مرتبط با مهاجران.")
-        Spacer(Modifier.height(14.dp))
-        Text("اصل مهم: هیچ عکس متعلق به شهرهای دیگر یا تصویر عمومی جنگ در این گالری قرار نمی‌گیرد.", color = gold, textAlign = TextAlign.Right, lineHeight = 25.sp)
-    }
+    LocalEvidenceQueuePage(
+        title = "گنجینه تصاویر مهاجران",
+        description = "تصاویر انتخابی فقط به‌صورت محلی نگهداری می‌شوند و تا زمان احراز ارتباط با مهاجران، منبع و اجازه انتشار، در گالری عمومی قرار نمی‌گیرند.",
+        preferenceName = "gallery_local_queue",
+        mimeTypes = arrayOf("image/*"),
+        navy = navy,
+        gold = gold,
+        emptyText = "هنوز تصویری از گوشی به صف بررسی محلی افزوده نشده است."
+    )
 }
 
 @Composable
 private fun DocumentsPage(navy: Color, gold: Color) {
-    Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.End) {
-        Text("اسناد و یادمان‌ها", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
-        SectionCard("وصیت‌نامه‌ها", "متن و تصویر اصل وصیت‌نامه‌ها پس از تطبیق هویت و منبع.")
-        SectionCard("خاطرات خانواده و همرزمان", "روایت‌ها با نام راوی، نسبت یا سابقه حضور و زمان ثبت.")
-        SectionCard("خانواده‌های دو شهید", "مهدی و مجید جمعه؛ یدالله و مهدی زارعی؛ علی و صفدر اسماعیلی.")
-        SectionCard("مناطق عملیاتی", "اطلاعات هر منطقه فقط پس از تطبیق با پرونده شهید و منبع معتبر ثبت می‌شود.")
-        SectionCard("شهدای گمنام", "بخش جداگانه یادمان شهدای گمنام مدفون در مهاجران؛ خارج از شمار ۵۸ نفر.")
-        SectionCard("کتابخانه و منابع", "ارجاع به کتاب‌ها، خبرها، اسناد و موارد اختلافی؛ هر مدرک با منبع ثبت می‌شود.")
+    LocalEvidenceQueuePage(
+        title = "اسناد و یادمان‌ها",
+        description = "وصیت‌نامه، خاطره مکتوب و سند تصویری را از گوشی انتخاب کنید. فایل‌ها فقط در این دستگاه باقی می‌مانند و هیچ‌کدام بدون بررسی منبع، هویت و اجازه انتشار عمومی نمی‌شوند.",
+        preferenceName = "documents_local_queue",
+        mimeTypes = arrayOf("application/pdf", "text/plain", "image/*"),
+        navy = navy,
+        gold = gold,
+        emptyText = "هنوز سندی از گوشی به صف بررسی محلی افزوده نشده است."
+    )
+}
+
+@Composable
+private fun LocalEvidenceQueuePage(
+    title: String,
+    description: String,
+    preferenceName: String,
+    mimeTypes: Array<String>,
+    navy: Color,
+    gold: Color,
+    emptyText: String
+) {
+    val context = LocalContext.current
+    val prefs = remember(preferenceName) {
+        context.getSharedPreferences(preferenceName, android.content.Context.MODE_PRIVATE)
+    }
+    var entriesJson by remember(preferenceName) {
+        mutableStateOf(prefs.getString("entries", "[]") ?: "[]")
+    }
+    var message by remember { mutableStateOf("") }
+    val entries = remember(entriesJson) {
+        runCatching {
+            val array = JSONArray(entriesJson)
+            (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+        }.getOrDefault(emptyList())
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            runCatching {
+                val current = JSONArray(entriesJson)
+                val known = (0 until current.length()).mapNotNull { current.optJSONObject(it)?.optString("uri") }.toSet()
+                val next = JSONArray()
+                for (index in 0 until current.length()) current.optJSONObject(index)?.let { next.put(it) }
+                uris.distinct().filter { it.toString() !in known }.forEach { uri ->
+                    runCatching {
+                        context.contentResolver.takePersistableUriPermission(
+                            uri,
+                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        )
+                    }
+                    next.put(
+                        JSONObject()
+                            .put("uri", uri.toString())
+                            .put("addedAt", System.currentTimeMillis())
+                            .put("status", "نیازمند بررسی")
+                    )
+                }
+                val limited = JSONArray()
+                val start = maxOf(0, next.length() - 50)
+                for (index in start until next.length()) next.optJSONObject(index)?.let { limited.put(it) }
+                val value = limited.toString()
+                check(prefs.edit().putString("entries", value).commit())
+                entriesJson = value
+                message = "${uris.size} فایل به فهرست محلی افزوده شد؛ هنوز بررسی یا منتشر نشده‌اند."
+            }.onFailure {
+                message = "ذخیره فهرست فایل‌ها انجام نشد. دوباره تلاش کنید."
+            }
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Text(title, color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End)
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = { picker.launch(mimeTypes) },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = navy)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
+            Spacer(Modifier.width(6.dp))
+            Text(if (preferenceName == "gallery_local_queue") "انتخاب تصویر از گوشی" else "انتخاب سند از گوشی", color = Color.White)
+        }
+        Text("تعداد فایل‌های ثبت‌شده: ${entries.size}", color = navy, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        if (entries.isEmpty()) {
+            SectionCard("فهرست خالی است", emptyText)
+        } else {
+            entries.forEachIndexed { index, item ->
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = {
+                            runCatching {
+                                val current = JSONArray(entriesJson)
+                                val next = JSONArray()
+                                for (i in 0 until current.length()) {
+                                    val entry = current.optJSONObject(i) ?: continue
+                                    if (i != index) next.put(entry) else {
+                                        runCatching {
+                                            context.contentResolver.releasePersistableUriPermission(
+                                                Uri.parse(entry.optString("uri")),
+                                                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                            )
+                                        }
+                                    }
+                                }
+                                val value = next.toString()
+                                check(prefs.edit().putString("entries", value).commit())
+                                entriesJson = value
+                                message = "فایل از فهرست محلی حذف شد."
+                            }.onFailure { message = "حذف از فهرست انجام نشد." }
+                        }) {
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف از فهرست", tint = MaterialTheme.colorScheme.error)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("پرونده محلی ${index + 1}", color = navy, fontWeight = FontWeight.SemiBold)
+                            Text("وضعیت: نیازمند بررسی مدیر", color = Color(0xFF9A7737), fontSize = 10.sp)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Icon(if (preferenceName == "gallery_local_queue") Icons.Default.Image else Icons.Default.Description, contentDescription = null, tint = gold)
+                    }
+                }
+            }
+        }
+        if (message.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(message, color = navy, fontSize = 11.sp, textAlign = TextAlign.End)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("نکته مهم: خود فایل‌ها به سرور ارسال نمی‌شوند و در نسخه فعلی داخل فایل پشتیبان رمزگذاری‌شده نیز کپی نمی‌شوند؛ فقط دسترسی محلی برنامه به آن‌ها ثبت می‌شود. انتقال به گوشی دیگر ممکن است نیازمند انتخاب دوباره فایل‌ها باشد. هیچ تصویر یا سندی با این کار تأییدشده محسوب نمی‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
+        Text("ملاک انتشار: ارتباط مستند با مهاجران، شناسایی صاحب اثر یا منبع، اجازه انتشار و تأیید مدیر.", color = gold, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
     }
 }
 
