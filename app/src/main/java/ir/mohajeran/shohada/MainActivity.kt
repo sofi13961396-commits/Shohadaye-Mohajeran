@@ -1873,7 +1873,7 @@ private fun PlacesMemorialsPage(navy: Color, gold: Color) {
 
 @Composable
 private fun AboutPage(navy: Color, gold: Color) {
-    Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), horizontalAlignment = Alignment.End) {
         Text("درباره یادمان شهدای مهاجران", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         SectionCard("هدف", "حفظ و ارائه مستند زندگی، خاطرات و اسناد شهدای مرتبط با مهاجران همدان.")
