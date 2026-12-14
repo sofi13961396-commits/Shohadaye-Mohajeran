@@ -83,7 +83,7 @@ private object MemorialBackup {
     private const val ITERATIONS = 310_000
     private const val KEY_BITS = 256
     private const val MAX_BACKUP_BYTES = 10 * 1024 * 1024
-    private val preferenceFiles = listOf("martyr_favorites", "quran_khatm_local", "memorial_settings")
+    private val preferenceFiles = listOf("martyr_favorites", "quran_khatm_local", "memorial_settings", "community_drafts_local")
 
     fun create(context: android.content.Context, password: String): ByteArray {
         require(password.length >= 10) { "Backup password must contain at least 10 characters" }
@@ -1310,8 +1310,8 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
             parsedDrafts.take(10).forEach { item ->
                 SectionCard(
                     item.optString("category", "مشارکت"),
-                    item.optString("body", "").take(220) + if (item.optString("body", "").length > 220) "…" else "" +
-                        "\\nوضعیت: پیش‌نویس محلی — ارسال نشده"
+                    item.optString("body", "").take(220) + (if (item.optString("body", "").length > 220) "…" else "") +
+                        "\nوضعیت: پیش‌نویس محلی — ارسال نشده"
                 )
             }
         }
