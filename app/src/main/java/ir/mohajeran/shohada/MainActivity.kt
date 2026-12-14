@@ -684,7 +684,7 @@ private fun HomeLeadersStrip() {
                         modifier = Modifier.size(width = 76.dp, height = 88.dp).clip(RoundedCornerShape(13.dp)).clickable { uriHandler.openUri(sourceUrl) },
                         loading = {
                             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(color = gold, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             }
                         },
                         error = {
