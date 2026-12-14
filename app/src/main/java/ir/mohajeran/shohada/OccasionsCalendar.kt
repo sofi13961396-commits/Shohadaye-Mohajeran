@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.icu.util.PersianCalendar
+import android.icu.util.Calendar
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -109,18 +109,18 @@ fun OccasionsCalendarPage(navy: Color, gold: Color) {
 private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
     var monthOffset by remember { mutableIntStateOf(0) }
     val monthCalendar = remember(monthOffset) {
-        PersianCalendar().apply {
-            set(PersianCalendar.DAY_OF_MONTH, 1)
-            add(PersianCalendar.MONTH, monthOffset)
+        Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")).apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            add(Calendar.MONTH, monthOffset)
         }
     }
-    val year = monthCalendar.get(PersianCalendar.YEAR)
-    val month = monthCalendar.get(PersianCalendar.MONTH)
-    val today = PersianCalendar()
+    val year = monthCalendar.get(Calendar.YEAR)
+    val month = monthCalendar.get(Calendar.MONTH)
+    val today = Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian"))
     val isCurrentMonth = monthOffset == 0
-    val currentDay = today.get(PersianCalendar.DAY_OF_MONTH)
-    val firstWeekday = monthCalendar.get(PersianCalendar.DAY_OF_WEEK) % 7
-    val daysInMonth = monthCalendar.getActualMaximum(PersianCalendar.DAY_OF_MONTH)
+    val currentDay = today.get(Calendar.DAY_OF_MONTH)
+    val firstWeekday = monthCalendar.get(Calendar.DAY_OF_WEEK) % 7
+    val daysInMonth = monthCalendar.getActualMaximum(Calendar.DAY_OF_MONTH)
     val monthNames = listOf("فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
     val weekDays = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
     val cream = Color(0xFFF7F4EC)
