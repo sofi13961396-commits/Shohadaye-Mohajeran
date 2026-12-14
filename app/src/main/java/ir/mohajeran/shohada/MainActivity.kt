@@ -1,6 +1,19 @@
 package ir.mohajeran.shohada
 
 import android.os.Bundle
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -26,6 +39,109 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+
+/**
+ * Portable, password-encrypted backup for the app's currently persisted local data.
+ * Format: 8-byte magic, 16-byte salt, 12-byte GCM nonce, authenticated ciphertext.
+ */
+private object MemorialBackup {
+    private const val MAGIC = "SHOHADA1"
+    private const val ITERATIONS = 310_000
+    private const val KEY_BITS = 256
+    private val preferenceFiles = listOf("martyr_favorites", "quran_khatm_local", "memorial_settings")
+
+    fun create(context: android.content.Context, password: String): ByteArray {
+        val root = JSONObject().put("format", 1).put("createdAt", System.currentTimeMillis())
+        val all = JSONObject()
+        preferenceFiles.forEach { fileName ->
+            val prefs = context.getSharedPreferences(fileName, android.content.Context.MODE_PRIVATE)
+            val values = JSONObject()
+            prefs.all.forEach { (key, value) ->
+                when (value) {
+                    is String -> values.put(key, JSONObject().put("type", "string").put("value", value))
+                    is Boolean -> values.put(key, JSONObject().put("type", "boolean").put("value", value))
+                    is Int -> values.put(key, JSONObject().put("type", "int").put("value", value))
+                    is Long -> values.put(key, JSONObject().put("type", "long").put("value", value))
+                    is Float -> values.put(key, JSONObject().put("type", "float").put("value", value.toDouble()))
+                    is Set<*> -> values.put(key, JSONObject().put("type", "stringSet").put("value", JSONArray(value.filterIsInstance<String>())))
+                }
+            }
+            all.put(fileName, values)
+        }
+        root.put("preferences", all)
+        val plain = root.toString().toByteArray(Charsets.UTF_8)
+        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        val nonce = ByteArray(12).also { SecureRandom().nextBytes(it) }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, deriveKey(password, salt), GCMParameterSpec(128, nonce))
+        cipher.updateAAD(MAGIC.toByteArray(Charsets.US_ASCII))
+        val encrypted = cipher.doFinal(plain)
+        return ByteArrayOutputStream().apply {
+            write(MAGIC.toByteArray(Charsets.US_ASCII)); write(salt); write(nonce); write(encrypted)
+        }.toByteArray()
+    }
+
+    fun restore(context: android.content.Context, password: String, file: ByteArray) {
+        val magic = MAGIC.toByteArray(Charsets.US_ASCII)
+        require(file.size > magic.size + 16 + 12 + 16) { "Invalid backup" }
+        require(file.copyOfRange(0, magic.size).contentEquals(magic)) { "Unknown backup format" }
+        val saltStart = magic.size
+        val salt = file.copyOfRange(saltStart, saltStart + 16)
+        val nonce = file.copyOfRange(saltStart + 16, saltStart + 28)
+        val ciphertext = file.copyOfRange(saltStart + 28, file.size)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, deriveKey(password, salt), GCMParameterSpec(128, nonce))
+        cipher.updateAAD(magic)
+        val json = JSONObject(String(cipher.doFinal(ciphertext), Charsets.UTF_8))
+        require(json.optInt("format") == 1) { "Unsupported backup version" }
+        val all = json.getJSONObject("preferences")
+        val restored = mutableMapOf<String, Map<String, Any>>()
+        preferenceFiles.forEach { fileName ->
+            val values = all.optJSONObject(fileName) ?: JSONObject()
+            val entries = mutableMapOf<String, Any>()
+            values.keys().forEach { key ->
+                val item = values.getJSONObject(key)
+                when (item.getString("type")) {
+                    "string" -> entries[key] = item.getString("value")
+                    "boolean" -> entries[key] = item.getBoolean("value")
+                    "int" -> entries[key] = item.getInt("value")
+                    "long" -> entries[key] = item.getLong("value")
+                    "float" -> entries[key] = item.getDouble("value").toFloat()
+                    "stringSet" -> {
+                        val array = item.getJSONArray("value")
+                        entries[key] = (0 until array.length()).map { array.getString(it) }.toSet()
+                    }
+                    else -> error("Unknown preference type")
+                }
+            }
+            restored[fileName] = entries
+        }
+        // Validate and decrypt the entire file before changing any local preference file.
+        restored.forEach { (fileName, entries) ->
+            val editor = context.getSharedPreferences(fileName, android.content.Context.MODE_PRIVATE).edit().clear()
+            entries.forEach { (key, value) ->
+                when (value) {
+                    is String -> editor.putString(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            check(editor.commit()) { "Could not save restored preferences" }
+        }
+    }
+
+    private fun deriveKey(password: String, salt: ByteArray): SecretKeySpec {
+        val spec = PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_BITS)
+        return try {
+            val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+            SecretKeySpec(key, "AES")
+        } finally { spec.clearPassword() }
+    }
+}
 
 private data class Martyr(val id: String, val name: String, val tags: List<String> = emptyList())
 
@@ -215,6 +331,25 @@ private fun MemorialApp() {
 @Composable
 private fun SettingsPage(navy: Color, gold: Color) {
     val context = LocalContext.current
+    var backupPassword by remember { mutableStateOf("") }
+    var backupDialog by remember { mutableStateOf("") }
+    var backupMessage by remember { mutableStateOf("") }
+    var pendingBackup by remember { mutableStateOf<ByteArray?>(null) }
+    var selectedBackupUri by remember { mutableStateOf<Uri?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val payload = pendingBackup
+        if (uri != null && payload != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { it.write(payload) } ?: error("امکان نوشتن فایل فراهم نشد")
+            }.onSuccess { backupMessage = "پشتیبان رمزگذاری‌شده ذخیره شد." }
+                .onFailure { backupMessage = "ذخیره پشتیبان ناموفق بود: ${it.message}" }
+        }
+        pendingBackup = null
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        selectedBackupUri = uri
+        if (uri != null) { backupPassword = ""; backupDialog = "import" }
+    }
     val prefs = remember { context.getSharedPreferences("memorial_settings", android.content.Context.MODE_PRIVATE) }
     var darkMode by remember { mutableStateOf(prefs.getBoolean("dark_mode_preference", false)) }
     var occasionAlerts by remember { mutableStateOf(prefs.getBoolean("occasion_alerts", true)) }
@@ -264,8 +399,49 @@ private fun SettingsPage(navy: Color, gold: Color) {
                 anonymousDefault = it; prefs.edit().putBoolean("anonymous_default", it).apply()
             }
         }
+        SettingsGroup("پشتیبان‌گیری و بازیابی", navy) {
+            Text("از علاقه‌مندی شهدا، گزارش صفحات ختم قرآن و تنظیمات محلی، یک فایل رمزگذاری‌شده می‌سازد. برای بازیابی روی گوشی دیگر، همین فایل و رمز انتخابی لازم است.", color = Color.Gray, fontSize = 12.sp, lineHeight = 20.sp)
+            OutlinedButton(onClick = { backupPassword = ""; backupDialog = "export" }, modifier = Modifier.fillMaxWidth()) { Text("ساخت پشتیبان رمزگذاری‌شده") }
+            OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/octet-stream", "application/*", "*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("بازیابی از فایل پشتیبان") }
+            if (backupMessage.isNotBlank()) Text(backupMessage, color = navy, fontSize = 11.sp)
+        }
         SettingsGroup("حریم خصوصی", navy) {
-            Text("اطلاعات تنظیمات در حافظه محلی برنامه ذخیره می‌شود. حساب کاربری، همگام‌سازی ابری و پشتیبان رمزگذاری‌شده هنوز راه‌اندازی نشده‌اند.", color = Color.Gray, fontSize = 12.sp, lineHeight = 21.sp)
+            Text("فایل پشتیبان با رمز انتخابی شما رمزگذاری می‌شود. رمز را جداگانه و امن نگه دارید؛ بدون آن بازیابی ممکن نیست. همگام‌سازی ابری و حساب کاربری هنوز راه‌اندازی نشده‌اند.", color = Color.Gray, fontSize = 12.sp, lineHeight = 21.sp)
+        }
+        if (backupDialog == "export" || backupDialog == "import") {
+            val importing = backupDialog == "import"
+            AlertDialog(
+                onDismissRequest = { backupDialog = "" },
+                title = { Text(if (importing) "بازیابی پشتیبان" else "رمزگذاری فایل پشتیبان") },
+                text = {
+                    Column {
+                        Text(if (importing) "رمز فایل را وارد کنید. داده‌های محلی فعلی با داده‌های فایل جایگزین می‌شوند." else "یک رمز قوی با حداقل ۱۰ نویسه انتخاب کنید و آن را برای بازیابی نگه دارید.")
+                        OutlinedTextField(value = backupPassword, onValueChange = { backupPassword = it }, label = { Text("رمز پشتیبان") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (backupPassword.length < 10) {
+                            backupMessage = "رمز باید حداقل ۱۰ نویسه داشته باشد."
+                        } else if (importing) {
+                            val uri = selectedBackupUri
+                            if (uri != null) {
+                                runCatching {
+                                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("خواندن فایل ممکن نشد")
+                                    MemorialBackup.restore(context, backupPassword, bytes)
+                                }.onSuccess { backupMessage = "بازیابی انجام شد. برای مشاهده همه تغییرات، برنامه را یک‌بار ببندید و دوباره باز کنید." }
+                                    .onFailure { backupMessage = "بازیابی ناموفق بود؛ رمز یا فایل را بررسی کنید." }
+                            }
+                            backupDialog = ""
+                        } else {
+                            runCatching { MemorialBackup.create(context, backupPassword) }
+                                .onSuccess { pendingBackup = it; backupDialog = ""; exportLauncher.launch("Shohadaye-Mohajeran-Backup.shb") }
+                                .onFailure { backupMessage = "ساخت پشتیبان ناموفق بود: ${it.message}"; backupDialog = "" }
+                        }
+                    }) { Text(if (importing) "بازیابی" else "ساخت فایل") }
+                },
+                dismissButton = { TextButton(onClick = { backupDialog = "" }) { Text("انصراف") } }
+            )
         }
         Spacer(Modifier.height(10.dp))
         Text("نسخه اولیه تنظیمات — برخی گزینه‌ها تا اتصال قابلیت مربوطه فقط به‌عنوان ترجیح ذخیره می‌شوند.", color = Color.Gray, fontSize = 10.sp)
