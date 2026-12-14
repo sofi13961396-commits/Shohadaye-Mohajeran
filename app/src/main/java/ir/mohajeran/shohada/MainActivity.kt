@@ -450,7 +450,7 @@ private fun MemorialApp() {
                         "مناطق عملیاتی" -> CollectionHubPage("مناطق عملیاتی", "این بخش به‌تدریج با تطبیق پرونده شهدا و منابع تاریخی تکمیل می‌شود.", listOf("مناطق ذکرشده در منابع" to "نام منطقه فقط زمانی به پرونده شهید پیوند می‌خورد که منبع معتبر آن را تأیید کند.", "نقشه جغرافیایی" to "نقشه تعاملی پس از گردآوری و بازبینی داده‌های مکانی افزوده می‌شود.", "گاه‌شمار عملیات‌ها" to "گاه‌شمار موجود در بخش تاریخچه دفاع مقدس قابل مشاهده است."), navy, gold)
                         "شهدای گمنام" -> CollectionHubPage("شهدای گمنام مدفون در مهاجران", "گزارش یادواره از وجود دو شهید گمنام مدفون در مهاجران خبر می‌دهد. این بخش جدا از فهرست ۵۸ شهید نام‌دار نگهداری می‌شود.", listOf("اطلاعات یادمان" to "تعداد اعلام‌شده در گزارش محلی: دو شهید گمنام.", "مشخصات و تصاویر" to "هرگونه مشخصات، تصویر یا جزئیات تدفین فقط پس از تأیید مسئولان یادمان و سند معتبر افزوده می‌شود."), navy, gold)
                         "کتابخانه و منابع" -> CollectionHubPage("کتابخانه و منابع", "منابع پژوهش باید قابل شناسایی، ارجاع و بررسی باشند.", listOf("گزارش یادواره ۵۸ شهید" to "منبع پایه برای فهرست اولیه و پیوندهای خانوادگی؛ گزارش یادواره جایگزین پرونده رسمی هر شهید نیست.", "فرهنگ اعلام شهدای استان همدان" to "مسیر پژوهشی برای تطبیق مدخل‌ها؛ وجود مدخل هر شهید باید در نسخه کتاب بررسی شود.", "مجموعه وصیت‌نامه‌های استان" to "خبر تدوین مجموعه‌های استانی مسیر جست‌وجو را نشان می‌دهد؛ وجود وصیت‌نامه هر شهید باید جداگانه تطبیق شود."), navy, gold)
-                        "مشارکت مردمی" -> CollectionHubPage("مشارکت مردمی", "در نسخه فعلی این صفحه برای معرفی مسیر مشارکت است؛ ارسال آنلاین و ارتباط با مدیر هنوز فعال نشده است.", listOf("ارسال خاطره و دل‌نوشته" to "پس از راه‌اندازی فرم امن، مطالب ابتدا وارد صف بررسی مدیر می‌شوند و بدون تأیید منتشر نخواهند شد.", "ارسال عکس و سند" to "فقط با ذکر صاحب اثر، منبع، ارتباط با مهاجران و اجازه انتشار بررسی می‌شود.", "اصلاح اطلاعات" to "پیشنهاد اصلاح باید همراه دلیل یا منبع باشد؛ نسخه فعلی هنوز ارسال واقعی انجام نمی‌دهد."), navy, gold)
+                        "مشارکت مردمی" -> CommunityDraftPage(navy, gold)
                         "راهنما و حریم خصوصی" -> HelpPrivacyPage(navy, gold)
                         "یادمان‌ها و مکان‌ها" -> PlacesMemorialsPage(navy, gold)
                         else -> AboutPage(navy, gold)
@@ -1189,6 +1189,134 @@ private fun DocumentsPage(navy: Color, gold: Color) {
         SectionCard("مناطق عملیاتی", "اطلاعات هر منطقه فقط پس از تطبیق با پرونده شهید و منبع معتبر ثبت می‌شود.")
         SectionCard("شهدای گمنام", "بخش جداگانه یادمان شهدای گمنام مدفون در مهاجران؛ خارج از شمار ۵۸ نفر.")
         SectionCard("کتابخانه و منابع", "ارجاع به کتاب‌ها، خبرها، اسناد و موارد اختلافی؛ هر مدرک با منبع ثبت می‌شود.")
+    }
+}
+
+@Composable
+private fun CommunityDraftPage(navy: Color, gold: Color) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("community_drafts_local", android.content.Context.MODE_PRIVATE) }
+    var category by remember { mutableStateOf("خاطره و دل‌نوشته") }
+    var author by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var source by remember { mutableStateOf("") }
+    var permission by remember { mutableStateOf(false) }
+    var feedback by remember { mutableStateOf("") }
+    var savedDrafts by remember { mutableStateOf(prefs.getString("drafts", "[]") ?: "[]") }
+    val categories = listOf("خاطره و دل‌نوشته", "اصلاح اطلاعات", "عکس و سند", "پیشنهاد")
+    val parsedDrafts = remember(savedDrafts) {
+        runCatching {
+            val array = JSONArray(savedDrafts)
+            (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+        }.getOrDefault(emptyList())
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Text("مشارکت مردمی", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("خاطره، سند یا اصلاح اطلاعات را آماده کنید؛ فعلاً فقط پیش‌نویس روی همین گوشی ذخیره می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End)
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
+                Text("نوع مشارکت", color = navy, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                categories.forEach { item ->
+                    FilterChip(
+                        selected = category == item,
+                        onClick = { category = item },
+                        label = { Text(item) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = author,
+                    onValueChange = { author = it.take(80) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("نام شما یا عنوان راوی (اختیاری)") }
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = body,
+                    onValueChange = { body = it.take(5000); feedback = "" },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 5,
+                    maxLines = 10,
+                    label = { Text("متن خاطره، توضیح اصلاح یا شرح مدرک") },
+                    placeholder = { Text("نام شهید یا موضوع مرتبط با مهاجران را در صورت امکان بنویسید…") }
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = source,
+                    onValueChange = { source = it.take(500) },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 4,
+                    label = { Text("منبع، تاریخ، نام صاحب اثر یا توضیح اجازه انتشار (اختیاری)") }
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = permission, onCheckedChange = { permission = it })
+                    Spacer(Modifier.width(6.dp))
+                    Text("اجازه دارم این مطلب را برای بررسی مدیر ارائه کنم؛ انتشار عمومی فقط پس از تأیید جداگانه انجام شود.", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                }
+                Button(
+                    onClick = {
+                        if (body.isBlank()) {
+                            feedback = "لطفاً متن یا توضیح مشارکت را وارد کنید."
+                        } else {
+                            runCatching {
+                                val array = JSONArray(savedDrafts)
+                                val item = JSONObject()
+                                    .put("category", category)
+                                    .put("author", author.trim())
+                                    .put("body", body.trim())
+                                    .put("source", source.trim())
+                                    .put("permission", permission)
+                                    .put("savedAt", System.currentTimeMillis())
+                                    .put("status", "پیش‌نویس محلی")
+                                val next = JSONArray().put(item)
+                                for (index in 0 until minOf(array.length(), 19)) {
+                                    array.optJSONObject(index)?.let { next.put(it) }
+                                }
+                                val json = next.toString()
+                                check(prefs.edit().putString("drafts", json).commit()) { "ذخیره انجام نشد" }
+                                savedDrafts = json
+                                body = ""
+                                source = ""
+                                feedback = "پیش‌نویس روی همین دستگاه ذخیره شد؛ هنوز برای مدیر ارسال نشده است."
+                            }.onFailure {
+                                feedback = "ذخیره پیش‌نویس ناموفق بود. فضای دستگاه را بررسی کنید."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = navy)
+                ) { Text("ذخیره پیش‌نویس روی گوشی", color = Color.White) }
+                if (feedback.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(feedback, color = if (feedback.startsWith("پیش‌نویس")) Color(0xFF28734A) else MaterialTheme.colorScheme.error, fontSize = 11.sp, textAlign = TextAlign.End)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text("پیش‌نویس‌های ذخیره‌شده: ${parsedDrafts.size}", color = navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        if (parsedDrafts.isEmpty()) {
+            SectionCard("هنوز پیش‌نویسی ندارید", "پس از تکمیل فرم، متن شما در حافظه محلی همین گوشی نگهداری می‌شود.")
+        } else {
+            parsedDrafts.take(10).forEach { item ->
+                SectionCard(
+                    item.optString("category", "مشارکت"),
+                    item.optString("body", "").take(220) + if (item.optString("body", "").length > 220) "…" else "" +
+                        "\\nوضعیت: پیش‌نویس محلی — ارسال نشده"
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("حریم خصوصی و شفافیت: این فرم هیچ فایلی را به اینترنت یا مدیر ارسال نمی‌کند. پیش‌نویس‌ها فقط در حافظه برنامه روی همین دستگاه ذخیره می‌شوند. برای عکس و سند، فعلاً اصل فایل ضمیمه نمی‌شود. پیش از هر انتشار عمومی باید هویت، ارتباط با مهاجران، منبع و اجازه انتشار بررسی و تأیید مدیر ثبت شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.End)
     }
 }
 
