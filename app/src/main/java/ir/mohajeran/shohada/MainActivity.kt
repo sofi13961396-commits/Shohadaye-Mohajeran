@@ -953,6 +953,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color) {
     var validationMessage by remember { mutableStateOf("") }
     var canUndo by remember { mutableStateOf(prefs.contains("undo_total_pages")) }
     val remaining = QuranKhatmCoverage.PAGE_COUNT - coveredPages.size
+    val nextSuggestedStart = (1..QuranKhatmCoverage.PAGE_COUNT).firstOrNull { it !in coveredPages } ?: 0
 
     fun normalizeDigits(value: String): String = value.filter { it.isDigit() }.map { ch ->
         when (ch) {
@@ -974,6 +975,16 @@ private fun QuranKhatmPage(navy: Color, gold: Color) {
         Text("پوشش ختم جاری: ${coveredPages.size} از ۶۰۴ صفحه یکتا", color = navy, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         LinearProgressIndicator(progress = coveredPages.size / 604f, modifier = Modifier.fillMaxWidth(), color = gold)
         Text("صفحات باقی‌مانده برای تکمیل این دور: $remaining", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+        Text("پیشرفت این دور: ${(coveredPages.size * 100f / QuranKhatmCoverage.PAGE_COUNT).toInt()}٪", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        if (nextSuggestedStart > 0) {
+            OutlinedButton(onClick = {
+                startPage = nextSuggestedStart.toString()
+                endPage = minOf(nextSuggestedStart + 19, QuranKhatmCoverage.PAGE_COUNT).toString()
+                validationMessage = ""
+            }, modifier = Modifier.fillMaxWidth()) { Text("انتخاب ۲۰ صفحه بعدی از صفحه $nextSuggestedStart") }
+        } else {
+            SectionCard("آفرین؛ این دور کامل شد", "تمام ۶۰۴ صفحه یکتا پوشش داده شده است. ثبت بعدی در دور تازه محاسبه می‌شود.")
+        }
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(value = reader, onValueChange = { reader = it.take(50) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نام قاری (اختیاری)") })
         Spacer(Modifier.height(8.dp))
