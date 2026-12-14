@@ -649,7 +649,7 @@ private fun Header(navy: Color, gold: Color) {
 @Composable
 private fun HomeLeadersStrip() {
     val portraits = listOf(
-        Triple("امام خمینی", "https://commons.wikimedia.org/wiki/Special:FilePath/Khomeini_portrait.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Khomeini_portrait.jpg"),
+        Triple("امام خمینی", "https://commons.wikimedia.org/wiki/Special:FilePath/Ruhollah_Khomeini_portrait_2.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Ruhollah_Khomeini_portrait_2.jpg"),
         Triple("آیت‌الله خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Ali_Khamenei.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Portrait_of_Ali_Khamenei.jpg"),
         Triple("آیت‌الله مجتبی خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Mojtaba_Khamenei_%282%29.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Portrait_of_Mojtaba_Khamenei_%282%29.jpg")
     )
@@ -666,7 +666,7 @@ private fun HomeLeadersStrip() {
                 }
             }
         }
-        Text("منابع و مجوز تصاویر: Wikimedia Commons (PD-Iran / CC BY 4.0)", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, textAlign = TextAlign.End)
+        Text("منابع: Wikimedia Commons؛ امام خمینی: PD-Iran، آیت‌الله خامنه‌ای و مجتبی خامنه‌ای: CC BY 4.0 با انتساب به Khamenei.ir", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, textAlign = TextAlign.End)
     }
 }
 
