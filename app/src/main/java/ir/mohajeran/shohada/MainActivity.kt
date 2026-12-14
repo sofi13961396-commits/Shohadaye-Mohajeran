@@ -1248,19 +1248,53 @@ private fun LocalEvidenceQueuePage(
                 val known = (0 until current.length()).mapNotNull { current.optJSONObject(it)?.optString("uri") }.toSet()
                 val next = JSONArray()
                 for (index in 0 until current.length()) current.optJSONObject(index)?.let { next.put(it) }
+                var added = 0
+                var skippedLarge = 0
+                var skippedPermission = 0
                 uris.distinct().filter { it.toString() !in known }.forEach { uri ->
-                    runCatching {
+                    val metadata = runCatching {
+                        context.contentResolver.query(
+                            uri,
+                            arrayOf(android.provider.OpenableColumns.DISPLAY_NAME, android.provider.OpenableColumns.SIZE),
+                            null, null, null
+                        )?.use { cursor ->
+                            if (cursor.moveToFirst()) {
+                                val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                                val sizeIndex = cursor.getColumnIndex(android.provider.OpenableColumns.SIZE)
+                                val name = if (nameIndex >= 0) cursor.getString(nameIndex) else null
+                                val size = if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) cursor.getLong(sizeIndex) else -1L
+                                name to size
+                            } else null
+                        }
+                    }.getOrNull()
+                    val fileName = metadata?.first?.takeIf { it.isNotBlank() }
+                        ?: uri.lastPathSegment?.substringAfterLast('/') ?: "فایل انتخاب‌شده"
+                    val sizeBytes = metadata?.second ?: -1L
+                    if (sizeBytes > 25L * 1024 * 1024) {
+                        skippedLarge += 1
+                        return@forEach
+                    }
+                    val permissionGranted = runCatching {
                         context.contentResolver.takePersistableUriPermission(
                             uri,
                             android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
                         )
+                        true
+                    }.getOrDefault(false)
+                    if (!permissionGranted) {
+                        skippedPermission += 1
+                        return@forEach
                     }
                     next.put(
                         JSONObject()
                             .put("uri", uri.toString())
+                            .put("displayName", fileName.take(180))
+                            .put("sizeBytes", sizeBytes)
+                            .put("mimeType", context.contentResolver.getType(uri) ?: "نامشخص")
                             .put("addedAt", System.currentTimeMillis())
                             .put("status", "نیازمند بررسی")
                     )
+                    added += 1
                 }
                 val limited = JSONArray()
                 val start = maxOf(0, next.length() - 50)
@@ -1268,7 +1302,10 @@ private fun LocalEvidenceQueuePage(
                 val value = limited.toString()
                 check(prefs.edit().putString("entries", value).commit())
                 entriesJson = value
-                message = "${uris.size} فایل به فهرست محلی افزوده شد؛ هنوز بررسی یا منتشر نشده‌اند."
+                message = "$added فایل به فهرست محلی افزوده شد." +
+                    (if (skippedLarge > 0) " $skippedLarge فایل به دلیل حجم بیش از ۲۵ مگابایت پذیرفته نشد." else "") +
+                    (if (skippedPermission > 0) " دسترسی پایدار $skippedPermission فایل برقرار نشد؛ دوباره از حافظه دستگاه انتخاب کنید." else "") +
+                    " هیچ فایلی ارسال یا منتشر نشده است."
             }.onFailure {
                 message = "ذخیره فهرست فایل‌ها انجام نشد. دوباره تلاش کنید."
             }
@@ -1329,9 +1366,11 @@ private fun LocalEvidenceQueuePage(
                             Icon(Icons.Default.DeleteOutline, contentDescription = "حذف از فهرست", tint = MaterialTheme.colorScheme.error)
                         }
                         Spacer(Modifier.weight(1f))
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text("پرونده محلی ${index + 1}", color = navy, fontWeight = FontWeight.SemiBold)
-                            Text("وضعیت: نیازمند بررسی مدیر", color = Color(0xFF9A7737), fontSize = 10.sp)
+                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(1f)) {
+                            Text(item.optString("displayName", "پرونده محلی ${index + 1}"), color = navy, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, textAlign = TextAlign.End, maxLines = 2)
+                            val sizeBytes = item.optLong("sizeBytes", -1L)
+                            val sizeLabel = if (sizeBytes < 0) "حجم نامشخص" else if (sizeBytes < 1024 * 1024) "${sizeBytes / 1024} کیلوبایت" else "${sizeBytes / (1024 * 1024)} مگابایت"
+                            Text("$sizeLabel • نیازمند بررسی مدیر", color = Color(0xFF9A7737), fontSize = 10.sp)
                         }
                         Spacer(Modifier.width(8.dp))
                         Icon(if (preferenceName == "gallery_local_queue") Icons.Default.Image else Icons.Default.Description, contentDescription = null, tint = gold)
