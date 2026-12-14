@@ -1,0 +1,155 @@
+package ir.mohajeran.shohada
+
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import android.icu.util.PersianCalendar
+
+private data class OccasionInfo(
+    val title: String,
+    val lunarDate: String,
+    val description: String,
+    val category: String = "مذهبی"
+)
+
+private val occasionCatalog = listOf(
+    OccasionInfo("آغاز ماه محرم", "۱ محرم", "آغاز سال قمری و ماه محرم؛ ماهی با جایگاه ویژه در تاریخ اسلام."),
+    OccasionInfo("عاشورای حسینی", "۱۰ محرم", "روز یادبود شهادت امام حسین (ع) و یاران ایشان."),
+    OccasionInfo("اربعین حسینی", "۲۰ صفر", "چهلمین روز شهادت امام حسین (ع)."),
+    OccasionInfo("میلاد پیامبر اکرم (ص) و امام صادق (ع)", "۱۷ ربیع‌الاول", "روز ولادت پیامبر اسلام (ص) و امام جعفر صادق (ع) در تقویم مشهور شیعی."),
+    OccasionInfo("ولادت امام علی (ع)", "۱۳ رجب", "سالروز ولادت امیرالمؤمنین علی (ع)."),
+    OccasionInfo("مبعث پیامبر اکرم (ص)", "۲۷ رجب", "یادبود آغاز رسالت پیامبر اسلام (ص)."),
+    OccasionInfo("ولادت امام مهدی (عج)", "۱۵ شعبان", "سالروز ولادت حضرت ولی‌عصر (عج)."),
+    OccasionInfo("شهادت امام علی (ع)", "۲۱ رمضان", "سالروز شهادت امیرالمؤمنین علی (ع)."),
+    OccasionInfo("عید سعید فطر", "۱ شوال", "آغاز ماه شوال و عید پایان ماه مبارک رمضان."),
+    OccasionInfo("عید قربان", "۱۰ ذی‌الحجه", "عید قربانی و از مناسبت‌های بزرگ اسلامی."),
+    OccasionInfo("عید غدیر خم", "۱۸ ذی‌الحجه", "یادبود واقعه غدیر و اعلام ولایت امام علی (ع).")
+)
+
+@Composable
+fun OccasionsCalendarPage(navy: Color, gold: Color) {
+    var monthOffset by remember { mutableIntStateOf(0) }
+    val monthCalendar = remember(monthOffset) {
+        PersianCalendar().apply {
+            set(PersianCalendar.DAY_OF_MONTH, 1)
+            add(PersianCalendar.MONTH, monthOffset)
+        }
+    }
+    val year = monthCalendar.get(PersianCalendar.YEAR)
+    val month = monthCalendar.get(PersianCalendar.MONTH)
+    val today = PersianCalendar()
+    val isCurrentMonth = monthOffset == 0
+    val currentDay = today.get(PersianCalendar.DAY_OF_MONTH)
+    val firstWeekday = monthCalendar.get(PersianCalendar.DAY_OF_WEEK) % 7
+    val daysInMonth = monthCalendar.getActualMaximum(PersianCalendar.DAY_OF_MONTH)
+    val monthNames = listOf("فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
+    val weekDays = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
+    val cream = Color(0xFFF7F4EC)
+
+    Column(
+        Modifier.fillMaxSize().background(cream).padding(16.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Text("تقویم مناسبت‌ها", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("تقویم شمسی و مناسبت‌های مذهبی و یادبودها", color = Color.Gray, fontSize = 12.sp)
+        Spacer(Modifier.height(14.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { monthOffset-- }) {
+                        Icon(Icons.Default.ChevronLeft, contentDescription = "ماه قبل", tint = navy)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text("${monthNames[month]} $year", color = navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { monthOffset++ }) {
+                        Icon(Icons.Default.ChevronRight, contentDescription = "ماه بعد", tint = navy)
+                    }
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    weekDays.forEach { day ->
+                        Text(day, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, color = gold, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                val cells = firstWeekday + daysInMonth
+                val rows = (cells + 6) / 7
+                repeat(rows) { row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        repeat(7) { col ->
+                            val dayNumber = row * 7 + col - firstWeekday + 1
+                            Box(
+                                Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
+                                    .background(
+                                        if (isCurrentMonth && dayNumber == currentDay) navy else Color.Transparent,
+                                        RoundedCornerShape(10.dp)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (dayNumber in 1..daysInMonth) {
+                                    Text(
+                                        dayNumber.toString(),
+                                        color = if (isCurrentMonth && dayNumber == currentDay) Color.White else navy,
+                                        fontWeight = if (isCurrentMonth && dayNumber == currentDay) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text("امروز با رنگ سرمه‌ای مشخص شده است.", color = Color.Gray, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        Text("مناسبت‌های مذهبی", color = navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        occasionCatalog.forEach { item ->
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(20.dp)) {
+                            Text(item.lunarDate, color = navy, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(item.title, color = navy, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.End)
+                    }
+                    Spacer(Modifier.height(5.dp))
+                    Text(item.description, color = Color.DarkGray, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
+                }
+            }
+        }
+        Surface(color = gold.copy(alpha = .13f), shape = RoundedCornerShape(12.dp)) {
+            Text(
+                "تاریخ‌های قمری این فهرست، تاریخ‌های مشهور مناسبت‌ها هستند. برای نمایش خودکار مناسبت در بالای صفحه اول، تاریخ هر سال باید با تقویم مرجع منتخب تطبیق داده و توسط مدیر تأیید شود.",
+                color = navy, fontSize = 11.sp, lineHeight = 20.sp,
+                modifier = Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Right
+            )
+        }
+    }
+}
