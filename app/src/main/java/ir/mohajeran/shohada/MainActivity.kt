@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -34,7 +35,7 @@ private val names = listOf(
 "احمد رشیدی","احمد میرزایی","غدیر جمشیدی","غلام سلیمانی","قندعلی خلج",
 "قاسم عیوضی","علیرضا باقری","حسن سلیمانی","یدالله زارعی","رمضان بهرامی",
 "رمضان نجاری","صفر سلطانی","فرضعلی زارعی","فضل‌علی نجاری","رضا سلیمانی",
-"رجبعلی صوفیم","حیدر احمدی","صفر مغول","رمضان یقینی","علی اسماعیلی",
+"رجبعلی صوفی","حیدر احمدی","صفر مغول","رمضان یقینی","علی اسماعیلی",
 "صفر شفیعی","علی مولایی","صفدر اسماعیلی","شمس‌الله امینی","شعبان شعبانی",
 "اروجعلی آلباد","علی باقری","ماشاالله ملایی","محمد صفری","محمد عظیمی",
 "مجید جمعه","عشقعلی ابراهیمی","عشقعلی صادقی","عزت‌الله فرهادی","محمدصادق ترکمنی",
@@ -331,6 +332,7 @@ private fun SectionCard(title: String, body: String) {
 
 @Composable
 private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, onSelect: (Martyr) -> Unit) {
+    val uriHandler = LocalUriHandler.current
     var activeFilter by remember { mutableStateOf("همه") }
     val filters = listOf("همه", "سردار شاخص", "جاویدالاثر", "طلبه شهید", "خانواده دو شهید")
     val filtered = martyrs.filter { martyr ->
@@ -338,7 +340,40 @@ private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, o
         val matchesTag = activeFilter == "همه" || activeFilter in martyr.tags
         matchesQuery && matchesTag
     }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xFFE9E3D7), Color(0xFFF8F6F0), Color(0xFFE5EAF0)))
+        ).padding(16.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = navy),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End) {
+                Text("گنجینه نام‌آوران مهاجران", color = Color(0xFFC6A45B), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("شهدای مهاجران", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                Text("یاد و نام ۵۸ شهید؛ هر نام، یک پرونده برای تکمیل و پاسداشت", color = Color.White.copy(alpha = .88f), fontSize = 11.sp, textAlign = TextAlign.Right)
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("فهرست اولیه مستند به گزارش یادواره", color = Color(0xFFE6D3A3), fontSize = 10.sp)
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color(0xFFC6A45B), modifier = Modifier.size(28.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Surface(color = Color.White.copy(alpha = .92f), shape = RoundedCornerShape(14.dp)) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End) {
+                Text("مبنای فهرست و بررسی", color = navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("اسامی اولیه بر پایه گزارش‌های یادواره ۵۸ شهید شهر مهاجران گردآوری شده‌اند. پرونده زندگی‌نامه، تصویر، تاریخ‌ها و پیوندهای خانوادگی هر شهید جداگانه نیازمند تطبیق و تکمیل است.", color = Color.DarkGray, fontSize = 10.sp, lineHeight = 18.sp, textAlign = TextAlign.Right)
+                Spacer(Modifier.height(6.dp))
+                Text("منبع ۱: خبرگزاری تسنیم، ۷ اسفند ۱۳۹۶  ↗", color = Color(0xFF315B78), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1396/12/07/1667376/همدان-یادواره-58-شهید-و-3-سردار-رشید-شهر-مهاجران-برگزار-می-شود") })
+                Text("منبع ۲: خبرگزاری تسنیم، ۱۹ بهمن ۱۳۹۷  ↗", color = Color(0xFF315B78), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1397/11/19/1942736/همدان-یادواره-58-شهید-شهر-مهاجران-در-شب-شهادت-حضرت-زهرا-س-برگزار-می-شود") })
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         Text("فهرست ۵۸ شهید", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("جست‌وجوی نام یا شناسه شهید") }, trailingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
