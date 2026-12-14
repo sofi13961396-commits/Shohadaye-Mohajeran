@@ -25,6 +25,8 @@ import java.util.Date
 import java.util.Locale
 
 
+private fun String.toPersianDigits(): String = map { char -> "۰۱۲۳۴۵۶۷۸۹"[char.digitToIntOrNull() ?: -1].takeIf { char.isDigit() } ?: char }.joinToString("")
+
 private data class ApprovedOccasionDate(
     val date: String,
     val title: String,
@@ -142,7 +144,7 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                         Icon(Icons.Default.ChevronLeft, contentDescription = "ماه قبل", tint = navy)
                     }
                     Spacer(Modifier.weight(1f))
-                    Text("${monthNames[month]} $year", color = navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text("${monthNames[month]} ${year.toString().toPersianDigits()}", color = navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { monthOffset++ }) {
                         Icon(Icons.Default.ChevronRight, contentDescription = "ماه بعد", tint = navy)
