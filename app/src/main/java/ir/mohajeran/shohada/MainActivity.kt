@@ -538,6 +538,12 @@ private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkMode
             Text("اندازه نوشته: ${(fontScale * 100).toInt()}٪", color = navy, fontWeight = FontWeight.SemiBold)
             Slider(value = fontScale, onValueChange = onFontScaleChange, valueRange = 0.85f..1.25f)
             Text("اندازه قلم روی متن‌های برنامه اعمال می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            OutlinedButton(onClick = {
+                onDarkModeChange(false)
+                onFontScaleChange(1f)
+                persianDigits = true
+                prefs.edit().putBoolean("persian_digits", true).apply()
+            }, modifier = Modifier.fillMaxWidth()) { Text("بازگردانی تنظیمات ظاهری به حالت پیش‌فرض") }
         }
         SettingsGroup("اعلان‌ها", navy) {
             SettingsSwitch("مناسبت‌های مذهبی و ملی", "ترجیح دریافت یادآوری مناسبت‌ها.", occasionAlerts) {
