@@ -118,6 +118,7 @@ private fun MemorialApp() {
                         "شهدا" -> MartyrsPage(navy, query, onQuery = { query = it }, onSelect = { selected = it })
                         "ختم قرآن" -> QuranKhatmPage(navy, gold)
                         "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
+                        "تقویم" -> OccasionsCalendarPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold)
                         "اسناد" -> DocumentsPage(navy, gold)
                         else -> AboutPage(navy, gold)
@@ -160,6 +161,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("فهرست شهدا", "جست‌وجو و مشاهده پرونده ۵۸ شهید", Icons.Default.Groups, navy) { onNavigate("شهدا") } }
         item { MenuCard("ختم قرآن به نیابت از شهدا", "مشارکت در قرائت و ثبت صفحات خوانده‌شده", Icons.Default.MenuBook, navy) { onNavigate("ختم قرآن") } }
         item { MenuCard("آیه و حدیث روز", "هر روز یک آیه و یک حدیث با ترجمه و منبع", Icons.Default.AutoStories, navy) { onNavigate("آیه و حدیث روز") } }
+        item { MenuCard("تقویم و مناسبت‌ها", "تقویم شمسی و مناسبت‌های مذهبی و یادبودها", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
         item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
         item { MenuCard("وصیت‌نامه و اسناد", "دست‌نوشته‌ها، مدارک و منابع تاریخی", Icons.Default.Description, navy) { onNavigate("اسناد") } }
         item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("اسناد") } }
