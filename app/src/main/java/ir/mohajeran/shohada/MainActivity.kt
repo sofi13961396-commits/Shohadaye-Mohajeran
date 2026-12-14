@@ -187,13 +187,33 @@ private fun SectionCard(title: String, body: String) {
 
 @Composable
 private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, onSelect: (Martyr) -> Unit) {
+    var activeFilter by remember { mutableStateOf("همه") }
+    val filters = listOf("همه", "سردار شاخص", "جاویدالاثر", "طلبه شهید", "خانواده دو شهید")
+    val filtered = martyrs.filter { martyr ->
+        val matchesQuery = martyr.name.contains(query.trim(), true) || martyr.id.contains(query.trim(), true)
+        val matchesTag = activeFilter == "همه" || activeFilter in martyr.tags
+        matchesQuery && matchesTag
+    }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text("فهرست ۵۸ شهید", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("جست‌وجوی نام یا شناسه شهید") }, trailingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
         Spacer(Modifier.height(8.dp))
+        Text("دسته‌بندی پرونده‌ها", color = navy, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            filters.take(3).forEach { filter ->
+                FilterChip(selected = activeFilter == filter, onClick = { activeFilter = filter }, label = { Text(filter, fontSize = 10.sp) })
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            filters.drop(3).forEach { filter ->
+                FilterChip(selected = activeFilter == filter, onClick = { activeFilter = filter }, label = { Text(filter, fontSize = 10.sp) })
+            }
+        }
+        Text(filtered.size.toString() + " پرونده", color = Color.Gray, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Spacer(Modifier.height(6.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(martyrs.filter { it.name.contains(query.trim(), true) || it.id.contains(query.trim(), true) }) { martyr ->
+            items(filtered) { martyr ->
                 Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).clickable { onSelect(martyr) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
                     Spacer(Modifier.weight(1f))
