@@ -798,7 +798,7 @@ private fun SectionCard(title: String, body: String) {
     }
 }
 
-private fun displayDigits(value: String, enabled: Boolean): String {
+internal fun displayDigits(value: String, enabled: Boolean): String {
     if (!enabled) return value
     return value.map { char -> if (char in '0'..'9') "۰۱۲۳۴۵۶۷۸۹"[char - '0'] else char }.joinToString("")
 }
