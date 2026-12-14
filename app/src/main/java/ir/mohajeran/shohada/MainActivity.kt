@@ -480,7 +480,7 @@ private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkMode
         horizontalAlignment = Alignment.End
     ) {
         Text("تنظیمات برنامه", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("انتخاب‌های این صفحه فعلاً روی همین دستگاه ذخیره می‌شوند.", color = Color.Gray, fontSize = 12.sp)
+        Text("انتخاب‌های این صفحه فعلاً روی همین دستگاه ذخیره می‌شوند.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
         SettingsGroup("ظاهر و نمایش", navy) {
             SettingsSwitch("حالت شب", "تغییر پوسته در همه بخش‌های اصلی برنامه.", darkMode, onDarkModeChange)
@@ -489,7 +489,7 @@ private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkMode
             }
             Text("اندازه نوشته: ${(fontScale * 100).toInt()}٪", color = navy, fontWeight = FontWeight.SemiBold)
             Slider(value = fontScale, onValueChange = onFontScaleChange, valueRange = 0.85f..1.25f)
-            Text("اندازه قلم روی متن‌های برنامه اعمال می‌شود.", color = Color.Gray, fontSize = 10.sp)
+            Text("اندازه قلم روی متن‌های برنامه اعمال می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
         SettingsGroup("اعلان‌ها", navy) {
             SettingsSwitch("مناسبت‌های مذهبی و ملی", "ترجیح دریافت یادآوری مناسبت‌ها.", occasionAlerts) {
@@ -512,13 +512,13 @@ private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkMode
             }
         }
         SettingsGroup("پشتیبان‌گیری و بازیابی", navy) {
-            Text("از علاقه‌مندی شهدا، گزارش صفحات ختم قرآن و تنظیمات محلی، یک فایل رمزگذاری‌شده می‌سازد. برای بازیابی روی گوشی دیگر، همین فایل و رمز انتخابی لازم است.", color = Color.Gray, fontSize = 12.sp, lineHeight = 20.sp)
+            Text("از علاقه‌مندی شهدا، گزارش صفحات ختم قرآن و تنظیمات محلی، یک فایل رمزگذاری‌شده می‌سازد. برای بازیابی روی گوشی دیگر، همین فایل و رمز انتخابی لازم است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 20.sp)
             OutlinedButton(onClick = { backupPassword = ""; backupDialog = "export" }, modifier = Modifier.fillMaxWidth()) { Text("ساخت پشتیبان رمزگذاری‌شده") }
             OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/octet-stream", "application/*", "*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("بازیابی از فایل پشتیبان") }
             if (backupMessage.isNotBlank()) Text(backupMessage, color = navy, fontSize = 11.sp)
         }
         SettingsGroup("حریم خصوصی", navy) {
-            Text("فایل پشتیبان با رمز انتخابی شما رمزگذاری می‌شود. رمز را جداگانه و امن نگه دارید؛ بدون آن بازیابی ممکن نیست. همگام‌سازی ابری و حساب کاربری هنوز راه‌اندازی نشده‌اند.", color = Color.Gray, fontSize = 12.sp, lineHeight = 21.sp)
+            Text("فایل پشتیبان با رمز انتخابی شما رمزگذاری می‌شود. رمز را جداگانه و امن نگه دارید؛ بدون آن بازیابی ممکن نیست. همگام‌سازی ابری و حساب کاربری هنوز راه‌اندازی نشده‌اند.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp)
         }
         if (backupDialog == "export" || backupDialog == "import") {
             val importing = backupDialog == "import"
@@ -556,7 +556,7 @@ private fun SettingsPage(navy: Color, gold: Color, darkMode: Boolean, onDarkMode
             )
         }
         Spacer(Modifier.height(10.dp))
-        Text("نسخه اولیه تنظیمات — برخی گزینه‌ها تا اتصال قابلیت مربوطه فقط به‌عنوان ترجیح ذخیره می‌شوند.", color = Color.Gray, fontSize = 10.sp)
+        Text("نسخه اولیه تنظیمات — برخی گزینه‌ها تا اتصال قابلیت مربوطه فقط به‌عنوان ترجیح ذخیره می‌شوند.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
     }
 }
 
@@ -578,7 +578,7 @@ private fun SettingsSwitch(title: String, subtitle: String, checked: Boolean, on
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
             Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-            Text(subtitle, color = Color.Gray, fontSize = 10.sp, lineHeight = 16.sp)
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 16.sp)
         }
     }
 }
@@ -675,7 +675,7 @@ private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
 private fun StatCard(number: String, label: String, modifier: Modifier, navy: Color) {
     Column(modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(number, color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text(label, color = Color.Gray, fontSize = 10.sp)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
     }
 }
 
@@ -686,7 +686,7 @@ private fun MenuCard(title: String, subtitle: String, icon: androidx.compose.ui.
         Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
             Text(title, color = navy, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(subtitle, color = Color.Gray, fontSize = 11.sp)
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         Spacer(Modifier.width(12.dp))
         Icon(icon, contentDescription = null, tint = navy, modifier = Modifier.size(26.dp))
@@ -762,10 +762,10 @@ private fun MartyrsPage(
             }
         }
         Spacer(Modifier.height(12.dp))
-        Surface(color = Color.White.copy(alpha = .92f), shape = RoundedCornerShape(14.dp)) {
+        Surface(color = MaterialTheme.colorScheme.surface.copy(alpha = .96f), shape = RoundedCornerShape(14.dp)) {
             Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End) {
                 Text("مبنای فهرست و بررسی", color = navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text("اسامی اولیه بر پایه گزارش‌های یادواره ۵۸ شهید شهر مهاجران گردآوری شده‌اند. پرونده زندگی‌نامه، تصویر، تاریخ‌ها و پیوندهای خانوادگی هر شهید جداگانه نیازمند تطبیق و تکمیل است.", color = Color.DarkGray, fontSize = 10.sp, lineHeight = 18.sp, textAlign = TextAlign.Right)
+                Text("اسامی اولیه بر پایه گزارش‌های یادواره ۵۸ شهید شهر مهاجران گردآوری شده‌اند. پرونده زندگی‌نامه، تصویر، تاریخ‌ها و پیوندهای خانوادگی هر شهید جداگانه نیازمند تطبیق و تکمیل است.", color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, lineHeight = 18.sp, textAlign = TextAlign.Right)
                 Spacer(Modifier.height(6.dp))
                 Text("منبع ۱: خبرگزاری تسنیم، ۷ اسفند ۱۳۹۶  ↗", color = Color(0xFF315B78), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1396/12/07/1667376/%D9%87%D9%85%D8%AF%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%D9%88%D8%A7%D8%B1%D9%87-58-%D8%B4%D9%87%DB%8C%D8%AF-%D9%88-3-%D8%B3%D8%B1%D8%AF%D8%A7%D8%B1-%D8%B1%D8%B4%DB%8C%D8%AF-%D8%B4%D9%87%D8%B1-%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D9%85%DB%8C-%D8%B4%D9%88%D8%AF") })
                 Text("منبع ۲: خبرگزاری تسنیم، ۱۹ بهمن ۱۳۹۷  ↗", color = Color(0xFF315B78), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1397/11/19/1942736/%D9%87%D9%85%D8%AF%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%D9%88%D8%A7%D8%B1%D9%87-58-%D8%B4%D9%87%DB%8C%D8%AF-%D8%B4%D9%87%D8%B1-%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86-%D8%AF%D8%B1-%D8%B4%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%AA-%D8%AD%D8%B6%D8%B1%D8%AA-%D8%B2%D9%87%D8%B1%D8%A7-%D8%B3-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D9%85%DB%8C-%D8%B4%D9%88%D8%AF") })
@@ -802,25 +802,25 @@ private fun MartyrsPage(
                 FilterChip(selected = activeFilter == filter, onClick = { activeFilter = filter }, label = { Text(filter, fontSize = 10.sp) })
             }
         }
-        Text(filtered.size.toString() + " پرونده", color = Color.Gray, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-        Text("ذخیره‌شده روی همین گوشی: ${favoriteIds.size} شهید", color = Color.Gray, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Text(filtered.size.toString() + " پرونده", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Text("ذخیره‌شده روی همین گوشی: ${favoriteIds.size} شهید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(6.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (filtered.isEmpty()) {
                 item {
                     Column(
-                        Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(14.dp)).padding(20.dp),
+                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(Icons.Default.SearchOff, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(30.dp))
                         Spacer(Modifier.height(8.dp))
                         Text("موردی پیدا نشد", color = navy, fontWeight = FontWeight.Bold)
-                        Text("املای نام یا دسته‌بندی را بررسی کنید یا جست‌وجو را پاک کنید.", color = Color.Gray, fontSize = 11.sp, textAlign = TextAlign.Center)
+                        Text("املای نام یا دسته‌بندی را بررسی کنید یا جست‌وجو را پاک کنید.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                     }
                 }
             } else {
                 items(filtered) { martyr ->
-                    Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onToggleFavorite(martyr.id) }) {
                             Icon(
                                 if (martyr.id in favoriteIds) Icons.Default.Star else Icons.Default.StarBorder,
@@ -832,7 +832,7 @@ private fun MartyrsPage(
                         Spacer(Modifier.weight(1f))
                         Column(Modifier.weight(5f).clickable { onSelect(martyr) }.padding(10.dp), horizontalAlignment = Alignment.End) {
                             Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
-                            Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = Color.Gray, fontSize = 10.sp)
+                            Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                         }
                     }
                 }
@@ -855,7 +855,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color) {
     val remainder = totalPages % 604
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.End) {
         Text("ختم قرآن کریم", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("قرائت هر چند صفحه، هدیه‌ای به روح شهدا", color = Color.Gray, fontSize = 12.sp)
+        Text("قرائت هر چند صفحه، هدیه‌ای به روح شهدا", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
         SectionCard("نیت و هدف", "هر فرد می‌تواند به اندازه توان خود چند صفحه از قرآن کریم را بخواند و ثواب آن را به نیابت از یک شهید یا همه شهدای مهاجران هدیه کند.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -910,7 +910,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
     val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
     val todayIndex = (day - 1) % dailyWisdoms.size
     val today = dailyWisdoms[todayIndex]
-    val cream = Color(0xFFF7F4EC)
+    val cream = MaterialTheme.colorScheme.background
     Column(Modifier.fillMaxSize().background(cream).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp), horizontalAlignment = Alignment.End) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(14.dp)) {
@@ -920,7 +920,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
             Column(horizontalAlignment = Alignment.End) {
                 Text("گنجینه نور", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text("آیه و حدیث روز", color = navy, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                Text("هر روز، لحظه‌ای برای اندیشیدن", color = Color.Gray, fontSize = 11.sp)
+                Text("هر روز، لحظه‌ای برای اندیشیدن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -944,7 +944,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
             }
         }
         Spacer(Modifier.height(13.dp))
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.End) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(50)) {
@@ -956,33 +956,33 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
                 Spacer(Modifier.height(16.dp))
                 Text("«${today.hadith}»", color = navy, fontSize = 21.sp, lineHeight = 37.sp, textAlign = TextAlign.Right, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
-                Text(today.hadithMeaning, color = Color.DarkGray, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.Right)
+                Text(today.hadithMeaning, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.Right)
                 Spacer(Modifier.height(12.dp))
                 Text(today.hadithSource, color = Color(0xFF9A7737), fontSize = 11.sp, textAlign = TextAlign.Right)
             }
         }
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("آرشیو نمونه‌ها", color = Color.Gray, fontSize = 11.sp)
+            Text("آرشیو نمونه‌ها", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             Spacer(Modifier.weight(1f))
             Text("روزهای گذشته", color = navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         dailyWisdoms.forEachIndexed { index, item ->
             if (index != todayIndex) {
                 Spacer(Modifier.height(9.dp))
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
                         Text("آیه ${index + 1}", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(item.verse, color = navy, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 29.sp, textAlign = TextAlign.Right)
-                        Text(item.verseMeaning, color = Color.DarkGray, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.Right)
+                        Text(item.verseMeaning, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.Right)
                         Spacer(Modifier.height(9.dp))
                         HorizontalDivider(color = cream)
                         Spacer(Modifier.height(9.dp))
                         Text("حدیث", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(item.hadith, color = navy, fontSize = 14.sp, lineHeight = 25.sp, textAlign = TextAlign.Right)
-                        Text(item.hadithMeaning, color = Color.DarkGray, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.Right)
+                        Text(item.hadithMeaning, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.Right)
                         Spacer(Modifier.height(6.dp))
-                        Text("${item.verseSource} | ${item.hadithSource}", color = Color.Gray, fontSize = 9.sp, textAlign = TextAlign.Right)
+                        Text("${item.verseSource} | ${item.hadithSource}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, textAlign = TextAlign.Right)
                     }
                 }
             }
@@ -1034,7 +1034,7 @@ private fun CollectionHubPage(title: String, intro: String, sections: List<Pair<
     ) {
         Text(title, color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
         Spacer(Modifier.height(8.dp))
-        Text(intro, color = Color.Gray, fontSize = 13.sp, lineHeight = 23.sp, textAlign = TextAlign.End)
+        Text(intro, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 23.sp, textAlign = TextAlign.End)
         Spacer(Modifier.height(12.dp))
         sections.forEach { (heading, body) -> SectionCard(heading, body) }
         Spacer(Modifier.height(8.dp))
@@ -1049,7 +1049,7 @@ private fun HelpPrivacyPage(navy: Color, gold: Color) {
         horizontalAlignment = Alignment.End
     ) {
         Text("راهنما و حریم خصوصی", color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("راهنمای شفاف استفاده از یادمان دیجیتال شهدای مهاجران", color = Color.Gray, fontSize = 11.sp)
+        Text("راهنمای شفاف استفاده از یادمان دیجیتال شهدای مهاجران", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         Spacer(Modifier.height(12.dp))
         SectionCard("۱. جست‌وجو و مشاهده پرونده‌ها", "از بخش شهدا نام یا شناسه را جست‌وجو کنید. برچسب‌ها برای محدودکردن فهرست به سرداران شاخص، جاویدالاثرها، طلبه‌های شهید و خانواده‌های دو شهید هستند.")
         SectionCard("۲. اعتبار اطلاعات", "فهرست اولیه بر پایه گزارش یادواره تنظیم شده است. هر زندگی‌نامه، تاریخ، تصویر یا نسبت خانوادگی باید جداگانه با منبع معتبر تطبیق شود. موارد ناقص یا اختلافی قطعی معرفی نمی‌شوند.")
@@ -1071,7 +1071,7 @@ private fun PlacesMemorialsPage(navy: Color, gold: Color) {
         horizontalAlignment = Alignment.End
     ) {
         Text("یادمان‌ها و مکان‌های مرتبط", color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("ثبت مکان‌ها فقط پس از احراز نشانی و ارتباط آن‌ها با شهدای مهاجران انجام می‌شود.", color = Color.Gray, fontSize = 11.sp, textAlign = TextAlign.End)
+        Text("ثبت مکان‌ها فقط پس از احراز نشانی و ارتباط آن‌ها با شهدای مهاجران انجام می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End)
         Spacer(Modifier.height(12.dp))
         SectionCard("یادمان شهدای گمنام", "گزارش یادواره از دو شهید گمنام مدفون در مهاجران خبر می‌دهد. نام رسمی یادمان، نشانی دقیق، تصاویر و اطلاعات مراسم باید با مسئولان یادمان تطبیق داده شود.")
         SectionCard("گلزار و محل دفن شهدا", "فهرست محل دفن هر شهید هنوز به‌صورت مستند گردآوری نشده است. هیچ نشانی یا نقطه‌ای بدون تأیید خانواده یا مرجع مسئول روی نقشه ثبت نخواهد شد.")
