@@ -51,6 +51,7 @@ internal object BackupKeyDerivation {
     fun derive(password: String, salt: ByteArray, iterations: Int, keyBytes: Int): ByteArray {
         require(iterations > 0) { "Iterations must be positive" }
         require(keyBytes > 0) { "Key length must be positive" }
+        require(keyBytes <= 32) { "Key length must not exceed SHA-256 output size" }
         require(salt.isNotEmpty()) { "Salt must not be empty" }
         val passwordBytes = password.toByteArray(Charsets.UTF_8)
         val mac = Mac.getInstance("HmacSHA256")
