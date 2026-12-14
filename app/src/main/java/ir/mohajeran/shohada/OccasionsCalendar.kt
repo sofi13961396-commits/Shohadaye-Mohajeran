@@ -20,6 +20,50 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.icu.util.PersianCalendar
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+
+private data class ApprovedOccasionDate(
+    val date: String,
+    val title: String,
+    val shortText: String,
+    val source: String
+)
+
+// فقط تاریخ‌هایی که مدیر با تقویم مرجع تطبیق داده باشد در این فهرست قرار می‌گیرند.
+private val approvedOccasionDates = emptyList<ApprovedOccasionDate>()
+
+@Composable
+fun TodayApprovedOccasionBanner(navy: Color, gold: Color, onOpenCalendar: () -> Unit) {
+    val today = remember {
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    }
+    val occasion = approvedOccasionDates.firstOrNull { it.date == today }
+    if (occasion != null) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = navy)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                Text("مناسبت امروز", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(5.dp))
+                Text(occasion.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(occasion.shortText, color = Color.White.copy(alpha = .9f), fontSize = 12.sp)
+                Text("منبع: ${occasion.source}", color = gold, fontSize = 10.sp)
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = onOpenCalendar) {
+                    Text("مشاهده تقویم و جزئیات", color = gold)
+                }
+            }
+        }
+    }
+}
 
 private data class OccasionInfo(
     val title: String,
