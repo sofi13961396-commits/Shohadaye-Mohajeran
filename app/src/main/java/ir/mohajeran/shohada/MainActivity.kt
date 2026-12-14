@@ -1447,7 +1447,6 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
                         "\nوضعیت: پیش‌نویس محلی — ارسال نشده\n$permissionLabel"
                 )
             }
-            }
         }
         Spacer(Modifier.height(8.dp))
         Text("حریم خصوصی و شفافیت: این فرم هیچ فایلی را به اینترنت یا مدیر ارسال نمی‌کند. پیش‌نویس‌ها فقط در حافظه برنامه روی همین دستگاه ذخیره می‌شوند. برای عکس و سند، فعلاً اصل فایل ضمیمه نمی‌شود. پیش از هر انتشار عمومی باید هویت، ارتباط با مهاجران، منبع و اجازه انتشار بررسی و تأیید مدیر ثبت شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.End)
