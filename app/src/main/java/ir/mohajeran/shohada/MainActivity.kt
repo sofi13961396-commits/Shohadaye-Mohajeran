@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -116,6 +117,7 @@ private fun MemorialApp() {
                         "خانه" -> HomePage(navy, gold, cream, onNavigate = { page = it })
                         "شهدا" -> MartyrsPage(navy, query, onQuery = { query = it }, onSelect = { selected = it })
                         "ختم قرآن" -> QuranKhatmPage(navy, gold)
+                        "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold)
                         "اسناد" -> DocumentsPage(navy, gold)
                         else -> AboutPage(navy, gold)
@@ -157,6 +159,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { Text("بخش‌های یادمان", color = navy, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End) }
         item { MenuCard("فهرست شهدا", "جست‌وجو و مشاهده پرونده ۵۸ شهید", Icons.Default.Groups, navy) { onNavigate("شهدا") } }
         item { MenuCard("ختم قرآن به نیابت از شهدا", "مشارکت در قرائت و ثبت صفحات خوانده‌شده", Icons.Default.MenuBook, navy) { onNavigate("ختم قرآن") } }
+        item { MenuCard("آیه و حدیث روز", "هر روز یک آیه و یک حدیث با ترجمه و منبع", Icons.Default.AutoStories, navy) { onNavigate("آیه و حدیث روز") } }
         item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
         item { MenuCard("وصیت‌نامه و اسناد", "دست‌نوشته‌ها، مدارک و منابع تاریخی", Icons.Default.Description, navy) { onNavigate("اسناد") } }
         item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("اسناد") } }
@@ -285,6 +288,70 @@ private fun QuranKhatmPage(navy: Color, gold: Color) {
         SectionCard("گزارش مشارکت", if (records.isBlank()) "هنوز قرائتی در این دستگاه ثبت نشده است." else records)
         SectionCard("شفافیت آمار", "در این نسخه، آمار فقط روی همین دستگاه ذخیره می‌شود. برای نمایش آمار کل مشارکت‌کنندگان و ختم مشترک بین همه کاربران، باید پایگاه داده و همگام‌سازی اینترنتی به برنامه متصل شود؛ تا آن زمان آمار سراسری اعلام نمی‌شود.")
         Text("مبنای محاسبه: هر ختم کامل برابر ۶۰۴ صفحه در نظر گرفته شده است.", color = gold, fontSize = 11.sp)
+    }
+}
+
+
+private data class DailyWisdom(
+    val verse: String, val verseMeaning: String, val verseSource: String,
+    val hadith: String, val hadithMeaning: String, val hadithSource: String
+)
+
+private val dailyWisdoms = listOf(
+    DailyWisdom("فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "پس بی‌تردید همراه دشواری، آسانی است.", "قرآن کریم، سوره شرح، آیه ۵", "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", "ارزش و پاداش کارها به نیت‌ها بستگی دارد.", "صحیح بخاری، حدیث ۱؛ صحیح مسلم، حدیث ۱۹۰۷"),
+    DailyWisdom("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", "آگاه باشید که دل‌ها با یاد خدا آرام می‌گیرد.", "قرآن کریم، سوره رعد، آیه ۲۸", "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", "بهترین شما کسی است که قرآن را بیاموزد و آن را آموزش دهد.", "صحیح بخاری، حدیث ۵۰۲۷"),
+    DailyWisdom("لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ", "از رحمت خدا ناامید نشوید.", "قرآن کریم، سوره زمر، آیه ۵۳", "الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ", "سخن نیکو، صدقه است.", "صحیح بخاری، حدیث ۲۹۸۹؛ صحیح مسلم، حدیث ۱۰۰۹"),
+    DailyWisdom("إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "همانا خداوند با شکیبایان است.", "قرآن کریم، سوره بقره، آیه ۱۵۳", "يَسِّرُوا وَلَا تُعَسِّرُوا، وَبَشِّرُوا وَلَا تُنَفِّرُوا", "آسان بگیرید و سخت نگیرید؛ مژده دهید و مردم را گریزان نکنید.", "صحیح بخاری، حدیث ۶۹؛ صحیح مسلم، حدیث ۱۷۳۴"),
+    DailyWisdom("وَقُلْ رَبِّ زِدْنِي عِلْمًا", "و بگو: پروردگارا، بر دانشم بیفزا.", "قرآن کریم، سوره طه، آیه ۱۱۴", "مَنْ لَا يَرْحَمُ لَا يُرْحَمُ", "کسی که رحم نکند، مورد رحمت قرار نمی‌گیرد.", "صحیح بخاری، حدیث ۵۹۹۷؛ صحیح مسلم، حدیث ۲۳۱۸"),
+    DailyWisdom("وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", "هر کس بر خدا توکل کند، خدا برای او کافی است.", "قرآن کریم، سوره طلاق، آیه ۳", "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "ایمان کامل نمی‌شود مگر آن‌که برای برادرش همان را بخواهد که برای خود می‌خواهد.", "صحیح بخاری، حدیث ۱۳؛ صحیح مسلم، حدیث ۴۵"),
+    DailyWisdom("فَاذْكُرُونِي أَذْكُرْكُمْ", "پس مرا یاد کنید تا شما را یاد کنم.", "قرآن کریم، سوره بقره، آیه ۱۵۲", "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ", "هر کس به خدا و روز قیامت ایمان دارد، سخن نیک بگوید یا سکوت کند.", "صحیح بخاری، حدیث ۶۰۱۸؛ صحیح مسلم، حدیث ۴۷")
+)
+
+@Composable
+private fun DailyWisdomPage(navy: Color, gold: Color) {
+    val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
+    val todayIndex = (day - 1) % dailyWisdoms.size
+    val today = dailyWisdoms[todayIndex]
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.End) {
+        Text("آیه و حدیث روز", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("یادآوری روزانه قرآن و سخن پیامبر اکرم (ص)", color = Color.Gray, fontSize = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().background(navy, RoundedCornerShape(16.dp)).padding(18.dp), horizontalAlignment = Alignment.End) {
+            Text("آیه امروز", color = gold, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Spacer(Modifier.height(12.dp))
+            Text(today.verse, color = Color.White, fontSize = 23.sp, lineHeight = 38.sp, textAlign = TextAlign.Right)
+            Spacer(Modifier.height(10.dp))
+            Text(today.verseMeaning, color = Color.White, fontSize = 15.sp, lineHeight = 27.sp, textAlign = TextAlign.Right)
+            Spacer(Modifier.height(8.dp))
+            Text(today.verseSource, color = gold, fontSize = 11.sp)
+        }
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(18.dp), horizontalAlignment = Alignment.End) {
+            Text("حدیث امروز", color = navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Spacer(Modifier.height(12.dp))
+            Text(today.hadith, color = navy, fontSize = 21.sp, lineHeight = 36.sp, textAlign = TextAlign.Right)
+            Spacer(Modifier.height(10.dp))
+            Text(today.hadithMeaning, color = Color.DarkGray, fontSize = 15.sp, lineHeight = 27.sp, textAlign = TextAlign.Right)
+            Spacer(Modifier.height(8.dp))
+            Text(today.hadithSource, color = gold, fontSize = 11.sp)
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("روزهای دیگر", color = navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        dailyWisdoms.forEachIndexed { index, item ->
+            if (index != todayIndex) {
+                Spacer(Modifier.height(8.dp))
+                Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(13.dp), horizontalAlignment = Alignment.End) {
+                    Text("آیه \${index + 1}: \${item.verse}", color = navy, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Right)
+                    Text(item.verseMeaning, color = Color.DarkGray, fontSize = 12.sp, textAlign = TextAlign.Right)
+                    Spacer(Modifier.height(6.dp))
+                    Text("حدیث: \${item.hadith}", color = navy, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, textAlign = TextAlign.Right)
+                    Text(item.hadithMeaning, color = Color.DarkGray, fontSize = 12.sp, textAlign = TextAlign.Right)
+                    Text("\${item.verseSource} | \${item.hadithSource}", color = gold, fontSize = 10.sp, textAlign = TextAlign.Right)
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        SectionCard("روش نمایش", "محتوا بر اساس روز سال به‌صورت خودکار تغییر می‌کند. در این نسخه، مجموعه هفت‌روزه به‌صورت چرخشی نمایش داده می‌شود و بعداً می‌توان روزهای بیشتری با منابع معتبر افزود.")
     }
 }
 
