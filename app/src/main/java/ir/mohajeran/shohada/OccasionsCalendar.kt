@@ -188,8 +188,8 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                                 if (dayNumber in 1..daysInMonth) {
                                     Text(
                                         dayNumber.toString(),
-                                        color = if (isCurrentMonth && dayNumber == currentDay) Color.White else navy,
-                                        fontWeight = if (isCurrentMonth && dayNumber == currentDay) FontWeight.Bold else FontWeight.Normal
+                                        color = if (dayNumber == selectedDay) Color.White else navy,
+                                        fontWeight = if (dayNumber == selectedDay) FontWeight.Bold else FontWeight.Normal
                                     )
                                 }
                             }
