@@ -54,6 +54,7 @@ private object MemorialBackup {
     private val preferenceFiles = listOf("martyr_favorites", "quran_khatm_local", "memorial_settings")
 
     fun create(context: android.content.Context, password: String): ByteArray {
+        require(password.length >= 10) { "Backup password must contain at least 10 characters" }
         val root = JSONObject().put("format", 1).put("createdAt", System.currentTimeMillis())
         val all = JSONObject()
         preferenceFiles.forEach { fileName ->
@@ -73,12 +74,13 @@ private object MemorialBackup {
         }
         root.put("preferences", all)
         val plain = root.toString().toByteArray(Charsets.UTF_8)
+        require(plain.size <= MAX_BACKUP_BYTES - 8 - 16 - 12 - 16) { "Backup data is too large" }
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         val nonce = ByteArray(12).also { SecureRandom().nextBytes(it) }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, deriveKey(password, salt), GCMParameterSpec(128, nonce))
         cipher.updateAAD(MAGIC.toByteArray(Charsets.US_ASCII))
-        val encrypted = cipher.doFinal(plain)
+        val encrypted = try { cipher.doFinal(plain) } finally { plain.fill(0) }
         return ByteArrayOutputStream().apply {
             write(MAGIC.toByteArray(Charsets.US_ASCII)); write(salt); write(nonce); write(encrypted)
         }.toByteArray()
@@ -427,13 +429,21 @@ private fun SettingsPage(navy: Color, gold: Color) {
     var selectedBackupUri by remember { mutableStateOf<Uri?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val payload = pendingBackup
-        if (uri != null && payload != null) {
-            runCatching {
-                context.contentResolver.openOutputStream(uri)?.use { it.write(payload) } ?: error("امکان نوشتن فایل فراهم نشد")
-            }.onSuccess { backupMessage = "پشتیبان رمزگذاری‌شده ذخیره شد." }
-                .onFailure { backupMessage = "ذخیره پشتیبان ناموفق بود: ${it.message}" }
+        if (payload != null) {
+            try {
+                if (uri != null) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(payload) } ?: error("امکان نوشتن فایل فراهم نشد")
+                    }.onSuccess { backupMessage = "پشتیبان رمزگذاری‌شده ذخیره شد." }
+                        .onFailure { backupMessage = "ذخیره پشتیبان ناموفق بود: ${it.message}" }
+                }
+            } finally {
+                payload.fill(0)
+                pendingBackup = null
+            }
+        } else {
+            pendingBackup = null
         }
-        pendingBackup = null
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         selectedBackupUri = uri
