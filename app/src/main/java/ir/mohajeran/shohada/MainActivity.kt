@@ -677,8 +677,22 @@ private fun HomeLeadersStrip() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             portraits.forEach { (name, imageUrl, sourceUrl) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    AsyncImage(model = imageUrl, contentDescription = name, contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(width = 76.dp, height = 88.dp).clip(RoundedCornerShape(13.dp)).clickable { uriHandler.openUri(sourceUrl) })
+                    SubcomposeAsyncImage(
+                        model = imageUrl,
+                        contentDescription = name,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(width = 76.dp, height = 88.dp).clip(RoundedCornerShape(13.dp)).clickable { uriHandler.openUri(sourceUrl) },
+                        loading = {
+                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(color = gold, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            }
+                        },
+                        error = {
+                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(34.dp))
+                            }
+                        }
+                    )
                     Spacer(Modifier.height(4.dp))
                     Text(name, color = MaterialTheme.colorScheme.onSurface, fontSize = 9.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
                 }
@@ -842,9 +856,7 @@ private fun MartyrsPage(
         matchesQuery && matchesTag
     }
     Column(
-        Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFFE9E3D7), Color(0xFFF8F6F0), Color(0xFFE5EAF0)))
-        ).padding(16.dp)
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp)
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -1131,7 +1143,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFF4EFE4), cream, Color(0xFFE9EEF0))))
+            .background(cream)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.End
