@@ -66,6 +66,15 @@ private fun MemorialApp() {
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<Martyr?>(null) }
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val favoritesPrefs = remember { context.getSharedPreferences("martyr_favorites", android.content.Context.MODE_PRIVATE) }
+    var favoriteIds by remember {
+        mutableStateOf(favoritesPrefs.getStringSet("ids", emptySet())?.toSet() ?: emptySet())
+    }
+    fun toggleFavorite(id: String) {
+        favoriteIds = if (id in favoriteIds) favoriteIds - id else favoriteIds + id
+        favoritesPrefs.edit().putStringSet("ids", favoriteIds.toSet()).apply()
+    }
     val navy = Color(0xFF142638)
     val gold = Color(0xFFC6A45B)
     val cream = Color(0xFFF7F4EC)
@@ -79,6 +88,11 @@ private fun MemorialApp() {
                 Spacer(Modifier.height(20.dp))
                 Text(selected!!.name, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = navy)
                 Text(selected!!.id, color = gold)
+                OutlinedButton(onClick = { toggleFavorite(selected!!.id) }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(if (selected!!.id in favoriteIds) Icons.Default.Star else Icons.Default.StarBorder, contentDescription = null, tint = gold)
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (selected!!.id in favoriteIds) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها")
+                }
                 selected!!.tags.forEach { Text(it, color = navy, fontSize = 12.sp) }
                 when (selected!!.name) {
                     "مهدی جمعه" -> SectionCard("پیوند خانوادگی", "در فهرست اولیه، در گروه خانواده‌های دارای دو شهید همراه با مجید جمعه ثبت شده است.")
@@ -174,7 +188,7 @@ private fun MemorialApp() {
                     Header(navy, gold)
                     when (page) {
                         "خانه" -> HomePage(navy, gold, cream, onNavigate = { page = it })
-                        "شهدا" -> MartyrsPage(navy, query, onQuery = { query = it }, onSelect = { selected = it })
+                        "شهدا" -> MartyrsPage(navy, query, favoriteIds, onQuery = { query = it }, onSelect = { selected = it }, onToggleFavorite = { toggleFavorite(it) })
                         "ختم قرآن" -> QuranKhatmPage(navy, gold)
                         "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
@@ -414,15 +428,26 @@ private fun normalizeSearchText(value: String): String {
 }
 
 @Composable
-private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, onSelect: (Martyr) -> Unit) {
+private fun MartyrsPage(
+    navy: Color,
+    query: String,
+    favoriteIds: Set<String>,
+    onQuery: (String) -> Unit,
+    onSelect: (Martyr) -> Unit,
+    onToggleFavorite: (String) -> Unit
+) {
     val uriHandler = LocalUriHandler.current
     var activeFilter by remember { mutableStateOf("همه") }
-    val filters = listOf("همه", "سردار شاخص", "جاویدالاثر", "طلبه شهید", "خانواده دو شهید")
+    val filters = listOf("همه", "علاقه‌مندی‌ها", "سردار شاخص", "جاویدالاثر", "طلبه شهید", "خانواده دو شهید")
     val normalizedQuery = normalizeSearchText(query)
     val filtered = martyrs.filter { martyr ->
         val searchableText = normalizeSearchText(listOf(martyr.name, martyr.id).plus(martyr.tags).joinToString(" "))
         val matchesQuery = normalizedQuery.isBlank() || searchableText.contains(normalizedQuery)
-        val matchesTag = activeFilter == "همه" || activeFilter in martyr.tags
+        val matchesTag = when (activeFilter) {
+            "همه" -> true
+            "علاقه‌مندی‌ها" -> martyr.id in favoriteIds
+            else -> activeFilter in martyr.tags
+        }
         matchesQuery && matchesTag
     }
     Column(
@@ -490,6 +515,7 @@ private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, o
             }
         }
         Text(filtered.size.toString() + " پرونده", color = Color.Gray, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Text("ذخیره‌شده روی همین گوشی: ${favoriteIds.size} شهید", color = Color.Gray, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(6.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (filtered.isEmpty()) {
@@ -506,10 +532,17 @@ private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, o
                 }
             } else {
                 items(filtered) { martyr ->
-                    Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).clickable { onSelect(martyr) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { onToggleFavorite(martyr.id) }) {
+                            Icon(
+                                if (martyr.id in favoriteIds) Icons.Default.Star else Icons.Default.StarBorder,
+                                contentDescription = if (martyr.id in favoriteIds) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها",
+                                tint = if (martyr.id in favoriteIds) Color(0xFFC6A45B) else Color.Gray
+                            )
+                        }
                         Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
                         Spacer(Modifier.weight(1f))
-                        Column(horizontalAlignment = Alignment.End) {
+                        Column(Modifier.weight(5f).clickable { onSelect(martyr) }.padding(10.dp), horizontalAlignment = Alignment.End) {
                             Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
                             Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = Color.Gray, fontSize = 10.sp)
                         }
