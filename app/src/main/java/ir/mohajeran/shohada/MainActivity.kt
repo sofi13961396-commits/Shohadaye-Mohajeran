@@ -142,6 +142,7 @@ private fun Header(navy: Color, gold: Color) {
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
+        item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item {
             Column(Modifier.fillMaxWidth().background(navy, RoundedCornerShape(18.dp)).padding(18.dp), horizontalAlignment = Alignment.End) {
                 Text("به یاد ۵۸ شهید مهاجران", color = gold, fontSize = 13.sp)
@@ -171,6 +172,43 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("اسناد") } }
         item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("اسناد") } }
         item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
+    }
+}
+
+@Composable
+private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
+    val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
+    val today = dailyWisdoms[(day - 1) % dailyWisdoms.size]
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onOpen() },
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = navy),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(18.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
+                    Text("قرآن کریم", color = Color.White, fontSize = 10.sp,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+                Spacer(Modifier.weight(1f))
+                Text("آیه امروز", color = gold, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(13.dp))
+            Text(today.verse, color = Color.White, fontSize = 23.sp,
+                lineHeight = 40.sp, textAlign = TextAlign.Right, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(9.dp))
+            Text(today.verseMeaning, color = Color.White.copy(alpha = .92f),
+                fontSize = 13.sp, lineHeight = 24.sp, textAlign = TextAlign.Right)
+            Spacer(Modifier.height(9.dp))
+            Text(today.verseSource, color = gold, fontSize = 10.sp, textAlign = TextAlign.Right)
+            Spacer(Modifier.height(8.dp))
+            Text("برای مشاهده حدیث روز و آرشیو، لمس کنید ←",
+                color = Color.White.copy(alpha = .85f), fontSize = 11.sp)
+        }
     }
 }
 
