@@ -50,6 +50,27 @@ private val verifiedWarMilestones = listOf(
         "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
     ),
     VerifiedWarMilestone(
+        "۲۲ مارس ۱۹۸۲",
+        "آغاز عملیات فتح‌المبین",
+        "دانشنامه ایرانیکا این عملیات را در منطقه شوش و دزفول و در این تاریخ ثبت کرده است.",
+        "دانشنامه ایرانیکا، روند جنگ",
+        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
+    ),
+    VerifiedWarMilestone(
+        "۲۴ تا ۲۵ مه ۱۹۸۲",
+        "آزادسازی خرمشهر",
+        "دانشنامه ایرانیکا ورود نیروهای ایرانی به خرمشهر را در این بازه زمانی ثبت می‌کند.",
+        "دانشنامه ایرانیکا، روند جنگ",
+        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
+    ),
+    VerifiedWarMilestone(
+        "فوریه ۱۹۸۶",
+        "عملیات والفجر ۸",
+        "دانشنامه ایرانیکا این عملیات و تصرف شبه‌جزیره فاو را از رویدادهای مهم این مرحله جنگ می‌داند.",
+        "دانشنامه ایرانیکا، روند جنگ",
+        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
+    ),
+    VerifiedWarMilestone(
         "۲۰ ژوئیه ۱۹۸۷",
         "تصویب قطعنامه ۵۹۸",
         "شورای امنیت سازمان ملل قطعنامه ۵۹۸ را با هدف پایان دادن به اقدامات نظامی تصویب کرد.",
