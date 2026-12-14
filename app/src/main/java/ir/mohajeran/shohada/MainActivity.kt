@@ -254,7 +254,7 @@ private object MemorialBackup {
 
 private data class Martyr(val id: String, val name: String, val tags: List<String> = emptyList())
 
-private val names = listOf(
+internal val martyrNames = listOf(
 "سید جواد موسوی","علی‌اکبر زنجانی","حسن صوفی","محمدتقی ترکمنی","محمد الوندی",
 "قربانعلی عظیمی","غلامعلی سلیمانی","کمندعلی سلیمانی","حسین براتی","نصرت‌الله حسنی",
 "نباتعلی مولایی","جعفر حیدری","بیرامعلی حیدری","محسن خلجی","پرویز الهی",
@@ -268,7 +268,7 @@ private val names = listOf(
 "محمد بختیاری","محمود حیدری","مرتضی بختیاری","مصطفی قنبری","نایب‌علی زارعی",
 "مهدی زارعی","مسلم ملایی","مهدی جمعه"
 )
-private val martyrs = names.mapIndexed { i, name ->
+private val martyrs = martyrNames.mapIndexed { i, name ->
     val tags = buildList {
         if (name in listOf("حسن صوفی","محمدتقی ترکمنی","محمد الوندی")) add("سردار شاخص")
         if (name in listOf("مصطفی قنبری","غدیر جمشیدی")) add("جاویدالاثر")
