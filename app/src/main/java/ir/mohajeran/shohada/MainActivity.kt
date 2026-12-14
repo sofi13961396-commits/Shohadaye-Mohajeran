@@ -399,13 +399,29 @@ private fun SectionCard(title: String, body: String) {
     }
 }
 
+private fun normalizeSearchText(value: String): String {
+    return value
+        .lowercase()
+        .replace('ي', 'ی')
+        .replace('ى', 'ی')
+        .replace('ك', 'ک')
+        .replace('ۀ', 'ه')
+        .replace('ة', 'ه')
+        .replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
+        .replace(Regex("[\\u200C\\u200F\\u202A-\\u202E]"), "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+}
+
 @Composable
 private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, onSelect: (Martyr) -> Unit) {
     val uriHandler = LocalUriHandler.current
     var activeFilter by remember { mutableStateOf("همه") }
     val filters = listOf("همه", "سردار شاخص", "جاویدالاثر", "طلبه شهید", "خانواده دو شهید")
+    val normalizedQuery = normalizeSearchText(query)
     val filtered = martyrs.filter { martyr ->
-        val matchesQuery = martyr.name.contains(query.trim(), true) || martyr.id.contains(query.trim(), true)
+        val searchableText = normalizeSearchText(listOf(martyr.name, martyr.id).plus(martyr.tags).joinToString(" "))
+        val matchesQuery = normalizedQuery.isBlank() || searchableText.contains(normalizedQuery)
         val matchesTag = activeFilter == "همه" || activeFilter in martyr.tags
         matchesQuery && matchesTag
     }
@@ -445,7 +461,22 @@ private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, o
         Spacer(Modifier.height(12.dp))
         Text("فهرست ۵۸ شهید", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(10.dp))
-        OutlinedTextField(value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("جست‌وجوی نام یا شناسه شهید") }, trailingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQuery,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = { Text("جست‌وجوی نام، شناسه یا عنوان پرونده") },
+            trailingIcon = {
+                if (query.isNotBlank()) {
+                    IconButton(onClick = { onQuery("") }) {
+                        Icon(Icons.Default.Close, contentDescription = "پاک کردن جست‌وجو")
+                    }
+                } else {
+                    Icon(Icons.Default.Search, contentDescription = "جست‌وجو")
+                }
+            }
+        )
         Spacer(Modifier.height(8.dp))
         Text("دسته‌بندی پرونده‌ها", color = navy, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -461,13 +492,27 @@ private fun MartyrsPage(navy: Color, query: String, onQuery: (String) -> Unit, o
         Text(filtered.size.toString() + " پرونده", color = Color.Gray, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(6.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(filtered) { martyr ->
-                Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).clickable { onSelect(martyr) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
-                    Spacer(Modifier.weight(1f))
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
-                        Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = Color.Gray, fontSize = 10.sp)
+            if (filtered.isEmpty()) {
+                item {
+                    Column(
+                        Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(14.dp)).padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(Icons.Default.SearchOff, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(30.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text("موردی پیدا نشد", color = navy, fontWeight = FontWeight.Bold)
+                        Text("املای نام یا دسته‌بندی را بررسی کنید یا جست‌وجو را پاک کنید.", color = Color.Gray, fontSize = 11.sp, textAlign = TextAlign.Center)
+                    }
+                }
+            } else {
+                items(filtered) { martyr ->
+                    Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).clickable { onSelect(martyr) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
+                        Spacer(Modifier.weight(1f))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
+                            Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = Color.Gray, fontSize = 10.sp)
+                        }
                     }
                 }
             }
