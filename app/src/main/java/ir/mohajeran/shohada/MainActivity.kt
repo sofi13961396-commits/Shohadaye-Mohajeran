@@ -449,7 +449,7 @@ private fun MemorialApp() {
                         "خانواده‌های دو شهید" -> CollectionHubPage("خانواده‌های دو شهید", "سه پیوند خانوادگی در گزارش یادواره شهدای مهاجران معرفی شده‌اند.", listOf("خانواده جمعه" to "مهدی جمعه و مجید جمعه؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده زارعی" to "یدالله زارعی و مهدی زارعی؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده اسماعیلی" to "علی اسماعیلی و صفدر اسماعیلی؛ پیوند ثبت‌شده در گزارش یادواره."), navy, gold)
                         "مناطق عملیاتی" -> CollectionHubPage("مناطق عملیاتی", "این بخش به‌تدریج با تطبیق پرونده شهدا و منابع تاریخی تکمیل می‌شود.", listOf("مناطق ذکرشده در منابع" to "نام منطقه فقط زمانی به پرونده شهید پیوند می‌خورد که منبع معتبر آن را تأیید کند.", "نقشه جغرافیایی" to "نقشه تعاملی پس از گردآوری و بازبینی داده‌های مکانی افزوده می‌شود.", "گاه‌شمار عملیات‌ها" to "گاه‌شمار موجود در بخش تاریخچه دفاع مقدس قابل مشاهده است."), navy, gold)
                         "شهدای گمنام" -> CollectionHubPage("شهدای گمنام مدفون در مهاجران", "گزارش یادواره از وجود دو شهید گمنام مدفون در مهاجران خبر می‌دهد. این بخش جدا از فهرست ۵۸ شهید نام‌دار نگهداری می‌شود.", listOf("اطلاعات یادمان" to "تعداد اعلام‌شده در گزارش محلی: دو شهید گمنام.", "مشخصات و تصاویر" to "هرگونه مشخصات، تصویر یا جزئیات تدفین فقط پس از تأیید مسئولان یادمان و سند معتبر افزوده می‌شود."), navy, gold)
-                        "کتابخانه و منابع" -> CollectionHubPage("کتابخانه و منابع", "منابع پژوهش باید قابل شناسایی، ارجاع و بررسی باشند.", listOf("گزارش یادواره ۵۸ شهید" to "منبع پایه برای فهرست اولیه و پیوندهای خانوادگی؛ گزارش یادواره جایگزین پرونده رسمی هر شهید نیست.", "فرهنگ اعلام شهدای استان همدان" to "مسیر پژوهشی برای تطبیق مدخل‌ها؛ وجود مدخل هر شهید باید در نسخه کتاب بررسی شود.", "مجموعه وصیت‌نامه‌های استان" to "خبر تدوین مجموعه‌های استانی مسیر جست‌وجو را نشان می‌دهد؛ وجود وصیت‌نامه هر شهید باید جداگانه تطبیق شود."), navy, gold)
+                        "کتابخانه و منابع" -> ResearchLibraryPage(navy, gold)
                         "مشارکت مردمی" -> CommunityDraftPage(navy, gold)
                         "راهنما و حریم خصوصی" -> HelpPrivacyPage(navy, gold)
                         "یادمان‌ها و مکان‌ها" -> PlacesMemorialsPage(navy, gold)
@@ -1453,6 +1453,59 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
     }
 }
 
+private data class ResearchSource(val title:String,val publisher:String,val date:String,val category:String,val url:String,val supports:String,val limitation:String,val verifiedLevel:String)
+
+@Composable
+private fun ResearchLibraryPage(navy: Color, gold: Color) {
+    val uriHandler = LocalUriHandler.current
+    var query by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf("همه") }
+    val sources = remember {
+        listOf(
+            ResearchSource("گزارش یادواره ۵۸ شهید شهر مهاجران","خبرگزاری تسنیم","۱۹ بهمن ۱۳۹۷","منبع محلی","https://www.tasnimnews.ir/fa/news/1397/11/19/1942736/","وجود فهرست ۵۸ نام در گزارش یادواره، معرفی دو شهید گمنام مدفون، سه خانواده دوشهیدی و چند دسته‌بندی محلی.","این گزارش به‌تنهایی زندگی‌نامه، تاریخ‌ها، محل تولد یا نسبت محلی تک‌تک افراد را اثبات نمی‌کند.","منبع پایه فهرست"),
+            ResearchSource("گزارش یادواره و معرفی سه سردار شاخص مهاجران","خبرگزاری تسنیم","۷ اسفند ۱۳۹۶","منبع محلی","https://www.tasnimnews.ir/fa/news/1396/12/07/1667376/","گزارش پیشین درباره یادواره، فهرست اسامی و معرفی حسن صوفی، محمدتقی ترکمنی و محمد الوندی.","برای زندگی‌نامه مستقل هر شهید باید مدرک یا منبع اختصاصی بررسی شود.","منبع محلی تکمیلی"),
+            ResearchSource("شهید صوفی مقبول اکثریت و الگوی رزمندگان بود","خبرگزاری تسنیم","۲۳ اسفند ۱۳۹۲","زندگی‌نامه","https://www.tasnimnews.ir/fa/news/1392/12/23/313173/","روایت زندگی و سوابق حسن صوفی بر پایه گزارش و گفت‌وگو با همرزم.","برای تعیین نوع پیوند خانوادگی یا سکونت او با شهر مهاجران، این متن به‌تنهایی کافی نیست.","منبع زندگی‌نامه‌ای؛ پیوند محلی نیازمند بررسی"),
+            ResearchSource("روایت برادر شهید حسن صوفی درباره بازگشت پیکر","خبرگزاری تسنیم","۲۵ اسفند ۱۳۹۲","خانواده و خاطرات","https://www.tasnimnews.ir/fa/news/1392/12/25/314449/","روایت خانوادگی درباره مفقودالاثر بودن و بازگشت بخشی از پیکر شهید.","جزئیات روایت باید با اسناد خانواده و پرونده رسمی تطبیق داده شود.","روایت خانوادگی منتشرشده"),
+            ResearchSource("یادداشت اینترنتی درباره قربانعلی عظیمی","وبلاگ حدیث بهشتیان","تاریخ و اعتبار نیازمند بازبینی","سرنخ پژوهشی","https://hadisbeheshtian.blogfa.com/post/106","سرنخی برای یافتن نام‌ها و مدارک احتمالی درباره قربانعلی عظیمی.","متن دارای ناسازگاری در محل تولد و جزئیات زندگی است؛ برای ثبت هیچ واقعیتی در پرونده شهید کافی نیست.","تأییدنشده؛ فقط سرنخ")
+        )
+    }
+    val categories = listOf("همه","منبع محلی","زندگی‌نامه","خانواده و خاطرات","سرنخ پژوهشی")
+    val filtered = sources.filter { source ->
+        (selectedCategory == "همه" || source.category == selectedCategory) &&
+            (query.isBlank() || listOf(source.title,source.publisher,source.supports,source.limitation,source.verifiedLevel).any { it.contains(query.trim(),ignoreCase=true) })
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),horizontalAlignment=Alignment.End) {
+        Text("کتابخانه و منابع پژوهش",color=navy,fontSize=22.sp,fontWeight=FontWeight.Bold)
+        Text("منابع منتشرشده برای بررسی فهرست و پرونده‌ها؛ هر منبع فقط در محدوده محتوای خودش معتبر است.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=11.sp,lineHeight=19.sp,textAlign=TextAlign.End)
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("جست‌وجوی عنوان، ناشر یا موضوع")},trailingIcon={Icon(Icons.Default.Search,contentDescription=null)})
+        Spacer(Modifier.height(8.dp))
+        categories.forEach { category -> FilterChip(selected=selectedCategory==category,onClick={selectedCategory=category},label={Text(category)},modifier=Modifier.fillMaxWidth()) }
+        Spacer(Modifier.height(8.dp))
+        Text("تعداد منابع نمایشی: ${filtered.size} از ${sources.size}",color=navy,fontSize=11.sp,fontWeight=FontWeight.Bold)
+        if(filtered.isEmpty()) SectionCard("نتیجه‌ای پیدا نشد","عبارت جست‌وجو یا دسته‌بندی را تغییر دهید.")
+        else filtered.forEach { source ->
+            Card(Modifier.fillMaxWidth().padding(vertical=5.dp),shape=RoundedCornerShape(17.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(13.dp),horizontalAlignment=Alignment.End) {
+                    Text(source.title,color=navy,fontWeight=FontWeight.Bold,fontSize=14.sp,textAlign=TextAlign.End)
+                    Text("${source.publisher} • ${source.date}",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=10.sp)
+                    Spacer(Modifier.height(5.dp))
+                    Text(source.verifiedLevel,color=gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    Text("چه چیزی را پشتیبانی می‌کند؟",color=navy,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
+                    Text(source.supports,color=MaterialTheme.colorScheme.onSurface,fontSize=11.sp,lineHeight=18.sp,textAlign=TextAlign.End)
+                    Spacer(Modifier.height(4.dp))
+                    Text("محدودیت منبع",color=Color(0xFF9A5A36),fontSize=11.sp,fontWeight=FontWeight.SemiBold)
+                    Text(source.limitation,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=10.sp,lineHeight=18.sp,textAlign=TextAlign.End)
+                    Spacer(Modifier.height(5.dp))
+                    Text("بازکردن منبع ↗",color=Color(0xFF315B78),fontSize=11.sp,modifier=Modifier.clickable { runCatching { uriHandler.openUri(source.url) } })
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("اصل پژوهش: سرنخ اینترنتی، خبر یادواره و روایت خانوادگی جای سند رسمی را نمی‌گیرند. اطلاعات دارای اختلاف تا زمان بررسی با برچسب نیازمند بررسی باقی می‌مانند.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=10.sp,lineHeight=19.sp,textAlign=TextAlign.End)
+    }
+}
+
 @Composable
 private fun CollectionHubPage(title: String, intro: String, sections: List<Pair<String, String>>, navy: Color, gold: Color) {
     Column(
@@ -1481,7 +1534,7 @@ private fun HelpPrivacyPage(navy: Color, gold: Color) {
         SectionCard("۱. جست‌وجو و مشاهده پرونده‌ها", "از بخش شهدا نام یا شناسه را جست‌وجو کنید. برچسب‌ها برای محدودکردن فهرست به سرداران شاخص، جاویدالاثرها، طلبه‌های شهید و خانواده‌های دو شهید هستند.")
         SectionCard("۲. اعتبار اطلاعات", "فهرست اولیه بر پایه گزارش یادواره تنظیم شده است. هر زندگی‌نامه، تاریخ، تصویر یا نسبت خانوادگی باید جداگانه با منبع معتبر تطبیق شود. موارد ناقص یا اختلافی قطعی معرفی نمی‌شوند.")
         SectionCard("۳. تصاویر و اسناد", "فقط تصاویر و اسنادی منتشر می‌شوند که ارتباط آن‌ها با مهاجران و صاحب اثرشان احراز شده باشد و اجازه لازم برای انتشار وجود داشته باشد. تصویر ناشناس یا ساخته‌شده با هوش مصنوعی به‌عنوان عکس واقعی شهید استفاده نمی‌شود.")
-        SectionCard("۴. مشارکت و انتشار", "در نسخه فعلی ارسال آنلاین فعال نیست. در نسخه‌های بعدی، خاطره، دل‌نوشته، عکس یا سند ابتدا برای بررسی مدیر ارسال می‌شود و بدون تأیید مدیر در معرض دید عموم قرار نمی‌گیرد.")
+        SectionCard("۴. مشارکت و انتشار", "فرم مشارکت در این نسخه فقط پیش‌نویس متن را روی همین گوشی ذخیره می‌کند؛ تصاویر و اسناد انتخابی نیز فقط در صف محلی ثبت می‌شوند. ارسال آنلاین فعال نیست و هیچ موردی بدون بررسی و تأیید مدیر عمومی نمی‌شود.")
         SectionCard("۵. حریم خصوصی", "نسخه فعلی ترجیحات برنامه را روی همین دستگاه ذخیره می‌کند. حساب کاربری، ارسال اطلاعات به سرور، همگام‌سازی ابری و پشتیبان‌گیری آنلاین هنوز راه‌اندازی نشده‌اند. اطلاعات خصوصی خانواده‌ها نباید بدون رضایت منتشر شود.")
         SectionCard("۶. اعلان‌ها و دانلود", "گزینه‌های اعلان در تنظیمات فعلاً ترجیح شما را ذخیره می‌کنند و ارسال زمان‌بندی‌شده فعال نیست. اجازه اینترنت موبایل نیز فقط ترجیح دانلود آینده را مشخص می‌کند.")
         SectionCard("۷. اصلاح خطا و ارتباط", "اگر نام، تصویر یا سندی نیازمند اصلاح است، لطفاً مدرک و توضیح را برای تیم پروژه آماده کنید. راه ارتباطی رسمی هنوز در نسخه برنامه ثبت نشده و به‌محض تأیید، همین بخش به‌روزرسانی می‌شود.")
