@@ -871,43 +871,90 @@ private fun QuranKhatmPage(navy: Color, gold: Color) {
     var reader by remember { mutableStateOf("") }
     var pagesRead by remember { mutableStateOf("") }
     var dedication by remember { mutableStateOf("به نیابت از همه شهدای مهاجران") }
-    var totalPages by remember { mutableIntStateOf(prefs.getInt("total_pages", 0)) }
+    var totalPages by remember { mutableIntStateOf(prefs.getInt("total_pages", 0).coerceAtLeast(0)) }
     var records by remember { mutableStateOf(prefs.getString("records", "") ?: "") }
+    var validationMessage by remember { mutableStateOf("") }
+    var canUndo by remember { mutableStateOf(prefs.contains("undo_total_pages")) }
     val khatms = totalPages / 604
     val remainder = totalPages % 604
+    val progress = remainder / 604f
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.End) {
         Text("ختم قرآن کریم", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("قرائت هر چند صفحه، هدیه‌ای به روح شهدا", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        Text("سهمی کوچک از تلاوت؛ نوری ماندگار در یاد شهدا", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
-        SectionCard("نیت و هدف", "هر فرد می‌تواند به اندازه توان خود چند صفحه از قرآن کریم را بخواند و ثواب آن را به نیابت از یک شهید یا همه شهدای مهاجران هدیه کند.")
+        SectionCard("نیت و هدف", "هر فرد می‌تواند به اندازه توان خود قرآن بخواند و ثواب آن را به نیابت از یک شهید یا همه شهدای مهاجران هدیه کند.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard(khatms.toString(), "ختم کامل ثبت‌شده", Modifier.weight(1f), navy)
             StatCard(totalPages.toString(), "صفحه ثبت‌شده", Modifier.weight(1f), navy)
         }
         Text("پیشرفت ختم بعدی: $remainder از ۶۰۴ صفحه", color = navy, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(value = reader, onValueChange = { reader = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نام قاری (اختیاری)") })
+        LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth(), color = gold)
+        Text("با تکمیل ۶۰۴ صفحه، یک ختم دیگر در آمار همین دستگاه ثبت می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+        Spacer(Modifier.height(14.dp))
+        OutlinedTextField(value = reader, onValueChange = { reader = it.take(50) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نام قاری (اختیاری)") })
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value = dedication, onValueChange = { dedication = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("به نیابت از") })
+        OutlinedTextField(value = dedication, onValueChange = { dedication = it.take(100) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("به نیابت از") })
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value = pagesRead, onValueChange = { pagesRead = it.filter(Char::isDigit) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("تعداد صفحات خوانده‌شده") })
+        OutlinedTextField(
+            value = pagesRead,
+            onValueChange = { value ->
+                pagesRead = value.filter { it.isDigit() }.map { ch ->
+                    when (ch) {
+                        in '۰'..'۹' -> ('0'.code + (ch.code - '۰'.code)).toChar()
+                        in '٠'..'٩' -> ('0'.code + (ch.code - '٠'.code)).toChar()
+                        else -> ch
+                    }
+                }.joinToString("").take(4)
+                validationMessage = ""
+            },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("تعداد صفحات خوانده‌شده (۱ تا ۶۰۴)") }
+        )
+        if (validationMessage.isNotBlank()) {
+            Text(validationMessage, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.fillMaxWidth())
+        }
         Spacer(Modifier.height(10.dp))
         Button(onClick = {
             val count = pagesRead.toIntOrNull()
-            if (count != null && count > 0 && count <= 604) {
-                totalPages += count
-                val line = "${reader.ifBlank { "قاری گرامی" }} | $count صفحه | ${dedication.ifBlank { "به نیابت از همه شهدا" }}"
-                records = listOf(line, records).filter { it.isNotBlank() }.take(30).joinToString("\n")
-                prefs.edit().putInt("total_pages", totalPages).putString("records", records).apply()
-                pagesRead = ""
+            when {
+                count == null || count !in 1..604 -> validationMessage = "لطفاً تعداد صفحه‌ای بین ۱ تا ۶۰۴ وارد کنید."
+                totalPages > Int.MAX_VALUE - count -> validationMessage = "عدد کل صفحات بیش از حد مجاز است."
+                else -> {
+                    prefs.edit()
+                        .putInt("undo_total_pages", totalPages)
+                        .putString("undo_records", records)
+                        .apply()
+                    totalPages += count
+                    val line = "${reader.ifBlank { "قاری گرامی" }} | $count صفحه | ${dedication.ifBlank { "به نیابت از همه شهدا" }}"
+                    records = listOf(line, records).filter { it.isNotBlank() }.take(30).joinToString("\n")
+                    prefs.edit().putInt("total_pages", totalPages).putString("records", records).apply()
+                    canUndo = true
+                    pagesRead = ""
+                    validationMessage = "قرائت با موفقیت در همین دستگاه ثبت شد."
+                }
             }
         }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = navy)) {
             Text("ثبت صفحات قرائت‌شده", color = Color.White)
         }
+        if (canUndo) {
+            Spacer(Modifier.height(6.dp))
+            OutlinedButton(onClick = {
+                totalPages = prefs.getInt("undo_total_pages", totalPages).coerceAtLeast(0)
+                records = prefs.getString("undo_records", records) ?: ""
+                prefs.edit().putInt("total_pages", totalPages).putString("records", records)
+                    .remove("undo_total_pages").remove("undo_records").apply()
+                canUndo = false
+                validationMessage = "آخرین ثبت بازگردانی شد."
+            }, modifier = Modifier.fillMaxWidth()) {
+                Text("بازگردانی آخرین ثبت")
+            }
+        }
         Spacer(Modifier.height(12.dp))
         SectionCard("گزارش مشارکت", if (records.isBlank()) "هنوز قرائتی در این دستگاه ثبت نشده است." else records)
-        SectionCard("شفافیت آمار", "در این نسخه، آمار فقط روی همین دستگاه ذخیره می‌شود. برای نمایش آمار کل مشارکت‌کنندگان و ختم مشترک بین همه کاربران، باید پایگاه داده و همگام‌سازی اینترنتی به برنامه متصل شود؛ تا آن زمان آمار سراسری اعلام نمی‌شود.")
-        Text("مبنای محاسبه: هر ختم کامل برابر ۶۰۴ صفحه در نظر گرفته شده است.", color = gold, fontSize = 11.sp)
+        SectionCard("شفافیت آمار", "این آمار فقط روی همین دستگاه ذخیره می‌شود و به معنی مشارکت همه کاربران نیست. ختم مشترک و گزارش سراسری پس از راه‌اندازی پایگاه داده و همگام‌سازی اینترنتی فعال خواهد شد.")
+        Text("مبنای محاسبه: ۶۰۴ صفحه برای هر ختم؛ تعداد صفحات چاپی قرآن‌ها ممکن است متفاوت باشد.", color = gold, fontSize = 11.sp)
     }
 }
 
