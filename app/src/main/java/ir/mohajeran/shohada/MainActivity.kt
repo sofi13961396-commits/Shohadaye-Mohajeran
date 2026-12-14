@@ -320,6 +320,18 @@ private fun MemorialApp() {
                     Text(if (selected!!.id in favoriteIds) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها")
                 }
                 selected!!.tags.forEach { Text(it, color = navy, fontSize = 12.sp) }
+                SectionCard(
+                    "مبنای ثبت در گنجینه",
+                    "نام این شهید در گزارش خبرگزاری تسنیم درباره یادواره ۵۸ شهید شهر مهاجران آمده است. این منبع، حضور نام در فهرست یادواره را پشتیبانی می‌کند؛ اما به‌تنهایی سند تاریخ تولد، محل تولد، تاریخ شهادت، محل دفن یا جزئیات زندگی‌نامه نیست."
+                )
+                Text(
+                    "مشاهده منبع فهرست ۵۸ شهید ↗",
+                    color = Color(0xFF315B78),
+                    fontSize = 11.sp,
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1397/11/19/1942736/%D9%87%D9%85%D8%AF%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%D9%88%D8%A7%D8%B1%D9%87-58-%D8%B4%D9%87%DB%8C%D8%AF-%D8%B4%D9%87%D8%B1-%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86-%D8%AF%D8%B1-%D8%B4%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%AA-%D8%AD%D8%B6%D8%B1%D8%AA-%D8%B2%D9%87%D8%B1%D8%A7-%D8%B3-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D9%85%DB%8C-%D8%B4%D9%88%D8%AF")
+                    }
+                )
                 when (selected!!.name) {
                     "مهدی جمعه" -> SectionCard("پیوند خانوادگی", "در فهرست اولیه، در گروه خانواده‌های دارای دو شهید همراه با مجید جمعه ثبت شده است.")
                     "مجید جمعه" -> SectionCard("پیوند خانوادگی", "در فهرست اولیه، در گروه خانواده‌های دارای دو شهید همراه با مهدی جمعه ثبت شده است.")
