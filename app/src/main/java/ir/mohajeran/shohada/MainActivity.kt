@@ -19,6 +19,7 @@ import javax.crypto.spec.PBEKeySpec
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -1864,7 +1865,18 @@ private fun ResearchLibraryPage(navy: Color, gold: Color) {
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("جست‌وجوی عنوان، ناشر یا موضوع")},trailingIcon={Icon(Icons.Default.Search,contentDescription=null)})
         Spacer(Modifier.height(8.dp))
-        categories.forEach { category -> FilterChip(selected=selectedCategory==category,onClick={selectedCategory=category},label={Text(category)},modifier=Modifier.fillMaxWidth()) }
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            categories.forEach { category ->
+                FilterChip(
+                    selected = selectedCategory == category,
+                    onClick = { selectedCategory = category },
+                    label = { Text(category, maxLines = 1) }
+                )
+            }
+        }
         Spacer(Modifier.height(8.dp))
         Text("تعداد منابع نمایشی: ${filtered.size} از ${sources.size}",color=navy,fontSize=11.sp,fontWeight=FontWeight.Bold)
         if(filtered.isEmpty()) SectionCard("نتیجه‌ای پیدا نشد","عبارت جست‌وجو یا دسته‌بندی را تغییر دهید.")
@@ -1881,7 +1893,7 @@ private fun ResearchLibraryPage(navy: Color, gold: Color) {
                     Text("محدودیت منبع",color=Color(0xFF9A5A36),fontSize=11.sp,fontWeight=FontWeight.SemiBold)
                     Text(source.limitation,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=10.sp,lineHeight=18.sp,textAlign=TextAlign.End)
                     Spacer(Modifier.height(5.dp))
-                    Text("بازکردن منبع ↗",color=Color(0xFF315B78),fontSize=11.sp,modifier=Modifier.clickable { runCatching { uriHandler.openUri(source.url) } })
+                    Text("بازکردن منبع ↗",color=MaterialTheme.colorScheme.primary,fontSize=11.sp,modifier=Modifier.clickable { runCatching { uriHandler.openUri(source.url) } })
                 }
             }
         }
