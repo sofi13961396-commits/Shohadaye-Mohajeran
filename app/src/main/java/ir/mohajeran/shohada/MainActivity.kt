@@ -371,13 +371,14 @@ private fun MemorialApp() {
             Scaffold(
                 containerColor = cream,
                 bottomBar = {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
                         pages.forEachIndexed { index, label ->
                             NavigationBarItem(
                                 selected = page == label,
                                 onClick = { pageStack.clear(); pageStack.add(label); query = ""; selected = null },
-                                icon = { Icon(icons[index], contentDescription = label, modifier = Modifier.size(24.dp)) },
-                                label = { Text(label, fontSize = 11.sp, maxLines = 1) }
+                                icon = { Icon(icons[index], contentDescription = label, modifier = Modifier.size(23.dp)) },
+                                label = { Text(label, fontSize = 10.sp, maxLines = 1, fontWeight = if (page == label) FontWeight.Bold else FontWeight.Normal) },
+                                colors = NavigationBarItemDefaults.colors(selectedIconColor = Color(0xFF142638), selectedTextColor = Color(0xFF142638), indicatorColor = Color(0xFFC6A45B).copy(alpha = .32f), unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant, unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant)
                             )
                         }
                     }
@@ -562,18 +563,46 @@ private fun SettingsSwitch(title: String, subtitle: String, checked: Boolean, on
 
 @Composable
 private fun Header(navy: Color, gold: Color, showNavigation: Boolean, onBack: () -> Unit, onHome: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Color(0xFF142638)).padding(horizontal = 16.dp, vertical = 13.dp), horizontalAlignment = Alignment.End) {
+    Column(
+        Modifier.fillMaxWidth().background(
+            Brush.verticalGradient(listOf(Color(0xFF102638), Color(0xFF1B3448)))
+        ).padding(horizontal = 16.dp, vertical = 11.dp),
+        horizontalAlignment = Alignment.End
+    ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("یادمان و آرشیو دیجیتال", color = gold, fontSize = 11.sp)
-                Text("شهدای مهاجران", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("یادمان و آرشیو دیجیتال", color = Color(0xFFE4C77F), fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                Text("شهدای مهاجران", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Surface(
+                modifier = Modifier.size(48.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xFFC6A45B).copy(alpha = .16f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45B).copy(alpha = .55f))
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.LocalFlorist, contentDescription = "نشان یادمان",
+                        tint = Color(0xFFE8D19A), modifier = Modifier.size(27.dp))
+                }
             }
             if (showNavigation) {
-                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت به صفحه قبل", tint = gold, modifier = Modifier.size(23.dp)) }
-                IconButton(onClick = onHome) { Icon(Icons.Default.Home, contentDescription = "بازگشت به خانه", tint = Color.White, modifier = Modifier.size(23.dp)) }
+                Spacer(Modifier.width(8.dp))
+                IconButton(onClick = onBack) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت به صفحه قبل",
+                        tint = Color(0xFFE8D19A), modifier = Modifier.size(22.dp))
+                }
+                IconButton(onClick = onHome) {
+                    Icon(Icons.Default.Home, contentDescription = "بازگشت به خانه",
+                        tint = Color.White, modifier = Modifier.size(22.dp))
+                }
             }
         }
-        Text("همدان | گنجینه‌ای برای نسل‌های آینده", color = Color(0xFFE5DFD2), fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(
+            Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFC6A45B), Color.Transparent))
+        ))
+        Spacer(Modifier.height(6.dp))
+        Text("همدان  •  گنجینه‌ای برای نسل‌های آینده", color = Color(0xFFE5DFD2), fontSize = 10.sp)
     }
 }
 
