@@ -337,6 +337,11 @@ private fun MemorialApp() {
                     Text(if (selected!!.id in favoriteIds) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها")
                 }
                 selected!!.tags.forEach { Text(it, color = navy, fontSize = 12.sp) }
+                if (archivalPhotoUrl(selected!!.name) == null) {
+                    MemorialArtworkTile(selected!!.name, Modifier.fillMaxWidth().height(170.dp))
+                    Text("طرح هنری یادبود است و عکس واقعی شهید محسوب نمی‌شود؛ تصویر مستند پس از تطبیق با خانواده افزوده خواهد شد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.End)
+                }
+                SectionCard("معرفی اولیه", martyrShortDescription(selected!!))
                 SectionCard(
                     "مبنای ثبت در گنجینه",
                     "نام این شهید در گزارش خبرگزاری تسنیم درباره یادواره ۵۸ شهید شهر مهاجران آمده است. این منبع، حضور نام در فهرست یادواره را پشتیبانی می‌کند؛ اما به‌تنهایی سند تاریخ تولد، محل تولد، تاریخ شهادت، محل دفن یا جزئیات زندگی‌نامه نیست."
@@ -526,6 +531,7 @@ private fun MemorialApp() {
             ) { padding ->
                 Column(Modifier.fillMaxSize().padding(padding)) {
                     Header(navy, gold, page != "خانه", onBack = { returnToPreviousPage() }, onHome = { returnHome() })
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (page) {
                         "خانه" -> HomePage(navy, gold, cream, onNavigate = { navigateTo(it) })
                         "شهدا" -> MartyrsPage(navy, query, favoriteIds, persianDigits, onQuery = { query = it }, onSelect = { selected = it }, onToggleFavorite = { toggleFavorite(it) })
@@ -546,6 +552,7 @@ private fun MemorialApp() {
                         "راهنما و حریم خصوصی" -> HelpPrivacyPage(navy, gold)
                         "یادمان‌ها و مکان‌ها" -> PlacesMemorialsPage(navy, gold)
                         else -> AboutPage(navy, gold)
+                    }
                     }
                 }
             }
@@ -722,9 +729,9 @@ private fun Header(navy: Color, gold: Color, showNavigation: Boolean, onBack: ()
 private fun HomeLeadersStrip() {
     val uriHandler = LocalUriHandler.current
     val portraits = listOf(
-        Triple("امام خمینی", "https://commons.wikimedia.org/wiki/Special:FilePath/Ruhollah_Khomeini_portrait_2.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Ruhollah_Khomeini_portrait_2.jpg"),
-        Triple("آیت‌الله خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Ali_Khamenei.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Portrait_of_Ali_Khamenei.jpg"),
-        Triple("آیت‌الله مجتبی خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Mojtaba_Khamenei_%282%29.jpg?width=240", "https://commons.wikimedia.org/wiki/File:Portrait_of_Mojtaba_Khamenei_%282%29.jpg")
+        Triple("امام خمینی", "https://commons.wikimedia.org/wiki/Special:Redirect/file/Khomeini_portrait.jpg", "https://commons.wikimedia.org/wiki/File:Khomeini_portrait.jpg"),
+        Triple("آیت‌الله خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:Redirect/file/Portrait_of_Ali_Khamenei.jpg", "https://commons.wikimedia.org/wiki/File:Portrait_of_Ali_Khamenei.jpg"),
+        Triple("آیت‌الله مجتبی خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:Redirect/file/Portrait_of_Mojtaba_Khamenei_%282%29.jpg", "https://commons.wikimedia.org/wiki/File:Portrait_of_Mojtaba_Khamenei_%2829%29.jpg")
     )
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
         Text("یادبود چهره‌های انقلاب", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -847,15 +854,26 @@ private fun StatCard(number: String, label: String, modifier: Modifier, navy: Co
 
 @Composable
 private fun MenuCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, navy: Color, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
-        Spacer(Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.End) {
-            Text(title, color = navy, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFC6A45B).copy(alpha = .16f), modifier = Modifier.size(44.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = Color(0xFF9A7737), modifier = Modifier.size(25.dp))
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 16.sp)
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
         }
-        Spacer(Modifier.width(12.dp))
-        Icon(icon, contentDescription = null, tint = navy, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -1007,27 +1025,13 @@ private fun MartyrsPage(
                             Column(Modifier.weight(1f).padding(end = 8.dp), horizontalAlignment = Alignment.End) {
                                 Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
                                 Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                                Text("برای مشاهده پرونده انتخاب کنید", color = Color(0xFF9A7737), fontSize = 9.sp)
+                                Text(martyrShortDescription(martyr), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, maxLines = 2, lineHeight = 13.sp)
                             }
                             val photoUrl = archivalPhotoUrl(martyr.name)
                             if (photoUrl != null) {
-                                ArchivalPhotoPreview(photoUrl, "تصویر آرشیوی ${martyr.name}", Modifier.size(58.dp))
+                                ArchivalPhotoPreview(photoUrl, "تصویر آرشیوی ${martyr.name}", Modifier.size(66.dp))
                             } else {
-                                Surface(
-                                    modifier = Modifier.size(58.dp),
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = Color(0xFFF0E8D7),
-                                    contentColor = Color(0xFF8A744B)
-                                ) {
-                                    Column(
-                                        Modifier.fillMaxSize().padding(4.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Icon(Icons.Default.Person, contentDescription = "جایگاه عکس شهید", modifier = Modifier.size(28.dp))
-                                        Text("عکس", fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
+                                MemorialArtworkTile(martyr.name, Modifier.size(66.dp))
                             }
                         }
                     }
@@ -1435,6 +1439,39 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
             }
         }
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+private fun martyrShortDescription(martyr: Martyr): String {
+    val known = when (martyr.name) {
+        "حسن صوفی" -> "در منابع منتشرشده، از فرماندهان شاخص دفاع مقدس همدان معرفی شده است. زندگی‌نامه و جزئیات حضور او در جبهه در پرونده جداگانه آمده و برای نسخه نهایی باید با اسناد خانواده تطبیق شود."
+        "محمدتقی ترکمنی" -> "نام او در فهرست شهدای مهاجران و میان سه سردار شاخص یادواره آمده است. این پرونده از محمدتقی ترکمانیِ مسئول روابط عمومی سپاه جدا نگه داشته شده و جزئیات فردی نیازمند سند مستقل است."
+        "محمد الوندی" -> "در گزارش یادواره شهدای مهاجران در میان سه سردار شاخص شهر معرفی شده است. زندگی‌نامه مستقل و مشخصات فردی هنوز نیازمند گردآوری و تأیید است."
+        "علی‌اکبر زنجانی" -> "از شهدای طلبه معرفی‌شده در یادواره مهاجران است. منابع موجود درباره تاریخ تولد و شهادت اختلاف دارند؛ تاریخ قطعی تا بررسی سند خانواده ثبت نمی‌شود."
+        "قربانعلی عظیمی" -> "در گزارش یادواره به‌عنوان یکی از شهدای طلبه مهاجران معرفی شده است. اطلاعات تحصیلی، حوزوی و زندگی‌نامه در انتظار سند و روایت خانواده است."
+        "مصطفی قنبری", "غدیر جمشیدی" -> "در گزارش یادواره در گروه شهدای جاویدالاثر مهاجران آمده است. جزئیات آخرین حضور و پرونده مفقودالاثری نیازمند تأیید خانواده و اسناد رسمی است."
+        "قاسم عیوضی" -> "یک گزارش تصویری تسنیم، روایتی از امدادرسانی او به رزمنده مجروح جعفر لشکری در شلمچه منتشر کرده است. جزئیات دیگر زندگی‌نامه باید جداگانه مستند شود."
+        else -> "نام این شهید در فهرست ۵۸ شهید یادواره مهاجران ثبت شده است. این پرونده برای حفظ نام و گردآوری زندگی‌نامه، خاطرات، وصیت‌نامه و تصاویر مستند ایجاد شده؛ جزئیات فردی هنوز نیازمند بررسی خانواده و اسناد معتبر است."
+    }
+    val tags = martyr.tags.takeIf { it.isNotEmpty() }?.joinToString("، ")?.let { " دسته‌بندی ثبت‌شده: $it." } ?: ""
+    return known + tags
+}
+
+@Composable
+private fun MemorialArtworkTile(name: String, modifier: Modifier = Modifier) {
+    val initials = name.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.toString() }.joinToString(" ")
+    Box(
+        modifier.clip(RoundedCornerShape(16.dp)).background(
+            Brush.linearGradient(listOf(Color(0xFF132A3D), Color(0xFF345064), Color(0xFFB18A4A)))
+        )
+    ) {
+        Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color.White.copy(alpha = .10f), modifier = Modifier.align(Alignment.TopStart).size(58.dp))
+        Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFD8B86E).copy(alpha = .22f), modifier = Modifier.align(Alignment.BottomEnd).size(54.dp))
+        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = Color(0xFFE7D19B), modifier = Modifier.size(25.dp))
+            Text(initials, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, textAlign = TextAlign.Center)
+            Text("یادبود هنری", color = Color(0xFFFFE7B0), fontSize = 8.sp)
+        }
     }
 }
 
