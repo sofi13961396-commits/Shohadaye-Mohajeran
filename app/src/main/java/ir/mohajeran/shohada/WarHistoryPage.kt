@@ -144,13 +144,13 @@ fun WarHistoryPage(navy: Color, gold: Color) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(14.dp)) {
+        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(14.dp)) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top) {
-                Icon(Icons.Default.Info, contentDescription = null, tint = navy)
+                Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     "این بخش در حال گردآوری و بررسی منابع است. کارت‌ها ساختار دانشنامه را نشان می‌دهند، نه فهرست کامل یا تأییدشده رویدادها و عملیات‌ها.",
-                    color = navy, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.Right
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.Right
                 )
             }
         }
@@ -184,7 +184,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
                             Text(event.title, color = navy, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Text(event.summary, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
                             Spacer(Modifier.height(5.dp))
-                            Text("منبع: ${event.source}  ↗", color = Color(0xFF315B78), fontSize = 9.sp, textAlign = TextAlign.Right, modifier = Modifier.clickable { uriHandler.openUri(event.sourceUrl) })
+                            Text("منبع: ${event.source}  ↗", color = MaterialTheme.colorScheme.primary, fontSize = 9.sp, textAlign = TextAlign.Right, modifier = Modifier.clickable { uriHandler.openUri(event.sourceUrl) })
                         }
                     }
                 }
@@ -203,7 +203,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
                         Column(horizontalAlignment = Alignment.End) {
                             Text(item.title, color = navy, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             Text(item.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                            Text("در حال گردآوری منابع", color = Color(0xFF8A6428), fontSize = 10.sp)
+                            Text("در حال گردآوری منابع", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                         }
                         Spacer(Modifier.width(10.dp))
                         Icon(Icons.Default.MenuBook, contentDescription = null, tint = navy)
@@ -229,7 +229,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
                     Spacer(Modifier.height(14.dp))
                     HorizontalDivider()
                     Spacer(Modifier.height(10.dp))
-                    Text("وضعیت محتوا: در حال گردآوری منابع", color = Color(0xFF8A6428), fontSize = 11.sp)
+                    Text("وضعیت محتوا: در حال گردآوری منابع", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
                     Text("پس از دریافت اسناد، منبع هر مطلب، تاریخ بررسی و وضعیت اعتبار در همین پرونده نمایش داده می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.Right)
                 }
             }
