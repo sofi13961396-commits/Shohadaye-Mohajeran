@@ -1390,7 +1390,7 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
     }
     SubcomposeAsyncImage(
         model = imageRequest,
-        onState = { state -> if (state is coil.compose.AsyncImagePainter.State.Error && !useProxy) useProxy = true },
+        onError = { if (!useProxy) useProxy = true },
         contentDescription = title,
         modifier = modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
         contentScale = ContentScale.Crop,
@@ -1506,7 +1506,7 @@ private fun GalleryPage(navy: Color, gold: Color) {
                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.End) {
                     SubcomposeAsyncImage(
                         model = imageRequest,
-                        onState = { state -> if (state is coil.compose.AsyncImagePainter.State.Error && !useProxy) useProxy = true },
+                        onError = { if (!useProxy) useProxy = true },
                         contentDescription = photo.title,
                         modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp)),
                         contentScale = ContentScale.Crop,
