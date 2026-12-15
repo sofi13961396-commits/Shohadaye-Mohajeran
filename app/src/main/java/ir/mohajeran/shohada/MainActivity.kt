@@ -1502,7 +1502,7 @@ private fun GalleryPage(navy: Color, gold: Color) {
             var useProxy by remember(photo.url) { mutableStateOf(false) }
             val imageRequest = remember(photo.url, useProxy) {
                 ImageRequest.Builder(context)
-                    .data(if (useProxy) "https://images.weserv.nl/?url=${Uri.encode(photo.url)}" else photo.url)
+                    .data(if (useProxy) "https://images.weserv.nl/?url=${Uri.encode(photo.url.substringAfter("://"))}" else photo.url)
                     .crossfade(true)
                     .addHeader("Referer", "https://yaransaleh.blogfa.com/")
                     .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
