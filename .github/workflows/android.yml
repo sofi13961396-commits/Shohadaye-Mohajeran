@@ -18,7 +18,7 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Run unit tests, Android lint, and release build
-        run: gradle testDebugUnitTest lint assembleRelease
+        run: gradle testDebugUnitTest lint assembleDebug assembleRelease
       - name: Upload unsigned release APK
         uses: actions/upload-artifact@v4
         with:
