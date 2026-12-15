@@ -1127,11 +1127,11 @@ private fun QuranPagePreview(
 ) {
     var verses by remember(page) { mutableStateOf<List<QuranPageVerse>>(emptyList()) }
     var loading by remember(page) { mutableStateOf(true) }
-    var error by remember(page) { mutableStateOf("") }
+    var loadError by remember(page) { mutableStateOf("") }
 
     LaunchedEffect(page) {
         loading = true
-        error = ""
+        loadError = ""
         try {
             verses = withContext(Dispatchers.IO) {
                 fun requestEdition(edition: String): JSONArray {
@@ -1179,11 +1179,11 @@ private fun QuranPagePreview(
                     }
                 }
             }
-            if (verses.isEmpty()) error = "برای این صفحه متنی دریافت نشد."
+            if (verses.isEmpty()) loadError = "برای این صفحه متنی دریافت نشد."
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            error = "دریافت متن و ترجمه ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره صفحه را باز کنید."
+            loadError = "دریافت متن و ترجمه ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره صفحه را باز کنید."
         } finally {
             loading = false
         }
@@ -1213,8 +1213,8 @@ private fun QuranPagePreview(
                     CircularProgressIndicator(color = gold, modifier = Modifier.align(Alignment.CenterHorizontally))
                     Text("در حال دریافت آیات و ترجمه…", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = navy, fontSize = 12.sp)
                 }
-                error.isNotBlank() -> {
-                    Text(error, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.End)
+                loadError.isNotBlank() -> {
+                    Text(loadError, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.End)
                     Text("متن قرآن از سرویس آنلاین دریافت می‌شود؛ برای مشاهده به اینترنت نیاز است.", modifier = Modifier.fillMaxWidth(), color = navy, fontSize = 11.sp, textAlign = TextAlign.End)
                 }
                 else -> {
