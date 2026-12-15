@@ -9,6 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
+      APP_VERSION: '1.0.27'
       SHOHADA_SIGNING_ENABLED: ${{ secrets.SHOHADA_KEYSTORE_BASE64 != '' && secrets.SHOHADA_KEYSTORE_PASSWORD != '' && secrets.SHOHADA_KEY_ALIAS != '' && secrets.SHOHADA_KEY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
@@ -30,23 +31,25 @@ jobs:
           KEY_PASSWORD: ${{ secrets.SHOHADA_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shohada-release.jks"
+          KEYSTORE_FILE="$RUNNER_TEMP/shohada-release.jks"
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -x "$BUILD_TOOLS/apksigner"
-          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/shohada-release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out app/build/outputs/apk/release/app-release-signed.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE_FILE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out app/build/outputs/apk/release/app-release-signed.apk app/build/outputs/apk/release/app-release-unsigned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release-signed.apk
-          rm -f "$RUNNER_TEMP/shohada-release.jks"
       - name: Upload signed release APK
         if: ${{ hashFiles('app/build/outputs/apk/release/app-release-signed.apk') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: Shohadaye-Mohajeran-1.0.26-release-signed
+          name: Shohadaye-Mohajeran-${{ env.APP_VERSION }}-release-signed
           path: app/build/outputs/apk/release/app-release-signed.apk
           if-no-files-found: error
       - name: Upload unsigned release APK (fallback only)
+        if: ${{ env.SHOHADA_SIGNING_ENABLED != 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: Shohadaye-Mohajeran-1.0.26-release-unsigned
+          name: Shohadaye-Mohajeran-${{ env.APP_VERSION }}-release-unsigned
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
       - name: Upload debug APK for internal testing only
