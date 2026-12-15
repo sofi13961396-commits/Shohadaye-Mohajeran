@@ -8,6 +8,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      SHOHADA_SIGNING_ENABLED: ${{ secrets.SHOHADA_KEYSTORE_BASE64 != '' && secrets.SHOHADA_KEYSTORE_PASSWORD != '' && secrets.SHOHADA_KEY_ALIAS != '' && secrets.SHOHADA_KEY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -20,7 +22,7 @@ jobs:
       - name: Run unit tests, Android lint, and release build
         run: gradle testDebugUnitTest lint assembleDebug assembleRelease
       - name: Sign release APK with Android v2/v3
-        if: ${{ secrets.SHOHADA_KEYSTORE_BASE64 != '' && secrets.SHOHADA_KEYSTORE_PASSWORD != '' && secrets.SHOHADA_KEY_ALIAS != '' && secrets.SHOHADA_KEY_PASSWORD != '' }}
+        if: ${{ env.SHOHADA_SIGNING_ENABLED == 'true' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.SHOHADA_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.SHOHADA_KEYSTORE_PASSWORD }}
