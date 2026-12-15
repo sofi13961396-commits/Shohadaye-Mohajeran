@@ -546,7 +546,7 @@ private fun MemorialApp() {
                         "مناطق عملیاتی" -> CollectionHubPage("مناطق عملیاتی", "این بخش به‌تدریج با تطبیق پرونده شهدا و منابع تاریخی تکمیل می‌شود.", listOf("مناطق ذکرشده در منابع" to "نام منطقه فقط زمانی به پرونده شهید پیوند می‌خورد که منبع معتبر آن را تأیید کند.", "نقشه جغرافیایی" to "نقشه تعاملی پس از گردآوری و بازبینی داده‌های مکانی افزوده می‌شود.", "گاه‌شمار عملیات‌ها" to "گاه‌شمار موجود در بخش تاریخچه دفاع مقدس قابل مشاهده است."), navy, gold)
                         "شهدای گمنام" -> CollectionHubPage("شهدای گمنام مدفون در مهاجران", "گزارش یادواره از وجود دو شهید گمنام مدفون در مهاجران خبر می‌دهد. این بخش جدا از فهرست ۵۸ شهید نام‌دار نگهداری می‌شود.", listOf("اطلاعات یادمان" to "تعداد اعلام‌شده در گزارش محلی: دو شهید گمنام.", "مشخصات و تصاویر" to "هرگونه مشخصات، تصویر یا جزئیات تدفین فقط پس از تأیید مسئولان یادمان و سند معتبر افزوده می‌شود."), navy, gold)
                         "کتابخانه و منابع" -> ResearchLibraryPage(navy, gold)
-                        "مشارکت مردمی" -> CommunityDraftPage(navy, gold)
+                        "ارسال اطلاعات به مدیر" -> CommunityDraftPage(navy, gold)
                         "راهنما و حریم خصوصی" -> HelpPrivacyPage(navy, gold)
                         "یادمان‌ها و مکان‌ها" -> PlacesMemorialsPage(navy, gold)
                         else -> AboutPage(navy, gold)
@@ -821,7 +821,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("یادمان‌ها و مکان‌ها", "گلزار، محل‌های یادبود و نقشه مکان‌های تأییدشده", Icons.Default.LocationOn, navy) { onNavigate("یادمان‌ها و مکان‌ها") } }
         item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("شهدای گمنام") } }
         item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("کتابخانه و منابع") } }
-        item { MenuCard("ارسال اطلاعات به مدیر", "فرستادن جداگانه اصلاحیه، خاطره و مستندات برای بررسی", Icons.Default.VolunteerActivism, navy) { onNavigate("مشارکت مردمی") } }
+        item { MenuCard("ارسال اطلاعات به مدیر", "فرستادن جداگانه اصلاحیه، خاطره و مستندات برای بررسی", Icons.Default.VolunteerActivism, navy) { onNavigate("ارسال اطلاعات به مدیر") } }
         item { MenuCard("تنظیمات برنامه", "ظاهر، اعلان‌ها، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
         item { MenuCard("راهنما و حریم خصوصی", "روش استفاده، اعتبار منابع و حقوق کاربران", Icons.Default.Policy, navy) { onNavigate("راهنما و حریم خصوصی") } }
         item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
