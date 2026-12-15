@@ -65,18 +65,6 @@ fun TodayApprovedOccasionBanner(navy: Color, gold: Color, onOpenCalendar: () -> 
                 }
             }
         }
-    } else {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End) {
-                Text("مناسبت امروز", color = navy, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("هنوز تاریخ مناسبت‌ها برای سال جاری با تقویم مرجع تطبیق و تأیید نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End)
-                TextButton(onClick = onOpenCalendar) { Text("مشاهده تقویم", color = navy) }
-            }
-        }
     }
 }
 
