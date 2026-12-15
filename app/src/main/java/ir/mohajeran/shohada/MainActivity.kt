@@ -861,9 +861,33 @@ private fun MenuCard(title: String, subtitle: String, icon: androidx.compose.ui.
 
 @Composable
 private fun SectionCard(title: String, body: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(14.dp), horizontalAlignment = Alignment.End) {
-        Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-        Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Right, fontSize = 12.sp, lineHeight = 21.sp)
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        shape = RoundedCornerShape(17.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(14.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).height(2.dp).background(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFC6A45B), Color(0xFFC6A45B)))
+                ))
+                Spacer(Modifier.width(10.dp))
+                Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                body,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Right,
+                fontSize = 12.sp,
+                lineHeight = 22.sp
+            )
+        }
     }
 }
 
@@ -1459,7 +1483,7 @@ private fun martyrInformation(martyr: Martyr): String {
         "مهدی زارعی" -> "از شهدای مهاجران؛ برادر شهید یدالله زارعی."
         "علی اسماعیلی" -> "از شهدای مهاجران؛ برادر شهید صفدر اسماعیلی."
         "صفدر اسماعیلی" -> "از شهدای مهاجران؛ برادر شهید علی اسماعیلی."
-        else -> "اطلاعاتی ثبت نشده است."
+        else -> "پرونده این شهید هنوز در حال تکمیل است. زندگی‌نامه، وصیت‌نامه و اسناد پس از تطبیق با منابع معتبر و تأیید خانواده به این بخش افزوده می‌شوند."
     }
 }
 
