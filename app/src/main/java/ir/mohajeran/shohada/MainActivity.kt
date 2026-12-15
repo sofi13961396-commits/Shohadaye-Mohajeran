@@ -320,7 +320,24 @@ private fun MemorialApp() {
 
     val baseDensity = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * fontScale)) {
-    MaterialTheme(colorScheme = if (darkMode) darkColorScheme(primary = navy, secondary = gold, background = cream, surface = surface) else lightColorScheme(primary = navy, secondary = gold, background = cream, surface = surface)) {
+    MaterialTheme(
+        colorScheme = if (darkMode) darkColorScheme(
+            primary = navy, onPrimary = Color(0xFF142638), secondary = gold,
+            onSecondary = Color(0xFF142638), background = cream, surface = surface,
+            onSurface = Color(0xFFF2EEE5), surfaceVariant = Color(0xFF263746),
+            onSurfaceVariant = Color(0xFFB8C2C9), outline = Color(0xFF526575)
+        ) else lightColorScheme(
+            primary = navy, onPrimary = Color.White, secondary = gold,
+            onSecondary = Color(0xFF142638), background = cream, surface = surface,
+            onSurface = Color(0xFF202C35), surfaceVariant = Color(0xFFEDE7DA),
+            onSurfaceVariant = Color(0xFF66727B), outline = Color(0xFFD8D0C2)
+        ),
+        shapes = Shapes(
+            small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(18.dp),
+            large = RoundedCornerShape(24.dp)
+        )
+    ) {
         if (selected != null) {
             Column(Modifier.fillMaxSize().background(cream).verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.End) {
                 Text("بازگشت به فهرست", color = navy, modifier = Modifier.clickable { selected = null }.padding(8.dp))
@@ -378,7 +395,7 @@ private fun MemorialApp() {
                                 onClick = { pageStack.clear(); pageStack.add(label); query = ""; selected = null },
                                 icon = { Icon(icons[index], contentDescription = label, modifier = Modifier.size(23.dp)) },
                                 label = { Text(label, fontSize = 10.sp, maxLines = 1, fontWeight = if (page == label) FontWeight.Bold else FontWeight.Normal) },
-                                colors = NavigationBarItemDefaults.colors(selectedIconColor = Color(0xFF142638), selectedTextColor = Color(0xFF142638), indicatorColor = Color(0xFFC6A45B).copy(alpha = .32f), unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant, unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                                colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary, indicatorColor = Color(0xFFC6A45B).copy(alpha = .32f), unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant, unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant)
                             )
                         }
                     }
@@ -581,8 +598,8 @@ private fun Header(navy: Color, gold: Color, showNavigation: Boolean, onBack: ()
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45B).copy(alpha = .55f))
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.LocalFlorist, contentDescription = "نشان یادمان",
-                        tint = Color(0xFFE8D19A), modifier = Modifier.size(27.dp))
+                    Icon(Icons.Default.MilitaryTech, contentDescription = "نشان یادمان",
+                        tint = Color(0xFFE8D19A), modifier = Modifier.size(29.dp))
                 }
             }
             if (showNavigation) {
@@ -693,8 +710,8 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                     }
                     Spacer(Modifier.weight(1f))
-                    Icon(Icons.Default.LocalFlorist, contentDescription = null,
-                        tint = Color(0xFFE0C27B), modifier = Modifier.size(30.dp))
+                    Icon(Icons.Default.MilitaryTech, contentDescription = null,
+                        tint = Color(0xFFE0C27B), modifier = Modifier.size(32.dp))
                 }
                 Spacer(Modifier.height(10.dp))
                 Text("به یاد ۵۸ شهید مهاجران", color = Color(0xFFE7CB88), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -769,21 +786,27 @@ private fun HomeTile(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.heightIn(min = 112.dp).clickable { onClick() },
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier.heightIn(min = 124.dp).clickable { onClick() },
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .22f))
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(13.dp),
+            Modifier.fillMaxWidth().padding(14.dp),
             horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Surface(color = gold.copy(alpha = .17f), shape = RoundedCornerShape(12.dp)) {
-                Icon(icon, contentDescription = null, tint = Color(0xFF9A7737),
-                    modifier = Modifier.padding(9.dp).size(23.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.ChevronLeft, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.weight(1f))
+                Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(14.dp)) {
+                    Icon(icon, contentDescription = null, tint = Color(0xFF9A7737),
+                        modifier = Modifier.padding(10.dp).size(25.dp))
+                }
             }
-            Text(title, color = navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
     }
@@ -952,7 +975,7 @@ private fun MartyrsPage(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("فهرست اولیه مستند به گزارش یادواره", color = Color(0xFFE6D3A3), fontSize = 10.sp)
                     Spacer(Modifier.weight(1f))
-                    Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color(0xFFC6A45B), modifier = Modifier.size(28.dp))
+                    Icon(Icons.Default.MilitaryTech, contentDescription = null, tint = Color(0xFFC6A45B), modifier = Modifier.size(28.dp))
                 }
             }
         }
