@@ -314,8 +314,8 @@ private fun MemorialApp() {
     val gold = Color(0xFFC6A45B)
     val cream = if (darkMode) Color(0xFF101820) else Color(0xFFF7F4EC)
     val surface = if (darkMode) Color(0xFF1B2935) else Color.White
-    val pages = listOf("خانه", "شهدا", "ختم قرآن", "گالری", "اسناد", "درباره")
-    val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.MenuBook, Icons.Default.PhotoLibrary, Icons.Default.Description, Icons.Default.Info)
+    val pages = listOf("خانه", "شهدا", "ختم قرآن", "گالری", "درباره")
+    val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.MenuBook, Icons.Default.PhotoLibrary, Icons.Default.Info)
 
     val baseDensity = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * fontScale)) {
@@ -542,7 +542,6 @@ private fun MemorialApp() {
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold) { navigateTo("افزودن عکس برای بررسی") }
                         "افزودن عکس برای بررسی" -> LocalEvidenceQueuePage(title = "ارسال عکس برای بررسی", description = "عکس‌ها فقط در صف محلی این گوشی ثبت می‌شوند. تا زمان احراز ارتباط با مهاجران، منبع و اجازه انتشار، در گالری عمومی نمایش داده نمی‌شوند.", preferenceName = "gallery_local_queue", mimeTypes = arrayOf("image/*"), navy = navy, gold = gold, emptyText = "هنوز عکسی برای بررسی انتخاب نشده است.")
-                        "اسناد" -> DocumentsPage(navy, gold)
                         "خاطرات و روایت‌ها" -> CollectionHubPage("خاطرات و روایت‌ها", "روایت‌های خانواده‌ها، همرزمان و اهالی مهاجران؛ هر روایت با نام راوی، زمان ثبت و وضعیت بررسی.", listOf("خاطرات خانواده‌ها" to "روایت‌های دریافتی پس از ثبت منبع و رضایت راوی منتشر می‌شوند.", "خاطرات همرزمان" to "نام یگان، دوره حضور و ارتباط روایت با شهید باید تا حد امکان مشخص باشد.", "تاریخ شفاهی مهاجران" to "مصاحبه‌های صوتی و تصویری پس از پیاده‌سازی، بررسی و اجازه انتشار افزوده می‌شوند."), navy, gold)
                         "خانواده‌های دو شهید" -> CollectionHubPage("خانواده‌های دو شهید", "سه پیوند خانوادگی در گزارش یادواره شهدای مهاجران معرفی شده‌اند.", listOf("خانواده جمعه" to "مهدی جمعه و مجید جمعه؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده زارعی" to "یدالله زارعی و مهدی زارعی؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده اسماعیلی" to "علی اسماعیلی و صفدر اسماعیلی؛ پیوند ثبت‌شده در گزارش یادواره."), navy, gold)
                         "مناطق عملیاتی" -> CollectionHubPage("مناطق عملیاتی", "این بخش به‌تدریج با تطبیق پرونده شهدا و منابع تاریخی تکمیل می‌شود.", listOf("مناطق ذکرشده در منابع" to "نام منطقه فقط زمانی به پرونده شهید پیوند می‌خورد که منبع معتبر آن را تأیید کند.", "نقشه جغرافیایی" to "نقشه تعاملی پس از گردآوری و بازبینی داده‌های مکانی افزوده می‌شود.", "گاه‌شمار عملیات‌ها" to "گاه‌شمار موجود در بخش تاریخچه دفاع مقدس قابل مشاهده است."), navy, gold)
@@ -817,7 +816,6 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("تقویم و مناسبت‌ها", "تقویم شمسی و مناسبت‌های مذهبی و یادبودها", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
         item { MenuCard("تاریخچه دفاع مقدس", "دانشنامه جنگ هشت‌ساله، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
         item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
-        item { MenuCard("وصیت‌نامه و اسناد", "دست‌نوشته‌ها، مدارک و منابع تاریخی", Icons.Default.Description, navy) { onNavigate("اسناد") } }
         item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("خاطرات و روایت‌ها") } }
         item { MenuCard("خانواده‌های دو شهید", "معرفی سه خانواده دارای دو شهید", Icons.Default.FamilyRestroom, navy) { onNavigate("خانواده‌های دو شهید") } }
         item { MenuCard("مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها با اطلاعات مستند", Icons.Default.Map, navy) { onNavigate("مناطق عملیاتی") } }
@@ -1656,19 +1654,6 @@ private fun GalleryPage(navy: Color, gold: Color, onAddForReview: () -> Unit) {
             "این آرشیو هنوز همه ۵۸ شهید را پوشش نمی‌دهد. برای افزودن عکس هر شهید، تصویر باید با نام و هویت تطبیق داده شود و اجازه انتشار آن ثبت گردد."
         )
     }
-}
-
-@Composable
-private fun DocumentsPage(navy: Color, gold: Color) {
-    LocalEvidenceQueuePage(
-        title = "اسناد و یادمان‌ها",
-        description = "وصیت‌نامه، خاطره مکتوب و سند تصویری را از گوشی انتخاب کنید. فایل‌ها فقط در این دستگاه باقی می‌مانند و هیچ‌کدام بدون بررسی منبع، هویت و اجازه انتشار عمومی نمی‌شوند.",
-        preferenceName = "documents_local_queue",
-        mimeTypes = arrayOf("application/pdf", "text/plain", "image/*"),
-        navy = navy,
-        gold = gold,
-        emptyText = "هنوز سندی از گوشی به صف بررسی محلی افزوده نشده است."
-    )
 }
 
 @Composable
