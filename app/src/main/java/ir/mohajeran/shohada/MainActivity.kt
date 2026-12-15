@@ -1747,13 +1747,17 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
             Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
                 Text("نوع مشارکت", color = navy, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
-                categories.forEach { item ->
-                    FilterChip(
-                        selected = category == item,
-                        onClick = { category = item },
-                        label = { Text(item) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    categories.forEach { item ->
+                        FilterChip(
+                            selected = category == item,
+                            onClick = { category = item },
+                            label = { Text(item, maxLines = 1) }
+                        )
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
@@ -1832,14 +1836,45 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
         if (parsedDrafts.isEmpty()) {
             SectionCard("هنوز پیش‌نویسی ندارید", "پس از تکمیل فرم، متن شما در حافظه محلی همین گوشی نگهداری می‌شود.")
         } else {
-            parsedDrafts.take(10).forEach { item ->
+            parsedDrafts.forEachIndexed { index, item ->
                 val authorLabel = item.optString("author").takeIf { it.isNotBlank() } ?: "نام ثبت نشده"
                 val permissionLabel = if (item.optBoolean("permission", false)) "اجازه ارائه برای بررسی ثبت شده" else "اجازه ارائه برای بررسی اعلام نشده"
-                SectionCard(
-                    item.optString("category", "مشارکت") + " • " + authorLabel,
-                    item.optString("body", "").take(220) + (if (item.optString("body", "").length > 220) "…" else "") +
-                        "\nوضعیت: پیش‌نویس محلی — ارسال نشده\n$permissionLabel"
-                )
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = {
+                            runCatching {
+                                val current = JSONArray(savedDrafts)
+                                val next = JSONArray()
+                                for (i in 0 until current.length()) {
+                                    if (i != index) current.optJSONObject(i)?.let { next.put(it) }
+                                }
+                                val json = next.toString()
+                                check(prefs.edit().putString("drafts", json).commit())
+                                savedDrafts = json
+                                feedback = "پیش‌نویس حذف شد."
+                            }.onFailure { feedback = "حذف پیش‌نویس انجام نشد." }
+                        }) {
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف پیش‌نویس", tint = MaterialTheme.colorScheme.error)
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                            Text(item.optString("category", "مشارکت") + " • " + authorLabel, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.End)
+                            Spacer(Modifier.height(5.dp))
+                            val draftBody = item.optString("body", "")
+                            Text(draftBody.take(320) + if (draftBody.length > 320) "…" else "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
+                            Spacer(Modifier.height(5.dp))
+                            Text("پیش‌نویس محلی — ارسال نشده", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
+                            Text(permissionLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
+                        }
+                    }
+                }
             }
         }
         Spacer(Modifier.height(8.dp))
