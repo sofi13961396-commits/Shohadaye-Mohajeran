@@ -1212,7 +1212,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
     val today = dailyWisdoms[selectedIndex]
     val uriHandler = LocalUriHandler.current
     val cream = MaterialTheme.colorScheme.background
-    val softGold = Color(0xFFF3E8CC)
+    val softGold = MaterialTheme.colorScheme.surfaceVariant
     val ink = MaterialTheme.colorScheme.onSurface
 
     Column(
@@ -1244,7 +1244,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
                     Text("اندکی مکث؛ یک آیه، یک حدیث، یک قدم به سوی روشنایی", color = Color.White.copy(alpha = .84f), fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.End)
                     Spacer(Modifier.height(14.dp))
                     Surface(color = softGold, shape = RoundedCornerShape(50)) {
-                        Text("برگ ${selectedIndex + 1} از ${dailyWisdoms.size}", color = navy, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp))
+                        Text("برگ ${selectedIndex + 1} از ${dailyWisdoms.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp))
                     }
                 }
             }
@@ -1316,7 +1316,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
                 Spacer(Modifier.height(12.dp))
                 Text(today.hadithMeaning, color = ink, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.End)
                 Spacer(Modifier.height(12.dp))
-                Text(today.hadithSource, color = Color(0xFF9A7737), fontSize = 10.sp)
+                Text(today.hadithSource, color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
             }
         }
 
@@ -1335,14 +1335,14 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
                 Card(modifier = Modifier.fillMaxWidth().clickable { selectedIndex = index }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("برگ ${index + 1}", color = Color(0xFF9A7737), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("برگ ${index + 1}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
                             Text("آیه و حدیث", color = navy, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(5.dp))
                             Icon(Icons.Default.MenuBook, contentDescription = null, tint = gold, modifier = Modifier.size(17.dp))
                         }
                         Spacer(Modifier.height(10.dp))
-                        Text(item.verse, color = Color(0xFF24534C), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 31.sp, textAlign = TextAlign.End)
+                        Text(item.verse, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 31.sp, textAlign = TextAlign.End)
                         Text(item.verseMeaning, color = ink, fontSize = 12.sp, lineHeight = 22.sp, textAlign = TextAlign.End)
                         Spacer(Modifier.height(9.dp))
                         HorizontalDivider(color = gold.copy(alpha = .25f))
@@ -1358,13 +1358,13 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
         Spacer(Modifier.height(12.dp))
         Surface(color = softGold, shape = RoundedCornerShape(16.dp)) {
             Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.Top) {
-                Icon(Icons.Default.Info, contentDescription = null, tint = navy, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("این نسخه ۷ نمونه درج‌شده دارد. با دکمه‌های روز قبل/بعد یا لمس برگ‌های دفتر می‌توانید میان همین نمونه‌ها جابه‌جا شوید. این آرشیو هنوز ۳۶۵ محتوای مستقل ندارد و متن تکراری به‌عنوان محتوای تازه معرفی نمی‌شود.", color = navy, fontSize = 10.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
+                    Text("این نسخه ۷ نمونه درج‌شده دارد. با دکمه‌های روز قبل/بعد یا لمس برگ‌های دفتر می‌توانید میان همین نمونه‌ها جابه‌جا شوید. این آرشیو هنوز ۳۶۵ محتوای مستقل ندارد و متن تکراری به‌عنوان محتوای تازه معرفی نمی‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
                     Spacer(Modifier.height(7.dp))
-                    Text("منبع متن عربی آیات: Tanzil Project؛ متن قرآن در صورت افزودن کامل باید عیناً و بدون تغییر، همراه با اعلام منبع و پیوند آن درج شود.", color = navy, fontSize = 10.sp, lineHeight = 18.sp, textAlign = TextAlign.End)
-                    Text("مشاهده شرایط استفاده تنزیل ↗", color = Color(0xFF315B78), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://tanzil.net/docs/Text_License") })
+                    Text("منبع متن عربی آیات: Tanzil Project؛ متن قرآن در صورت افزودن کامل باید عیناً و بدون تغییر، همراه با اعلام منبع و پیوند آن درج شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 18.sp, textAlign = TextAlign.End)
+                    Text("مشاهده شرایط استفاده تنزیل ↗", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://tanzil.net/docs/Text_License") })
                 }
             }
         }
