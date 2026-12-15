@@ -340,10 +340,33 @@ private fun MemorialApp() {
     ) {
         if (selected != null) {
             Column(Modifier.fillMaxSize().background(cream).verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.End) {
-                Text("بازگشت به فهرست", color = navy, modifier = Modifier.clickable { selected = null }.padding(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { returnHome() }) {
+                        Icon(Icons.Default.Home, contentDescription = "خانه")
+                        Text("خانه")
+                    }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { selected = null }) {
+                        Text("بازگشت به فهرست")
+                        Icon(Icons.Default.ArrowForward, contentDescription = "بازگشت")
+                    }
+                }
                 Spacer(Modifier.height(20.dp))
-                Text(selected!!.name, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = navy)
-                Text(selected!!.id, color = gold)
+                Card(
+                    Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End) {
+                        Icon(Icons.Default.MilitaryTech, contentDescription = null,
+                            tint = Color(0xFFE8D19A), modifier = Modifier.size(34.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text(selected!!.name, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(selected!!.id, color = Color(0xFFE8D19A), fontSize = 12.sp)
+                        Text("یاد و نامش گرامی", color = Color(0xFFD8DDE1), fontSize = 11.sp)
+                    }
+                }
                 archivalPhotoUrl(selected!!.name)?.let { photoUrl ->
                     Spacer(Modifier.height(12.dp))
                     ArchivalPhotoPreview(photoUrl, "تصویر آرشیوی ${selected!!.name}", Modifier.fillMaxWidth().height(230.dp))
@@ -360,7 +383,7 @@ private fun MemorialApp() {
                     Text("طرح هنری یادبود است و عکس واقعی شهید محسوب نمی‌شود؛ تصویر مستند پس از تطبیق با خانواده افزوده خواهد شد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.End)
                 }
                 val info = martyrInformation(selected!!)
-                SectionCard("اطلاعات درباره شهید", info)
+                SectionCard("زندگی‌نامه و اطلاعات شهید", info)
                 if (selected!!.name == "مهدی جمعه" || selected!!.name == "مجید جمعه" ||
                     selected!!.name == "یدالله زارعی" || selected!!.name == "مهدی زارعی" ||
                     selected!!.name == "علی اسماعیلی" || selected!!.name == "صفدر اسماعیلی") {
