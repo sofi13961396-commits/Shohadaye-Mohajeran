@@ -1141,7 +1141,7 @@ private fun QuranPagePreview(
                         setRequestProperty("Accept", "application/json")
                         setRequestProperty("User-Agent", "Shohadaye-Mohajeran-Android")
                     }
-                    try {
+                    return try {
                         val code = connection.responseCode
                         if (code !in 200..299) error("دریافت متن قرآن ناموفق بود ($code)")
                         val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
