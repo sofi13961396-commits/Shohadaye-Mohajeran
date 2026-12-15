@@ -1105,8 +1105,6 @@ private fun MartyrsPage(
 }
 
 
-@Composable
-
 private data class QuranPageVerse(
     val ayahNumber: Int,
     val ayahInSurah: Int,
