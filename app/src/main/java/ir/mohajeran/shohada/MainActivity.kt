@@ -792,8 +792,6 @@ private fun HomeMemorialArtwork() {
 @Composable
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { HomeLeadersStrip() }
-        item { HomeMemorialArtwork() }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item {
