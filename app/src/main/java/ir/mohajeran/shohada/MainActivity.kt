@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -1377,8 +1378,19 @@ private fun archivalPhotoUrl(name: String): String? = when (name) {
 
 @Composable
 private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var useProxy by remember(url) { mutableStateOf(false) }
+    val imageRequest = remember(url, useProxy) {
+        ImageRequest.Builder(context)
+            .data(if (useProxy) "https://images.weserv.nl/?url=${Uri.encode(url)}" else url)
+            .crossfade(true)
+            .addHeader("Referer", "https://yaransaleh.blogfa.com/")
+            .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
+            .build()
+    }
     SubcomposeAsyncImage(
-        model = url,
+        model = imageRequest,
+        onError = { if (!useProxy) useProxy = true },
         contentDescription = title,
         modifier = modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
         contentScale = ContentScale.Crop,
@@ -1401,6 +1413,7 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
 @Composable
 private fun GalleryPage(navy: Color, gold: Color) {
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
     data class ArchivePhoto(val title: String, val url: String, val note: String)
     val archiveUrl = "https://yaransaleh.blogfa.com/category/13"
     val archivePhotos = listOf(
@@ -1476,6 +1489,15 @@ private fun GalleryPage(navy: Color, gold: Color) {
         }
         Spacer(Modifier.height(12.dp))
         archivePhotos.forEach { photo ->
+            var useProxy by remember(photo.url) { mutableStateOf(false) }
+            val imageRequest = remember(photo.url, useProxy) {
+                ImageRequest.Builder(context)
+                    .data(if (useProxy) "https://images.weserv.nl/?url=${Uri.encode(photo.url)}" else photo.url)
+                    .crossfade(true)
+                    .addHeader("Referer", "https://yaransaleh.blogfa.com/")
+                    .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
+                    .build()
+            }
             Card(
                 Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 shape = RoundedCornerShape(16.dp),
@@ -1483,7 +1505,8 @@ private fun GalleryPage(navy: Color, gold: Color) {
             ) {
                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.End) {
                     SubcomposeAsyncImage(
-                        model = photo.url,
+                        model = imageRequest,
+                        onError = { if (!useProxy) useProxy = true },
                         contentDescription = photo.title,
                         modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp)),
                         contentScale = ContentScale.Crop,
