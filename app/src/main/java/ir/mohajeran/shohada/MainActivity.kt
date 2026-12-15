@@ -1339,6 +1339,8 @@ private fun martyrFamilyLink(name: String): String = when (name) {
     else -> ""
 }
 
+private fun martyrShortDescription(martyr: Martyr): String = martyrInformation(martyr)
+
 @Composable
 private fun MemorialArtworkTile(name: String, modifier: Modifier = Modifier) {
     val initials = name.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.toString() }.joinToString(" ")
