@@ -1515,9 +1515,15 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
 private fun GalleryPage(navy: Color, gold: Color) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
-    data class ArchivePhoto(val title: String, val url: String, val note: String)
+    data class ArchivePhoto(val title: String, val url: String, val note: String, val fitImage: Boolean = false)
     val archiveUrl = "https://yaransaleh.blogfa.com/category/13"
     val archivePhotos = listOf(
+        ArchivePhoto(
+            "کلاژ گروهی شهدای مهاجران؛ تصویر ارسالی برای یادمان",
+            "https://iili.io/ouMjLYP.md.jpg",
+            "تصویر کلاژ ارسالی کاربر از شهدای مهاجران. به‌عنوان عکس گروهی در گالری نگهداری می‌شود؛ چهره‌های داخل آن هنوز جداگانه شناسایی و به پرونده افراد منتسب نشده‌اند.",
+            true
+        ),
         ArchivePhoto(
             "روایت تصویری قاسم عیوضی و جعفر لشکری",
             "https://newsmedia.tasnimmedia.com/Tasnim/Uploaded/Image/139207021124582941227885.jpg",
@@ -1614,8 +1620,8 @@ private fun GalleryPage(navy: Color, gold: Color) {
                         model = imageRequest,
                         onError = { if (sourceAttempt < 2) sourceAttempt += 1 },
                         contentDescription = photo.title,
-                        modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(if (photo.fitImage) 340.dp else 190.dp).clip(RoundedCornerShape(12.dp)),
+                        contentScale = if (photo.fitImage) ContentScale.Fit else ContentScale.Crop,
                         loading = {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 CircularProgressIndicator(color = gold, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
