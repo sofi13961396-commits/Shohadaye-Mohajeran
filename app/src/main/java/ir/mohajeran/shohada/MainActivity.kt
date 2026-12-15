@@ -950,7 +950,8 @@ private fun MartyrsPage(
         matchesQuery && matchesTag
     }
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp)
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -1015,7 +1016,7 @@ private fun MartyrsPage(
         Text(displayDigits(filtered.size.toString(), persianDigits) + " پرونده", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Text("ذخیره‌شده روی همین گوشی: ${favoriteIds.size} شهید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(6.dp))
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxWidth().height(360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (filtered.isEmpty()) {
                 item {
                     Column(
