@@ -48,20 +48,20 @@ fun TodayApprovedOccasionBanner(navy: Color, gold: Color, onOpenCalendar: () -> 
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = navy)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
             Column(
                 Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.End
             ) {
-                Text("مناسبت امروز", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("مناسبت امروز", color = MaterialTheme.colorScheme.onPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(5.dp))
-                Text(occasion.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(occasion.shortText, color = Color.White.copy(alpha = .9f), fontSize = 12.sp)
-                Text("منبع: ${occasion.source}", color = gold, fontSize = 10.sp)
+                Text(occasion.title, color = MaterialTheme.colorScheme.onPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(occasion.shortText, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .9f), fontSize = 12.sp)
+                Text("منبع: ${occasion.source}", color = MaterialTheme.colorScheme.onPrimary, fontSize = 10.sp)
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = onOpenCalendar) {
-                    Text("مشاهده تقویم و جزئیات", color = gold)
+                    Text("مشاهده تقویم و جزئیات", color = MaterialTheme.colorScheme.onPrimary)
                 }
             }
         }
@@ -179,7 +179,7 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                             Box(
                                 Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
                                     .background(
-                                        if (dayNumber == selectedDay) navy else Color.Transparent,
+                                        if (dayNumber == selectedDay) MaterialTheme.colorScheme.primary else Color.Transparent,
                                         RoundedCornerShape(10.dp)
                                     )
                                     .clickable(enabled = dayNumber in 1..daysInMonth) { selectedDay = dayNumber },
@@ -187,8 +187,8 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                             ) {
                                 if (dayNumber in 1..daysInMonth) {
                                     Text(
-                                        dayNumber.toString(),
-                                        color = if (dayNumber == selectedDay) Color.White else navy,
+                                        dayNumber.toString().toPersianDigits(),
+                                        color = if (dayNumber == selectedDay) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         fontWeight = if (dayNumber == selectedDay) FontWeight.Bold else FontWeight.Normal
                                     )
                                 }
@@ -209,15 +209,15 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
             Card(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(20.dp)) {
-                            Text(item.lunarDate, color = navy, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                            Text(item.lunarDate, color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
                         }
                         Spacer(Modifier.weight(1f))
-                        Text(item.title, color = navy, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.End)
+                        Text(item.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.End)
                     }
                     Spacer(Modifier.height(5.dp))
                     Text(item.description, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Right)
