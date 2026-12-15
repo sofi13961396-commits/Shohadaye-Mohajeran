@@ -1400,7 +1400,7 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
     }
     SubcomposeAsyncImage(
         model = imageRequest,
-        onState = { state: coil.compose.AsyncImagePainter.State -> if (state is coil.compose.AsyncImagePainter.State.Error && !useProxy) useProxy = true },
+        onError = { _: coil.compose.AsyncImagePainter.State.Error -> if (!useProxy) useProxy = true },
         contentDescription = title,
         modifier = modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
         contentScale = ContentScale.Crop,
