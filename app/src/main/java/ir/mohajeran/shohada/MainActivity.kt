@@ -731,7 +731,7 @@ private fun HomeLeadersStrip() {
     val portraits = listOf(
         Triple("امام خمینی", "https://commons.wikimedia.org/wiki/Special:Redirect/file/Khomeini_portrait.jpg", "https://commons.wikimedia.org/wiki/File:Khomeini_portrait.jpg"),
         Triple("آیت‌الله خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:Redirect/file/Portrait_of_Ali_Khamenei.jpg", "https://commons.wikimedia.org/wiki/File:Portrait_of_Ali_Khamenei.jpg"),
-        Triple("آیت‌الله مجتبی خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:Redirect/file/Portrait_of_Mojtaba_Khamenei_%282%29.jpg", "https://commons.wikimedia.org/wiki/File:Portrait_of_Mojtaba_Khamenei_%2829%29.jpg")
+        Triple("آیت‌الله مجتبی خامنه‌ای", "https://commons.wikimedia.org/wiki/Special:Redirect/file/Portrait_of_Mojtaba_Khamenei_%282%29.jpg", "https://commons.wikimedia.org/wiki/File:Portrait_of_Mojtaba_Khamenei_%282%29.jpg")
     )
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
         Text("یادبود چهره‌های انقلاب", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold)
