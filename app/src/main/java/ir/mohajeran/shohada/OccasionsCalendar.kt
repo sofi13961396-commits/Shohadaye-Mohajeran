@@ -224,10 +224,10 @@ private fun PersianOccasionsCalendarPage(navy: Color, gold: Color) {
                 }
             }
         }
-        Surface(color = gold.copy(alpha = .13f), shape = RoundedCornerShape(12.dp)) {
+        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
             Text(
                 "تاریخ‌های قمری این فهرست، تاریخ‌های مشهور مناسبت‌ها هستند. برای نمایش خودکار مناسبت در بالای صفحه اول، تاریخ هر سال باید با تقویم مرجع منتخب تطبیق داده و توسط مدیر تأیید شود.",
-                color = navy, fontSize = 11.sp, lineHeight = 20.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 20.sp,
                 modifier = Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Right
             )
         }
