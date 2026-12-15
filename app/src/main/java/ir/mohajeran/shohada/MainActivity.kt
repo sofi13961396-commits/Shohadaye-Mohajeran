@@ -540,8 +540,7 @@ private fun MemorialApp() {
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
                         "تنظیمات" -> SettingsPage(navy, gold, darkMode, { value -> darkMode = value; settingsPrefs.edit().putBoolean("dark_mode_preference", value).apply() }, fontScale, { value -> fontScale = value; settingsPrefs.edit().putFloat("font_scale", value).apply() }, persianDigits, { value -> persianDigits = value; settingsPrefs.edit().putBoolean("persian_digits", value).apply() })
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
-                        "گالری" -> GalleryPage(navy, gold) { navigateTo("افزودن عکس برای بررسی") }
-                        "افزودن عکس برای بررسی" -> LocalEvidenceQueuePage(title = "ارسال عکس برای بررسی", description = "عکس‌ها فقط در صف محلی این گوشی ثبت می‌شوند. تا زمان احراز ارتباط با مهاجران، منبع و اجازه انتشار، در گالری عمومی نمایش داده نمی‌شوند.", preferenceName = "gallery_local_queue", mimeTypes = arrayOf("image/*"), navy = navy, gold = gold, emptyText = "هنوز عکسی برای بررسی انتخاب نشده است.")
+                        "گالری" -> GalleryPage(navy, gold)
                         "خاطرات و روایت‌ها" -> CollectionHubPage("خاطرات و روایت‌ها", "روایت‌های خانواده‌ها، همرزمان و اهالی مهاجران؛ هر روایت با نام راوی، زمان ثبت و وضعیت بررسی.", listOf("خاطرات خانواده‌ها" to "روایت‌های دریافتی پس از ثبت منبع و رضایت راوی منتشر می‌شوند.", "خاطرات همرزمان" to "نام یگان، دوره حضور و ارتباط روایت با شهید باید تا حد امکان مشخص باشد.", "تاریخ شفاهی مهاجران" to "مصاحبه‌های صوتی و تصویری پس از پیاده‌سازی، بررسی و اجازه انتشار افزوده می‌شوند."), navy, gold)
                         "خانواده‌های دو شهید" -> CollectionHubPage("خانواده‌های دو شهید", "سه پیوند خانوادگی در گزارش یادواره شهدای مهاجران معرفی شده‌اند.", listOf("خانواده جمعه" to "مهدی جمعه و مجید جمعه؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده زارعی" to "یدالله زارعی و مهدی زارعی؛ پیوند ثبت‌شده در گزارش یادواره.", "خانواده اسماعیلی" to "علی اسماعیلی و صفدر اسماعیلی؛ پیوند ثبت‌شده در گزارش یادواره."), navy, gold)
                         "مناطق عملیاتی" -> CollectionHubPage("مناطق عملیاتی", "این بخش به‌تدریج با تطبیق پرونده شهدا و منابع تاریخی تکمیل می‌شود.", listOf("مناطق ذکرشده در منابع" to "نام منطقه فقط زمانی به پرونده شهید پیوند می‌خورد که منبع معتبر آن را تأیید کند.", "نقشه جغرافیایی" to "نقشه تعاملی پس از گردآوری و بازبینی داده‌های مکانی افزوده می‌شود.", "گاه‌شمار عملیات‌ها" to "گاه‌شمار موجود در بخش تاریخچه دفاع مقدس قابل مشاهده است."), navy, gold)
@@ -822,7 +821,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("یادمان‌ها و مکان‌ها", "گلزار، محل‌های یادبود و نقشه مکان‌های تأییدشده", Icons.Default.LocationOn, navy) { onNavigate("یادمان‌ها و مکان‌ها") } }
         item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("شهدای گمنام") } }
         item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("کتابخانه و منابع") } }
-        item { MenuCard("مشارکت مردمی", "مسیر ارسال خاطره، عکس، سند و اصلاح اطلاعات", Icons.Default.VolunteerActivism, navy) { onNavigate("مشارکت مردمی") } }
+        item { MenuCard("ارسال اطلاعات به مدیر", "فرستادن جداگانه اصلاحیه، خاطره و مستندات برای بررسی", Icons.Default.VolunteerActivism, navy) { onNavigate("مشارکت مردمی") } }
         item { MenuCard("تنظیمات برنامه", "ظاهر، اعلان‌ها، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
         item { MenuCard("راهنما و حریم خصوصی", "روش استفاده، اعتبار منابع و حقوق کاربران", Icons.Default.Policy, navy) { onNavigate("راهنما و حریم خصوصی") } }
         item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
@@ -1529,7 +1528,7 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
 }
 
 @Composable
-private fun GalleryPage(navy: Color, gold: Color, onAddForReview: () -> Unit) {
+private fun GalleryPage(navy: Color, gold: Color) {
     val uriHandler = LocalUriHandler.current
     data class ArchivePhoto(val title: String, val url: String, val note: String)
     val archiveUrl = "https://yaransaleh.blogfa.com/category/13"
@@ -1643,11 +1642,6 @@ private fun GalleryPage(navy: Color, gold: Color, onAddForReview: () -> Unit) {
                     }
                 }
             }
-        }
-        OutlinedButton(onClick = onAddForReview, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.AddPhotoAlternate, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-            Text("افزودن عکس‌های خانوادگی در صف بررسی")
         }
         SectionCard(
             "تکمیل آرشیو",
@@ -1839,32 +1833,31 @@ private fun LocalEvidenceQueuePage(
 @Composable
 private fun CommunityDraftPage(navy: Color, gold: Color) {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("community_drafts_local", android.content.Context.MODE_PRIVATE) }
-    var category by remember { mutableStateOf("خاطره و دل‌نوشته") }
+    var category by remember { mutableStateOf("اصلاح اطلاعات") }
     var author by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var source by remember { mutableStateOf("") }
     var permission by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf("") }
-    var savedDrafts by remember { mutableStateOf(prefs.getString("drafts", "[]") ?: "[]") }
-    val categories = listOf("خاطره و دل‌نوشته", "اصلاح اطلاعات", "عکس و سند", "پیشنهاد")
-    val parsedDrafts = remember(savedDrafts) {
-        runCatching {
-            val array = JSONArray(savedDrafts)
-            (0 until array.length()).mapNotNull { array.optJSONObject(it) }
-        }.getOrDefault(emptyList())
-    }
+    val categories = listOf("اصلاح اطلاعات", "خاطره و روایت", "معرفی شهید", "پیشنهاد")
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.End
     ) {
-        Text("مشارکت مردمی", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("خاطره، سند یا اصلاح اطلاعات را آماده کنید؛ فعلاً فقط پیش‌نویس روی همین گوشی ذخیره می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End)
+        Text("ارسال اطلاعات به مدیر", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "اطلاعات، خاطره یا اصلاحیه را جداگانه آماده کنید و از طریق پیام‌رسان یا ایمیل دلخواه برای مدیر بفرستید. هیچ مطلبی خودکار در برنامه منتشر نمی‌شود.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End
+        )
         Spacer(Modifier.height(12.dp))
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
-                Text("نوع مشارکت", color = navy, fontWeight = FontWeight.Bold)
+                Text("موضوع پیام", color = navy, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -1884,7 +1877,7 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
                     onValueChange = { author = it.take(80) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text("نام شما یا عنوان راوی (اختیاری)") }
+                    label = { Text("نام شما یا نسبت با شهید (اختیاری)") }
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
@@ -1893,111 +1886,79 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 5,
                     maxLines = 10,
-                    label = { Text("متن خاطره، توضیح اصلاح یا شرح مدرک") },
-                    placeholder = { Text("نام شهید یا موضوع مرتبط با مهاجران را در صورت امکان بنویسید…") }
+                    label = { Text("متن اطلاعات یا خاطره") },
+                    placeholder = { Text("نام شهید و توضیح دقیق مورد را بنویسید…") }
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = source,
-                    onValueChange = { source = it.take(500) },
+                    onValueChange = { source = it.take(700) },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 2,
                     maxLines = 4,
-                    label = { Text("منبع، تاریخ، نام صاحب اثر یا توضیح اجازه انتشار (اختیاری)") }
+                    label = { Text("منبع، تاریخ یا توضیح مدرک (اختیاری)") }
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = permission, onCheckedChange = { permission = it })
                     Spacer(Modifier.width(6.dp))
-                    Text("اجازه دارم این مطلب را برای بررسی مدیر ارائه کنم؛ انتشار عمومی فقط پس از تأیید جداگانه انجام شود.", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                    Text(
+                        "اجازه می‌دهم این مطلب برای بررسی در اختیار مدیر قرار بگیرد؛ انتشار عمومی نیازمند تأیید جداگانه است.",
+                        color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, lineHeight = 18.sp,
+                        modifier = Modifier.weight(1f), textAlign = TextAlign.End
+                    )
                 }
                 Button(
                     onClick = {
                         if (body.isBlank()) {
-                            feedback = "لطفاً متن یا توضیح مشارکت را وارد کنید."
+                            feedback = "لطفاً متن اطلاعات یا خاطره را وارد کنید."
                         } else {
-                            runCatching {
-                                val array = JSONArray(savedDrafts)
-                                val item = JSONObject()
-                                    .put("category", category)
-                                    .put("author", author.trim())
-                                    .put("body", body.trim())
-                                    .put("source", source.trim())
-                                    .put("permission", permission)
-                                    .put("savedAt", System.currentTimeMillis())
-                                    .put("status", "پیش‌نویس محلی")
-                                val next = JSONArray().put(item)
-                                for (index in 0 until minOf(array.length(), 19)) {
-                                    array.optJSONObject(index)?.let { next.put(it) }
+                            val message = buildString {
+                                appendLine("موضوع: $category")
+                                appendLine("نام/نسبت ارسال‌کننده: ${author.ifBlank { "اعلام نشده" }}")
+                                appendLine("اجازه ارائه برای بررسی: ${if (permission) "بله" else "اعلام نشده"}")
+                                if (source.isNotBlank()) appendLine("منبع یا توضیح مدرک: $source")
+                                appendLine()
+                                append(body.trim())
+                                appendLine()
+                                appendLine()
+                                append("ارسال‌شده از برنامه شهدای مهاجران")
+                            }
+                            try {
+                                val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(android.content.Intent.EXTRA_SUBJECT, "اطلاعات ارسالی | شهدای مهاجران")
+                                    putExtra(android.content.Intent.EXTRA_TEXT, message)
                                 }
-                                val json = next.toString()
-                                check(prefs.edit().putString("drafts", json).commit()) { "ذخیره انجام نشد" }
-                                savedDrafts = json
-                                body = ""
-                                source = ""
-                                feedback = "پیش‌نویس روی همین دستگاه ذخیره شد؛ هنوز برای مدیر ارسال نشده است."
-                            }.onFailure {
-                                feedback = "ذخیره پیش‌نویس ناموفق بود. فضای دستگاه را بررسی کنید."
+                                context.startActivity(android.content.Intent.createChooser(sendIntent, "ارسال برای مدیر"))
+                                feedback = "صفحه انتخاب پیام‌رسان یا ایمیل باز شد؛ ارسال نهایی پس از انتخاب مخاطب و زدن دکمه ارسال انجام می‌شود."
+                            } catch (_: Exception) {
+                                feedback = "برنامه‌ای برای اشتراک‌گذاری در دسترس نیست. متن را کپی کنید و جداگانه برای مدیر بفرستید."
                             }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))
-                ) { Text("ذخیره پیش‌نویس روی گوشی", color = Color.White) }
+                ) {
+                    Icon(Icons.Default.Send, contentDescription = null, tint = Color.White)
+                    Spacer(Modifier.width(7.dp))
+                    Text("آماده‌سازی و ارسال برای مدیر", color = Color.White)
+                }
                 if (feedback.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
-                    Text(feedback, color = if (feedback.startsWith("پیش‌نویس")) Color(0xFF28734A) else MaterialTheme.colorScheme.error, fontSize = 11.sp, textAlign = TextAlign.End)
+                    Text(feedback, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 18.sp, textAlign = TextAlign.End)
                 }
             }
         }
-        Spacer(Modifier.height(14.dp))
-        Text("پیش‌نویس‌های ذخیره‌شده: ${parsedDrafts.size}", color = navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        if (parsedDrafts.isEmpty()) {
-            SectionCard("هنوز پیش‌نویسی ندارید", "پس از تکمیل فرم، متن شما در حافظه محلی همین گوشی نگهداری می‌شود.")
-        } else {
-            parsedDrafts.forEachIndexed { index, item ->
-                val authorLabel = item.optString("author").takeIf { it.isNotBlank() } ?: "نام ثبت نشده"
-                val permissionLabel = if (item.optBoolean("permission", false)) "اجازه ارائه برای بررسی ثبت شده" else "اجازه ارائه برای بررسی اعلام نشده"
-                Card(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = {
-                            runCatching {
-                                val current = JSONArray(savedDrafts)
-                                val next = JSONArray()
-                                for (i in 0 until current.length()) {
-                                    if (i != index) current.optJSONObject(i)?.let { next.put(it) }
-                                }
-                                val json = next.toString()
-                                check(prefs.edit().putString("drafts", json).commit())
-                                savedDrafts = json
-                                feedback = "پیش‌نویس حذف شد."
-                            }.onFailure { feedback = "حذف پیش‌نویس انجام نشد." }
-                        }) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف پیش‌نویس", tint = MaterialTheme.colorScheme.error)
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                            Text(item.optString("category", "مشارکت") + " • " + authorLabel, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.End)
-                            Spacer(Modifier.height(5.dp))
-                            val draftBody = item.optString("body", "")
-                            Text(draftBody.take(320) + if (draftBody.length > 320) "…" else "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End)
-                            Spacer(Modifier.height(5.dp))
-                            Text("پیش‌نویس محلی — ارسال نشده", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
-                            Text(permissionLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text("حریم خصوصی و شفافیت: این فرم هیچ فایلی را به اینترنت یا مدیر ارسال نمی‌کند. پیش‌نویس‌ها فقط در حافظه برنامه روی همین دستگاه ذخیره می‌شوند. برای عکس و سند، فعلاً اصل فایل ضمیمه نمی‌شود. پیش از هر انتشار عمومی باید هویت، ارتباط با مهاجران، منبع و اجازه انتشار بررسی و تأیید مدیر ثبت شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.End)
+        Spacer(Modifier.height(12.dp))
+        SectionCard(
+            "روند بررسی",
+            "پس از ارسال، مدیر باید نام شهید، ارتباط مطلب با مهاجران، منبع و اجازه انتشار را بررسی کند. ارسال پیام به معنی تأیید یا انتشار آن نیست. برای عکس و سند، آن‌ها را در همان پیام‌رسان به پیام پیوست کنید."
+        )
+        Text(
+            "حریم خصوصی: برنامه پیام را روی گوشی ذخیره نمی‌کند و خودش آن را به اینترنت نمی‌فرستد؛ متن فقط پس از انتخاب برنامه و مخاطب، با اقدام خود شما ارسال می‌شود.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 19.sp, textAlign = TextAlign.End
+        )
     }
 }
 
