@@ -1025,8 +1025,9 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
         Text("صفحات باقی‌مانده برای تکمیل این دور: ${displayDigits(remaining.toString(), persianDigits)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         Text("پیشرفت این دور: ${displayDigits((coveredPages.size * 100f / QuranKhatmCoverage.PAGE_COUNT).toInt().toString(), persianDigits)}٪", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         var mode by remember { mutableStateOf("page") }
+        var showManualRange by remember { mutableStateOf(false) }
         var openSurah by remember { mutableIntStateOf(1) }
-        val surahs = listOf("الفاتحه","البقره","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس")
+        val surahs = listOf("فاتحه","بقره","آل‌عمران","نساء","مائده","انعام","اعراف","انفال","توبه","یونس","هود","یوسف","رعد","ابراهیم","حجر","نحل","اسراء","کهف","مریم","طه","انبیاء","حج","مؤمنون","نور","فرقان","شعراء","نمل","قصص","عنکبوت","روم","لقمان","سجده","احزاب","سبأ","فاطر","یس","صافات","ص","زمر","غافر","فصلت","شوری","زخرف","دخان","جاثیه","احقاف","محمد","فتح","حجرات","ق","ذاریات","طور","نجم","قمر","رحمن","واقعه","حدید","مجادله","حشر","ممتحنه","صف","جمعه","منافقون","تغابن","طلاق","تحریم","ملک","قلم","حاقه","معارج","نوح","جن","مزمل","مدثر","قیامت","انسان","مرسلات","نبأ","نازعات","عبس","تکویر","انفطار","مطففین","انشقاق","بروج","طارق","اعلی","غاشیه","فجر","بلد","شمس","لیل","ضحی","شرح","تین","علق","قدر","بینه","زلزله","عادیات","قارعه","تکاثر","عصر","همزه","فیل","قریش","ماعون","کوثر","کافرون","نصر","مسد","اخلاص","فلق","ناس")
         val surahStarts = listOf(1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604)
         fun saveSelectedPages(selected: Set<Int>, title: String) {
             val fresh = selected.filter { it in 1..604 && it !in coveredPages }.toSet()
@@ -1088,74 +1089,82 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
             }
         }
         if(validationMessage.isNotBlank()) Text(validationMessage,color=if(validationMessage.contains("ثبت")||validationMessage.contains("ختم")) Color(0xFF28734A) else MaterialTheme.colorScheme.error,fontSize=12.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.End)
-        if (nextSuggestedStart > 0) {
-            OutlinedButton(onClick = {
-                startPage = nextSuggestedStart.toString()
-                endPage = minOf(nextSuggestedStart + 19, QuranKhatmCoverage.PAGE_COUNT).toString()
-                validationMessage = ""
-            }, modifier = Modifier.fillMaxWidth()) { Text("انتخاب ۲۰ صفحه بعدی از صفحه ${displayDigits(nextSuggestedStart.toString(), persianDigits)}") }
-        } else {
-            SectionCard("آفرین؛ این دور کامل شد", "تمام ۶۰۴ صفحه یکتا پوشش داده شده است. ثبت بعدی در دور تازه محاسبه می‌شود.")
-        }
-        Spacer(Modifier.height(14.dp))
-        OutlinedTextField(value = reader, onValueChange = { reader = it.take(50) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نام قاری (اختیاری)") })
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value = dedication, onValueChange = { dedication = it.take(100) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("به نیابت از") })
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = endPage,onValueChange = { endPage = normalizeDigits(it); validationMessage = "" },modifier = Modifier.weight(1f),singleLine = true,label = { Text("تا صفحه (۱ تا ۶۰۴)") })
-            OutlinedTextField(value = startPage,onValueChange = { startPage = normalizeDigits(it); validationMessage = "" },modifier = Modifier.weight(1f),singleLine = true,label = { Text("از صفحه") })
+        OutlinedButton(
+            onClick = { showManualRange = !showManualRange },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(if (showManualRange) Icons.Default.ExpandLess else Icons.Default.EditNote, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text(if (showManualRange) "بستن ثبت دستی" else "ثبت دستی بازه صفحات")
         }
-        if (validationMessage.isNotBlank()) {
-            Text(validationMessage, color = if (validationMessage.startsWith("ثبت شد")) Color(0xFF28734A) else MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-        }
-        Spacer(Modifier.height(10.dp))
-        Button(onClick = {
-            val from = startPage.toIntOrNull()
-            val to = endPage.toIntOrNull()
-            when {
-                from == null || to == null || from !in 1..604 || to !in 1..604 || from > to ->
-                    validationMessage = "بازه معتبر وارد کنید؛ صفحه آغاز و پایان باید بین ۱ تا ۶۰۴ باشد."
-                totalPages > Int.MAX_VALUE - (to - from + 1) ->
-                    validationMessage = "عدد کل صفحات بیش از حد مجاز است."
-                else -> {
-                    val update = QuranKhatmCoverage.addRange(coveredPages, from, to)
-                    val overlap = (to - from + 1) - update.newlyCoveredPages
-                    val nextTotalPages = totalPages + (to - from + 1)
-                    val nextCompletedKhatms = completedKhatms + if (update.completed) 1 else 0
-                    val line = "${reader.ifBlank { "قاری گرامی" }} | صفحات $from تا $to | ${dedication.ifBlank { "به نیابت از همه شهدا" }} | ${update.newlyCoveredPages} صفحه یکتا"
-                    val nextRecords = listOf(line, records).filter { it.isNotBlank() }.take(30).joinToString("\n")
-                    val saved = prefs.edit()
-                        .putInt("undo_total_pages", totalPages)
-                        .putString("undo_records", records)
-                        .putStringSet("undo_covered_pages", coveredPages.map { it.toString() }.toSet())
-                        .putInt("undo_completed_khatms", completedKhatms)
-                        .putInt("total_pages", nextTotalPages)
-                        .putInt("completed_khatms", nextCompletedKhatms)
-                        .putStringSet("covered_pages", update.coveredPages.map { it.toString() }.toSet())
-                        .putString("records", nextRecords)
-                        .commit()
-                    if (saved) {
-                        totalPages = nextTotalPages
-                        completedKhatms = nextCompletedKhatms
-                        coveredPages = update.coveredPages
-                        records = nextRecords
-                        canUndo = true
-                        startPage = ""
-                        endPage = ""
-                        validationMessage = if (update.completed) {
-                            "ثبت شد؛ با تکمیل پوشش هر ۶۰۴ صفحه، یک ختم کامل ثبت و دور بعد آغاز شد."
+        if (showManualRange) {
+            if (nextSuggestedStart > 0) {
+                OutlinedButton(onClick = {
+                    startPage = nextSuggestedStart.toString()
+                    endPage = minOf(nextSuggestedStart + 19, QuranKhatmCoverage.PAGE_COUNT).toString()
+                    validationMessage = ""
+                }, modifier = Modifier.fillMaxWidth()) { Text("انتخاب ۲۰ صفحه بعدی از صفحه ${displayDigits(nextSuggestedStart.toString(), persianDigits)}") }
+            } else {
+                SectionCard("آفرین؛ این دور کامل شد", "تمام ۶۰۴ صفحه یکتا پوشش داده شده است. ثبت بعدی در دور تازه محاسبه می‌شود.")
+            }
+            Spacer(Modifier.height(14.dp))
+            OutlinedTextField(value = reader, onValueChange = { reader = it.take(50) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نام قاری (اختیاری)") })
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(value = dedication, onValueChange = { dedication = it.take(100) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("به نیابت از") })
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = endPage,onValueChange = { endPage = normalizeDigits(it); validationMessage = "" },modifier = Modifier.weight(1f),singleLine = true,label = { Text("تا صفحه (۱ تا ۶۰۴)") })
+                OutlinedTextField(value = startPage,onValueChange = { startPage = normalizeDigits(it); validationMessage = "" },modifier = Modifier.weight(1f),singleLine = true,label = { Text("از صفحه") })
+            }
+            Spacer(Modifier.height(10.dp))
+            Button(onClick = {
+                val from = startPage.toIntOrNull()
+                val to = endPage.toIntOrNull()
+                when {
+                    from == null || to == null || from !in 1..604 || to !in 1..604 || from > to ->
+                        validationMessage = "بازه معتبر وارد کنید؛ صفحه آغاز و پایان باید بین ۱ تا ۶۰۴ باشد."
+                    totalPages > Int.MAX_VALUE - (to - from + 1) ->
+                        validationMessage = "عدد کل صفحات بیش از حد مجاز است."
+                    else -> {
+                        val update = QuranKhatmCoverage.addRange(coveredPages, from, to)
+                        val overlap = (to - from + 1) - update.newlyCoveredPages
+                        val nextTotalPages = totalPages + (to - from + 1)
+                        val nextCompletedKhatms = completedKhatms + if (update.completed) 1 else 0
+                        val line = "${reader.ifBlank { "قاری گرامی" }} | صفحات $from تا $to | ${dedication.ifBlank { "به نیابت از همه شهدا" }} | ${update.newlyCoveredPages} صفحه یکتا"
+                        val nextRecords = listOf(line, records).filter { it.isNotBlank() }.take(30).joinToString("\n")
+                        val saved = prefs.edit()
+                            .putInt("undo_total_pages", totalPages)
+                            .putString("undo_records", records)
+                            .putStringSet("undo_covered_pages", coveredPages.map { it.toString() }.toSet())
+                            .putInt("undo_completed_khatms", completedKhatms)
+                            .putInt("total_pages", nextTotalPages)
+                            .putInt("completed_khatms", nextCompletedKhatms)
+                            .putStringSet("covered_pages", update.coveredPages.map { it.toString() }.toSet())
+                            .putString("records", nextRecords)
+                            .commit()
+                        if (saved) {
+                            totalPages = nextTotalPages
+                            completedKhatms = nextCompletedKhatms
+                            coveredPages = update.coveredPages
+                            records = nextRecords
+                            canUndo = true
+                            startPage = ""
+                            endPage = ""
+                            validationMessage = if (update.completed) {
+                                "ثبت شد؛ با تکمیل پوشش هر ۶۰۴ صفحه، یک ختم کامل ثبت و دور بعد آغاز شد."
+                            } else {
+                                "ثبت شد؛ ${update.newlyCoveredPages} صفحه جدید به پوشش اضافه شد" +
+                                    if (overlap > 0) " و $overlap صفحه قبلاً پوشش داده شده بود." else "."
+                            }
                         } else {
-                            "ثبت شد؛ ${update.newlyCoveredPages} صفحه جدید به پوشش اضافه شد" +
-                                if (overlap > 0) " و $overlap صفحه قبلاً پوشش داده شده بود." else "."
+                            validationMessage = "ثبت در حافظه دستگاه ناموفق بود؛ اطلاعات قبلی تغییر نکرد."
                         }
-                    } else {
-                        validationMessage = "ثبت در حافظه دستگاه ناموفق بود؛ اطلاعات قبلی تغییر نکرد."
                     }
                 }
+            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))) {
+                Text("ثبت بازه صفحات قرائت‌شده", color = Color.White)
             }
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))) {
-            Text("ثبت بازه صفحات قرائت‌شده", color = Color.White)
         }
         if (canUndo) {
             Spacer(Modifier.height(6.dp))
