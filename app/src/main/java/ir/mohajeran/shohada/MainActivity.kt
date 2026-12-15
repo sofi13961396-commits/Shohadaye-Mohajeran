@@ -1762,11 +1762,14 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
             }
         },
         error = {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.BrokenImage, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("این تصویر فعلاً از منبع اینترنتی دریافت نشد", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            Box(Modifier.fillMaxSize()) {
+                MemorialArtworkTile(title, Modifier.fillMaxSize())
+                Text(
+                    "تصویر آرشیوی در دسترس نیست؛ این طرح، عکس واقعی شهید نیست",
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .fillMaxWidth().background(Color(0xDD142638)).padding(5.dp),
+                    color = Color.White, fontSize = 8.sp, textAlign = TextAlign.Center
+                )
             }
         }
     )
@@ -1890,15 +1893,14 @@ private fun GalleryPage(navy: Color, gold: Color) {
                             }
                         },
                         error = {
-                            Column(
-                                Modifier.fillMaxSize().background(Color(0xFFF0E8D7)).padding(12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(Icons.Default.BrokenImage, contentDescription = null, tint = Color(0xFF8A744B), modifier = Modifier.size(34.dp))
-                                Spacer(Modifier.height(6.dp))
-                                Text("تصویر از میزبان دریافت نشد", color = Color(0xFF66563A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                Text("برای دیدن نسخه اصلی، پیوند منبع را باز کنید.", color = Color(0xFF66563A), fontSize = 9.sp)
+                            Box(Modifier.fillMaxWidth().height(if (photo.fitImage) 340.dp else 190.dp)) {
+                                MemorialArtworkTile(photo.title, Modifier.fillMaxSize())
+                                Text(
+                                    "عکس اصلی از میزبان دریافت نشد؛ این طرح جایگزین، عکس واقعی نیست",
+                                    modifier = Modifier.align(Alignment.BottomCenter)
+                                        .fillMaxWidth().background(Color(0xDD142638)).padding(7.dp),
+                                    color = Color.White, fontSize = 9.sp, textAlign = TextAlign.Center
+                                )
                             }
                         }
                     )
