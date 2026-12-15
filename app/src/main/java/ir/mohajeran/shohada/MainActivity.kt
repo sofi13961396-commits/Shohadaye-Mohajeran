@@ -1328,7 +1328,7 @@ private fun martyrInformation(martyr: Martyr): String {
         "قربانعلی عظیمی" -> "از شهدای طلبه مهاجران."
         "پرویز الهی" -> "متولد مهاجران؛ در ۱۳سالگی به جبهه رفت. بنا بر روایت آرشیو محلی، هنگام تهیه مهمات در منطقه ماووت عراق بر اثر بمباران و اصابت ترکش به شهادت رسید و پیکرش در گلزار شهدای مهاجران به خاک سپرده شد."
         "مصطفی قنبری", "غدیر جمشیدی" -> "در فهرست یادواره شهدای مهاجران، در گروه جاویدالاثرها معرفی شده است."
-        "قاسم عیوضی" -> "در عملیات کربلای ۵، جعفر لشکریِ مجروح را به اورژانس رساند و هنگام بازگشت بر اثر اصابت ترکش به شهادت رسید."
+        "قاسم عیوضی" -> "در ۲۰ دی ۱۳۶۵ و جریان عملیات کربلای ۵ در شلمچه، جعفر لشکریِ مجروح را به اورژانس رساند و هنگام بازگشت بر اثر اصابت ترکش به شهادت رسید."
         "عشقعلی ابراهیمی" -> "متولد ۱ خرداد ۱۳۲۲ در مهاجران؛ پس از پیروزی انقلاب به سپاه پیوست و به‌عنوان پاسدار در جبهه حضور یافت. ۷ دی ۱۳۶۲ در منطقه سورکو، بانه، بر اثر اصابت ترکش به شهادت رسید."
         "بیرامعلی حیدری" -> "متولد ۱ شهریور ۱۳۴۷ در مهاجران. پس از سال‌ها تلاش برای اعزام، در سال ۱۳۶۳ به جبهه رفت و ۳۰ بهمن ۱۳۶۲ در جبهه چنگوله بر اثر ترکش خمپاره شهید شد. تاریخ اعزام و شهادت در روایت ارسالی نیازمند بازبینی است."
         "عشقعلی صادقی" -> "متولد ۱۷ آذر ۱۳۴۶ در مهاجران. در لشکر انصارالحسین (ع) خدمت کرد و در کربلای ۵ مجروح شد؛ ۴ اردیبهشت ۱۳۶۷ در منطقه ماووت بر اثر اصابت ترکش به سر و سینه به شهادت رسید."
@@ -1389,10 +1389,16 @@ private fun archivalPhotoUrl(name: String): String? = when (name) {
 @Composable
 private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var useProxy by remember(url) { mutableStateOf(false) }
-    val imageRequest = remember(url, useProxy) {
+    // Try the original host first, then two image proxies. Encode only host/path.
+    var sourceAttempt by remember(url) { mutableIntStateOf(0) }
+    val imageRequest = remember(url, sourceAttempt) {
+        val source = when (sourceAttempt) {
+            0 -> url
+            1 -> "https://images.weserv.nl/?url=${Uri.encode(url.substringAfter("://"))}"
+            else -> "https://wsrv.nl/?url=${Uri.encode(url.substringAfter("://"))}"
+        }
         ImageRequest.Builder(context)
-            .data(if (useProxy) "https://images.weserv.nl/?url=${Uri.encode(url)}" else url)
+            .data(source)
             .crossfade(true)
             .addHeader("Referer", "https://yaransaleh.blogfa.com/")
             .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
@@ -1400,7 +1406,7 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
     }
     SubcomposeAsyncImage(
         model = imageRequest,
-        onError = { _: coil.compose.AsyncImagePainter.State.Error -> if (!useProxy) useProxy = true },
+        onError = { _: coil.compose.AsyncImagePainter.State.Error -> if (sourceAttempt < 2) sourceAttempt += 1 },
         contentDescription = title,
         modifier = modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
         contentScale = ContentScale.Crop,
@@ -1413,7 +1419,7 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.BrokenImage, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("تصویر از میزبان دریافت نشد", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("این تصویر فعلاً از منبع اینترنتی دریافت نشد", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -1499,10 +1505,15 @@ private fun GalleryPage(navy: Color, gold: Color) {
         }
         Spacer(Modifier.height(12.dp))
         archivePhotos.forEach { photo ->
-            var useProxy by remember(photo.url) { mutableStateOf(false) }
-            val imageRequest = remember(photo.url, useProxy) {
+            var sourceAttempt by remember(photo.url) { mutableIntStateOf(0) }
+            val imageRequest = remember(photo.url, sourceAttempt) {
+                val source = when (sourceAttempt) {
+                    0 -> photo.url
+                    1 -> "https://images.weserv.nl/?url=${Uri.encode(photo.url.substringAfter("://"))}"
+                    else -> "https://wsrv.nl/?url=${Uri.encode(photo.url.substringAfter("://"))}"
+                }
                 ImageRequest.Builder(context)
-                    .data(if (useProxy) "https://images.weserv.nl/?url=${Uri.encode(photo.url.substringAfter("://"))}" else photo.url)
+                    .data(source)
                     .crossfade(true)
                     .addHeader("Referer", "https://yaransaleh.blogfa.com/")
                     .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
@@ -1516,7 +1527,7 @@ private fun GalleryPage(navy: Color, gold: Color) {
                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.End) {
                     SubcomposeAsyncImage(
                         model = imageRequest,
-                        onError = { if (!useProxy) useProxy = true },
+                        onError = { if (sourceAttempt < 2) sourceAttempt += 1 },
                         contentDescription = photo.title,
                         modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp)),
                         contentScale = ContentScale.Crop,
