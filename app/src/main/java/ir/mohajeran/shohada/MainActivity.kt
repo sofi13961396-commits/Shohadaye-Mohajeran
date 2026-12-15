@@ -765,9 +765,35 @@ private fun HomeLeadersStrip() {
 }
 
 @Composable
+private fun HomeMemorialArtwork() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Box(
+            Modifier.fillMaxWidth().height(158.dp).background(
+                Brush.horizontalGradient(listOf(Color(0xFF10283B), Color(0xFF29485A), Color(0xFF9A7540)))
+            )
+        ) {
+            Icon(Icons.Default.Forest, contentDescription = null, tint = Color.White.copy(alpha = .14f), modifier = Modifier.align(Alignment.BottomStart).size(130.dp))
+            Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color(0xFFE6C47A).copy(alpha = .30f), modifier = Modifier.align(Alignment.BottomEnd).size(92.dp))
+            Icon(Icons.Default.MilitaryTech, contentDescription = null, tint = Color(0xFFFFE2A0), modifier = Modifier.align(Alignment.CenterStart).padding(start = 24.dp).size(54.dp))
+            Column(Modifier.align(Alignment.CenterEnd).padding(horizontal = 18.dp), horizontalAlignment = Alignment.End) {
+                Text("یادشان چراغ راه ماست", color = Color(0xFFFFD98A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("گنجینه تصویری شهدای مهاجران", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text("نام‌ها، روایت‌ها و خاطرات یک شهر", color = Color.White.copy(alpha = .85f), fontSize = 10.sp)
+            }
+        }
+    }
+}
+
+@Composable
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { HomeLeadersStrip() }
+        item { HomeMemorialArtwork() }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item {
@@ -961,6 +987,7 @@ private fun MartyrsPage(
         }
         Spacer(Modifier.height(12.dp))
         Text("فهرست ۵۸ شهید", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        Text("برای هر نام، عکس آرشیویِ قابل تطبیق یا طرح هنری یادبود و متن معرفی اولیه نمایش داده می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 17.sp, textAlign = TextAlign.End)
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(
             value = query,
