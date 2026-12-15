@@ -19,6 +19,7 @@ import javax.crypto.spec.PBEKeySpec
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -1753,7 +1754,7 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
         model = imageRequest,
         onError = { _: coil.compose.AsyncImagePainter.State.Error -> if (sourceAttempt < 2) sourceAttempt += 1 },
         contentDescription = title,
-        modifier = modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+        modifier = modifier.border(2.dp, Color(0xFFC6A45B), RoundedCornerShape(14.dp)).padding(3.dp).clip(RoundedCornerShape(11.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
         contentScale = ContentScale.Crop,
         loading = {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
