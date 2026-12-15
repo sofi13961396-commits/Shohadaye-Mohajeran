@@ -643,42 +643,120 @@ private fun HomeMemorialArtwork() {
 
 @Composable
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
-        item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item {
-            Column(Modifier.fillMaxWidth().background(Color(0xFF142638), RoundedCornerShape(18.dp)).padding(18.dp), horizontalAlignment = Alignment.End) {
-                Text("به یاد ۵۸ شهید مهاجران", color = gold, fontSize = 13.sp)
-                Text("روایت زندگی، ایثار و خاطره", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("یک آرشیو محلی، مستند و ماندگار برای نسل‌های آینده", color = Color.White.copy(alpha = .8f), fontSize = 12.sp)
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = { onNavigate("شهدا") }, colors = ButtonDefaults.buttonColors(containerColor = gold)) {
-                    Text("مشاهده فهرست شهدا", color = Color(0xFF142638))
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.linearGradient(listOf(Color(0xFF102638), Color(0xFF25465A), Color(0xFF765C32))),
+                        RoundedCornerShape(24.dp)
+                    )
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
+                        Text("یادمان دیجیتال", color = Color(0xFFF0D99F), fontSize = 10.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Default.LocalFlorist, contentDescription = null,
+                        tint = Color(0xFFE0C27B), modifier = Modifier.size(30.dp))
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("به یاد ۵۸ شهید مهاجران", color = Color(0xFFE7CB88), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("نام‌ها می‌مانند؛ روایت‌ها زنده‌اند", color = Color.White, fontSize = 21.sp,
+                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.End)
+                Text("گنجینه‌ای محلی برای حفظ زندگی، ایثار و خاطرات شهدای مهاجران همدان",
+                    color = Color.White.copy(alpha = .86f), fontSize = 11.sp, lineHeight = 19.sp,
+                    textAlign = TextAlign.End)
+                Spacer(Modifier.height(14.dp))
+                Button(
+                    onClick = { onNavigate("شهدا") },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE0C27B)),
+                    shape = RoundedCornerShape(13.dp)
+                ) {
+                    Text("ورود به فهرست شهدا", color = Color(0xFF142638), fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(6.dp))
+                    Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFF142638))
                 }
             }
         }
-        item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatCard("۵۸", "شهید", Modifier.weight(1f), navy)
-            StatCard("۲", "جاویدالاثر", Modifier.weight(1f), navy)
-            StatCard("۳", "سردار شاخص", Modifier.weight(1f), navy)
-        } }
-        item { Text("بخش‌های یادمان", color = navy, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End) }
-        item { MenuCard("فهرست شهدا", "جست‌وجو و مشاهده پرونده ۵۸ شهید", Icons.Default.Groups, navy) { onNavigate("شهدا") } }
-        item { MenuCard("ختم قرآن به نیابت از شهدا", "مشارکت در قرائت و ثبت صفحات خوانده‌شده", Icons.Default.MenuBook, navy) { onNavigate("ختم قرآن") } }
-        item { MenuCard("آیه و حدیث روز", "هر روز یک آیه و یک حدیث با ترجمه و منبع", Icons.Default.AutoStories, navy) { onNavigate("آیه و حدیث روز") } }
-        item { MenuCard("تقویم و مناسبت‌ها", "تقویم شمسی و مناسبت‌های مذهبی و یادبودها", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
-        item { MenuCard("تاریخچه دفاع مقدس", "دانشنامه جنگ هشت‌ساله، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
-        item { MenuCard("گالری تصاویر", "عکس‌های تأییدشده مختص مهاجران", Icons.Default.PhotoLibrary, navy) { onNavigate("گالری") } }
-        item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.MenuBook, navy) { onNavigate("خاطرات و روایت‌ها") } }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatCard("۵۸", "شهید", Modifier.weight(1f), navy)
+                StatCard("۲", "جاویدالاثر", Modifier.weight(1f), navy)
+                StatCard("۳", "سردار شاخص", Modifier.weight(1f), navy)
+            }
+        }
+        item {
+            Text("دسترسی سریع", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeTile("فهرست شهدا", "۵۸ پرونده", Icons.Default.Groups, Modifier.weight(1f), navy, gold) { onNavigate("شهدا") }
+                HomeTile("ختم قرآن", "مشارکت مردمی", Icons.Default.MenuBook, Modifier.weight(1f), navy, gold) { onNavigate("ختم قرآن") }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeTile("گالری تصاویر", "آرشیو تصویری", Icons.Default.PhotoLibrary, Modifier.weight(1f), navy, gold) { onNavigate("گالری") }
+                HomeTile("ارسال اطلاعات", "اصلاحیه و خاطره", Icons.Default.VolunteerActivism, Modifier.weight(1f), navy, gold) { onNavigate("ارسال اطلاعات به مدیر") }
+            }
+        }
+        item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
+        item {
+            Text("بخش‌های یادمان", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+        }
+        item { MenuCard("تقویم و مناسبت‌ها", "تقویم شمسی و مناسبت‌های تطبیق‌داده‌شده", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
+        item { MenuCard("تاریخچه دفاع مقدس", "رویدادها، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
+        item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.AutoStories, navy) { onNavigate("خاطرات و روایت‌ها") } }
         item { MenuCard("خانواده‌های دو شهید", "معرفی سه خانواده دارای دو شهید", Icons.Default.FamilyRestroom, navy) { onNavigate("خانواده‌های دو شهید") } }
-        item { MenuCard("مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها با اطلاعات مستند", Icons.Default.Map, navy) { onNavigate("مناطق عملیاتی") } }
-        item { MenuCard("یادمان‌ها و مکان‌ها", "گلزار، محل‌های یادبود و نقشه مکان‌های تأییدشده", Icons.Default.LocationOn, navy) { onNavigate("یادمان‌ها و مکان‌ها") } }
+        item { MenuCard("مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها", Icons.Default.Map, navy) { onNavigate("مناطق عملیاتی") } }
+        item { MenuCard("یادمان‌ها و مکان‌ها", "گلزار و مکان‌های تأییدشده", Icons.Default.LocationOn, navy) { onNavigate("یادمان‌ها و مکان‌ها") } }
         item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("شهدای گمنام") } }
         item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("کتابخانه و منابع") } }
-        item { MenuCard("ارسال اطلاعات به مدیر", "فرستادن جداگانه اصلاحیه، خاطره و مستندات برای بررسی", Icons.Default.VolunteerActivism, navy) { onNavigate("ارسال اطلاعات به مدیر") } }
-        item { MenuCard("تنظیمات برنامه", "ظاهر، اعلان‌ها، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
-        item { MenuCard("راهنما و حریم خصوصی", "روش استفاده، اعتبار منابع و حقوق کاربران", Icons.Default.Policy, navy) { onNavigate("راهنما و حریم خصوصی") } }
+        item { MenuCard("تنظیمات برنامه", "ظاهر، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
+        item { MenuCard("راهنما و حریم خصوصی", "روش استفاده و اعتبار منابع", Icons.Default.Policy, navy) { onNavigate("راهنما و حریم خصوصی") } }
         item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
+        item { Spacer(Modifier.height(8.dp)) }
+    }
+}
+
+@Composable
+private fun HomeTile(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier,
+    navy: Color,
+    gold: Color,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.heightIn(min = 112.dp).clickable { onClick() },
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(13.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Surface(color = gold.copy(alpha = .17f), shape = RoundedCornerShape(12.dp)) {
+                Icon(icon, contentDescription = null, tint = Color(0xFF9A7737),
+                    modifier = Modifier.padding(9.dp).size(23.dp))
+            }
+            Text(title, color = navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+        }
     }
 }
 
@@ -870,39 +948,45 @@ private fun MartyrsPage(
         Text(displayDigits(filtered.size.toString(), persianDigits) + " پرونده", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Text("ذخیره‌شده روی همین گوشی: ${favoriteIds.size} شهید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         Spacer(Modifier.height(6.dp))
-        LazyColumn(Modifier.fillMaxWidth().height(360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (filtered.isEmpty()) {
-                item {
-                    Column(
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(Icons.Default.SearchOff, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(30.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text("موردی پیدا نشد", color = navy, fontWeight = FontWeight.Bold)
-                        Text("املای نام یا دسته‌بندی را بررسی کنید یا جست‌وجو را پاک کنید.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
-                    }
+                Column(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(Icons.Default.SearchOff, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(30.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text("موردی پیدا نشد", color = navy, fontWeight = FontWeight.Bold)
+                    Text("املای نام یا دسته‌بندی را بررسی کنید یا جست‌وجو را پاک کنید.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
             } else {
-                items(filtered) { martyr ->
-                    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { onToggleFavorite(martyr.id) }) {
-                            Icon(
-                                if (martyr.id in favoriteIds) Icons.Default.Star else Icons.Default.StarBorder,
-                                contentDescription = if (martyr.id in favoriteIds) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها",
-                                tint = if (martyr.id in favoriteIds) Color(0xFFC6A45B) else Color.Gray
-                            )
-                        }
-                        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFFC6A45B))
-                        Spacer(Modifier.weight(1f))
+                filtered.forEach { martyr ->
+                    Card(
+                        Modifier.fillMaxWidth().clickable { onSelect(martyr) },
+                        shape = RoundedCornerShape(15.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
                         Row(
-                            Modifier.weight(5f).clickable { onSelect(martyr) }.padding(horizontal = 6.dp, vertical = 7.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(Modifier.weight(1f).padding(end = 8.dp), horizontalAlignment = Alignment.End) {
-                                Text(martyr.name, color = navy, fontWeight = FontWeight.SemiBold)
-                                Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                                Text(martyrShortDescription(martyr), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, maxLines = 2, lineHeight = 13.sp)
+                            IconButton(onClick = { onToggleFavorite(martyr.id) }) {
+                                Icon(
+                                    if (martyr.id in favoriteIds) Icons.Default.Star else Icons.Default.StarBorder,
+                                    contentDescription = if (martyr.id in favoriteIds) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها",
+                                    tint = if (martyr.id in favoriteIds) Color(0xFFC6A45B) else Color.Gray
+                                )
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Column(Modifier.weight(5f).padding(horizontal = 8.dp),
+                                horizontalAlignment = Alignment.End) {
+                                Text(martyr.name, color = navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(martyr.id + if (martyr.tags.isNotEmpty()) " • " + martyr.tags.joinToString("، ") else "",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                                Text(martyrShortDescription(martyr), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 9.sp, maxLines = 2, lineHeight = 13.sp)
                             }
                             val photoUrl = archivalPhotoUrl(martyr.name)
                             if (photoUrl != null) {
