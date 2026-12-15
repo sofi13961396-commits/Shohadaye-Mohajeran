@@ -1253,6 +1253,7 @@ private fun QuranPagePreview(
     }
 }
 
+@Composable
 private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
     val context = LocalContext.current
     var previewPage by remember { mutableIntStateOf(0) }
