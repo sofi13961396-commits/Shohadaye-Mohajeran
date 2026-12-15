@@ -48,6 +48,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 
 
 /**
@@ -1103,8 +1106,158 @@ private fun MartyrsPage(
 
 
 @Composable
+
+private data class QuranPageVerse(
+    val ayahNumber: Int,
+    val ayahInSurah: Int,
+    val surahName: String,
+    val arabic: String,
+    val translation: String
+)
+
+@Composable
+private fun QuranPagePreview(
+    page: Int,
+    navy: Color,
+    gold: Color,
+    persianDigits: Boolean,
+    onClose: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit
+) {
+    var verses by remember(page) { mutableStateOf<List<QuranPageVerse>>(emptyList()) }
+    var loading by remember(page) { mutableStateOf(true) }
+    var error by remember(page) { mutableStateOf("") }
+
+    LaunchedEffect(page) {
+        loading = true
+        error = ""
+        try {
+            verses = withContext(Dispatchers.IO) {
+                fun requestEdition(edition: String): JSONArray {
+                    val url = java.net.URL("https://api.alquran.cloud/v1/page/$page/$edition")
+                    val connection = (url.openConnection() as java.net.HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 10000
+                        readTimeout = 15000
+                        setRequestProperty("Accept", "application/json")
+                        setRequestProperty("User-Agent", "Shohadaye-Mohajeran-Android")
+                    }
+                    try {
+                        val code = connection.responseCode
+                        if (code !in 200..299) error("دریافت متن قرآن ناموفق بود ($code)")
+                        val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        val root = JSONObject(body)
+                        if (root.optInt("code") != 200) error("پاسخ سرویس قرآن معتبر نیست.")
+                        root.getJSONObject("data").getJSONArray("ayahs")
+                    } finally {
+                        connection.disconnect()
+                    }
+                }
+
+                val arabicAyahs = requestEdition("quran-uthmani")
+                val persianAyahs = requestEdition("fa.makarem")
+                val translations = mutableMapOf<Int, String>()
+                for (i in 0 until persianAyahs.length()) {
+                    val item = persianAyahs.getJSONObject(i)
+                    translations[item.optInt("number")] = item.optString("text")
+                }
+                buildList {
+                    for (i in 0 until arabicAyahs.length()) {
+                        val item = arabicAyahs.getJSONObject(i)
+                        val surah = item.optJSONObject("surah") ?: JSONObject()
+                        val number = item.optInt("number")
+                        add(
+                            QuranPageVerse(
+                                ayahNumber = number,
+                                ayahInSurah = item.optInt("numberInSurah"),
+                                surahName = surah.optString("name", "قرآن کریم"),
+                                arabic = item.optString("text"),
+                                translation = translations[number].orEmpty()
+                            )
+                        )
+                    }
+                }
+            }
+            if (verses.isEmpty()) error = "برای این صفحه متنی دریافت نشد."
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            error = "دریافت متن و ترجمه ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره صفحه را باز کنید."
+        } finally {
+            loading = false
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF4)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45B))
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onClose) { Text("بستن") }
+                Spacer(Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("مشاهده صفحه قرآن", color = navy, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("صفحه ${displayDigits(page.toString(), persianDigits)}", color = gold, fontSize = 12.sp)
+                }
+                Spacer(Modifier.width(6.dp))
+                Icon(Icons.Default.MenuBook, contentDescription = null, tint = gold)
+            }
+            HorizontalDivider(color = Color(0xFFC6A45B), thickness = 1.dp)
+            Spacer(Modifier.height(10.dp))
+            when {
+                loading -> {
+                    CircularProgressIndicator(color = gold, modifier = Modifier.align(Alignment.CenterHorizontally))
+                    Text("در حال دریافت آیات و ترجمه…", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = navy, fontSize = 12.sp)
+                }
+                error.isNotBlank() -> {
+                    Text(error, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.End)
+                    Text("متن قرآن از سرویس آنلاین دریافت می‌شود؛ برای مشاهده به اینترنت نیاز است.", modifier = Modifier.fillMaxWidth(), color = navy, fontSize = 11.sp, textAlign = TextAlign.End)
+                }
+                else -> {
+                    verses.forEach { verse ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.End) {
+                            Text(
+                                verse.surahName + "  •  آیه " + displayDigits(verse.ayahInSurah.toString(), persianDigits),
+                                color = Color(0xFF9A7737), fontSize = 11.sp, fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.height(5.dp))
+                            Text(
+                                verse.arabic + "  ﴿" + displayDigits(verse.ayahInSurah.toString(), persianDigits) + "﴾",
+                                modifier = Modifier.fillMaxWidth(), color = Color(0xFF172B3B),
+                                fontSize = 24.sp, lineHeight = 43.sp, textAlign = TextAlign.Right
+                            )
+                            Spacer(Modifier.height(5.dp))
+                            Text(
+                                verse.translation.ifBlank { "ترجمه این آیه در دسترس نیست." },
+                                modifier = Modifier.fillMaxWidth(), color = Color(0xFF55534D),
+                                fontSize = 15.sp, lineHeight = 27.sp, textAlign = TextAlign.Right
+                            )
+                            HorizontalDivider(color = Color(0xFFE6DCC7))
+                        }
+                    }
+                    Text(
+                        "متن عربی: رسم عثمانی  |  ترجمه فارسی: مکارم",
+                        modifier = Modifier.fillMaxWidth(), color = Color(0xFF8A7651),
+                        fontSize = 10.sp, textAlign = TextAlign.Center
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                OutlinedButton(onClick = onPrevious, enabled = page > 1) { Text("صفحه قبل") }
+                OutlinedButton(onClick = onNext, enabled = page < 604) { Text("صفحه بعد") }
+            }
+        }
+    }
+}
+
 private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
     val context = LocalContext.current
+    var previewPage by remember { mutableIntStateOf(0) }
     val prefs = remember { context.getSharedPreferences("quran_khatm_local", android.content.Context.MODE_PRIVATE) }
     var reader by remember { mutableStateOf("") }
     var startPage by remember { mutableStateOf("") }
@@ -1199,7 +1352,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                     val starts=listOf(1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582)
                     starts.chunked(5).forEachIndexed { ri,row -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                         row.forEachIndexed { ci,from -> val n=ri*5+ci+1; val to=if(n==30)604 else starts[n]-1; val done=(from..to).all{it in coveredPages}
-                            OutlinedButton(onClick={if(!done)saveSelectedPages((from..to).toSet(),"جزء $n")},modifier=Modifier.weight(1f).heightIn(min=46.dp),contentPadding=PaddingValues(1.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(done) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(done) Color.White else Color.DarkGray)) { Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(if(done) Icons.Default.CheckCircle else Icons.Default.Circle,null,Modifier.size(15.dp));Text("جزء "+displayDigits(n.toString(),persianDigits),fontSize=10.sp)} }
+                            OutlinedButton(onClick={previewPage=from;if(!done)saveSelectedPages((from..to).toSet(),"جزء $n")},modifier=Modifier.weight(1f).heightIn(min=46.dp),contentPadding=PaddingValues(1.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(done) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(done) Color.White else Color.DarkGray)) { Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(if(done) Icons.Default.CheckCircle else Icons.Default.Circle,null,Modifier.size(15.dp));Text("جزء "+displayDigits(n.toString(),persianDigits),fontSize=10.sp)} }
                         }; repeat(5-row.size){Spacer(Modifier.weight(1f))}
                     } }
                 } else {
@@ -1214,13 +1367,22 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                         }
                         if(expanded) pages.chunked(6).forEach { chunk -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                             chunk.forEach { p -> val selected=p in coveredPages
-                                OutlinedButton(onClick={if(!selected)saveSelectedPages(setOf(p),"سوره $name، صفحه $p")},modifier=Modifier.weight(1f).heightIn(min=38.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(selected) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(selected) Color.White else Color.DarkGray)) { Text(displayDigits(p.toString(),persianDigits),fontSize=11.sp) }
+                                OutlinedButton(onClick={previewPage=p;if(!selected)saveSelectedPages(setOf(p),"سوره $name، صفحه $p")},modifier=Modifier.weight(1f).heightIn(min=38.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(selected) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(selected) Color.White else Color.DarkGray)) { Text(displayDigits(p.toString(),persianDigits),fontSize=11.sp) }
                             }; repeat(6-chunk.size){Spacer(Modifier.weight(1f))}
                         } }
                         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
+        }
+        if (previewPage in 1..604) {
+            Spacer(Modifier.height(12.dp))
+            QuranPagePreview(
+                page = previewPage, navy = navy, gold = gold, persianDigits = persianDigits,
+                onClose = { previewPage = 0 },
+                onPrevious = { if (previewPage > 1) previewPage-- },
+                onNext = { if (previewPage < 604) previewPage++ }
+            )
         }
         if(validationMessage.isNotBlank()) Text(validationMessage,color=if(validationMessage.contains("ثبت")||validationMessage.contains("ختم")) Color(0xFF28734A) else MaterialTheme.colorScheme.error,fontSize=12.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.End)
         Spacer(Modifier.height(8.dp))
