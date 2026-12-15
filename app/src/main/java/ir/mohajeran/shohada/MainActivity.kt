@@ -1024,6 +1024,22 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
         LinearProgressIndicator(progress = coveredPages.size / 604f, modifier = Modifier.fillMaxWidth(), color = gold)
         Text("صفحات باقی‌مانده برای تکمیل این دور: ${displayDigits(remaining.toString(), persianDigits)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         Text("پیشرفت این دور: ${displayDigits((coveredPages.size * 100f / QuranKhatmCoverage.PAGE_COUNT).toInt().toString(), persianDigits)}٪", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = reader,
+            onValueChange = { reader = it.take(50) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("نام قاری (اختیاری)") }
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = dedication,
+            onValueChange = { dedication = it.take(100) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("به نیابت از") }
+        )
         var mode by remember { mutableStateOf("page") }
         var showManualRange by remember { mutableStateOf(false) }
         var openSurah by remember { mutableIntStateOf(1) }
@@ -1037,7 +1053,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
             fresh.sorted().forEach { p -> val result = QuranKhatmCoverage.addRange(next,p,p); next = result.coveredPages; if (result.completed) finished = true }
             val total = totalPages + fresh.size
             val completed = completedKhatms + if (finished) 1 else 0
-            val line = title + " | " + fresh.size + " صفحه تازه | " + dedication
+            val line = "${reader.ifBlank { "قاری گرامی" }} | " + title + " | " + fresh.size + " صفحه تازه | " + dedication
             val nextRecords = listOf(line,records).filter { it.isNotBlank() }.take(30).joinToString("\n")
             val ok = prefs.edit().putInt("undo_total_pages",totalPages).putString("undo_records",records)
                 .putStringSet("undo_covered_pages",coveredPages.map { it.toString() }.toSet())
@@ -1109,10 +1125,6 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                 SectionCard("آفرین؛ این دور کامل شد", "تمام ۶۰۴ صفحه یکتا پوشش داده شده است. ثبت بعدی در دور تازه محاسبه می‌شود.")
             }
             Spacer(Modifier.height(14.dp))
-            OutlinedTextField(value = reader, onValueChange = { reader = it.take(50) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نام قاری (اختیاری)") })
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(value = dedication, onValueChange = { dedication = it.take(100) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("به نیابت از") })
-            Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = endPage,onValueChange = { endPage = normalizeDigits(it); validationMessage = "" },modifier = Modifier.weight(1f),singleLine = true,label = { Text("تا صفحه (۱ تا ۶۰۴)") })
                 OutlinedTextField(value = startPage,onValueChange = { startPage = normalizeDigits(it); validationMessage = "" },modifier = Modifier.weight(1f),singleLine = true,label = { Text("از صفحه") })
