@@ -27,4 +27,14 @@ class MartyrCatalogTest {
         assertTrue("مصطفی قنبری" in martyrNames)
         assertTrue("غدیر جمشیدی" in martyrNames)
     }
+    @Test
+    fun similarNamesAreExplicitlyDisambiguatedWithoutInventingRelationships() {
+        assertTrue(martyrNameDisambiguation("حسن صوفی").contains("رجبعلی صوفی"))
+        assertTrue(martyrNameDisambiguation("محمدتقی ترکمنی").contains("محمدصادق ترکمنی"))
+        assertTrue(martyrNameDisambiguation("غلامعلی سلیمانی").contains("کمندعلی سلیمانی"))
+        assertTrue(martyrNameDisambiguation("علی باقری").contains("علیرضا باقری"))
+        assertTrue(martyrNameDisambiguation("یدالله زارعی").contains("رابطه برادری"))
+        assertEquals("", martyrNameDisambiguation("احمد رشیدی"))
+    }
+
 }
