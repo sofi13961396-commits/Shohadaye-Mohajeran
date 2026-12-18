@@ -1154,8 +1154,8 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatCard("۵۸", "شهید", Modifier.weight(1f), navy)
-                StatCard("۲", "جاویدالاثر", Modifier.weight(1f), navy)
-                StatCard("۳", "سردار شاخص", Modifier.weight(1f), navy)
+                StatCard("۲", "جاویدالاثر", Modifier.weight(1f), navy, "مصطفی قنبری\nغدیر جمشیدی")
+                StatCard("۳", "سردار شاخص", Modifier.weight(1f), navy, "حسن صوفی\nمحمدتقی ترکمنی\nمحمد الوندی")
             }
         }
         item {
@@ -1271,7 +1271,7 @@ private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun StatCard(number: String, label: String, modifier: Modifier, navy: Color) {
+private fun StatCard(number: String, label: String, modifier: Modifier, navy: Color, detail: String? = null) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
@@ -1286,6 +1286,10 @@ private fun StatCard(number: String, label: String, modifier: Modifier, navy: Co
             Text(number, color = navy, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(2.dp))
             Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            if (!detail.isNullOrBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(detail, color = navy, fontSize = 8.sp, lineHeight = 12.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
+            }
         }
     }
 }
