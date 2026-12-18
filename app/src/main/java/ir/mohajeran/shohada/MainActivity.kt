@@ -1883,7 +1883,8 @@ private data class MysticalSaying(
     val author: String,
     val source: String,
     val reflection: String,
-    val sourceUrl: String
+    val sourceUrl: String,
+    val topic: String = "یاد خدا و بندگی"
 )
 
 private val mysticalSayings = listOf(
@@ -1920,7 +1921,32 @@ private val mysticalSayings = listOf(
         "امام خمینی",
         "شرح حدیث جنود عقل و جهل؛ مباحث اخلاقی مشارطه، مراقبه و محاسبه",
         "برای خودسازی می‌توان روز را با یک عهد روشن آغاز کرد، در طول روز مراقب آن بود و شب عملکرد خود را سنجید.",
-        "https://emam.com/posts/view/5134"
+        "https://emam.com/posts/view/5134",
+        "مراقبه و عهد روزانه"
+    ),
+    MysticalSaying(
+        "به یاد خدا باش تا خدا به یادت باشد؛ اگر خدا به یاد انسان بود، از جهل رهایی می‌یابد و در دشواری‌ها تنها نمی‌ماند.",
+        "علامه سیدمحمدحسین طباطبایی",
+        "روایت نقل‌شده از سفارش علامه به یکی از شاگردان؛ وبگاه هدانا، بخش سفارش به یاد خدا",
+        "ذکر خدا تنها تکرار لفظی نیست؛ یادآوری آگاهانه خدا در تصمیم‌ها و دشواری‌های زندگی، دل را به او متوجه می‌کند. این نقل به صورت روایتِ نقل‌شده در منبع درج شده است.",
+        "https://hadana.ir/اسراری-شگفت-از-بندگی-نکاتی-شنیدنی-از-زندگی-علامه-طباطبایی/",
+        "ذکر و حضور قلب"
+    ),
+    MysticalSaying(
+        "از اموری که انسان را اعانت می‌کند بر تحصیل حضور قلب، مراقبه از وقت است.",
+        "امام خمینی",
+        "شرح صد و ده نکته اخلاقی از کلمات امام خمینی، نکته ۱۲؛ حضور قلب",
+        "وقت نماز را زمان دیدار و مناجات با خدا بدانیم و پیش از نماز، دل را از پراکندگی‌ها تا حد توان آرام کنیم.",
+        "https://emam.com/posts/view/4759",
+        "حضور قلب در نماز"
+    ),
+    MysticalSaying(
+        "مناجات شعبانیه از مناجات‌هایی است که اگر انسان دنبالش برود و فکر در او بکند، انسان را به یک جایی می‌رساند.",
+        "امام خمینی",
+        "گزیده بیانات امام خمینی درباره مناجات شعبانیه؛ مؤسسه تنظیم و نشر آثار امام خمینی",
+        "دعا و مناجات را با تأمل بخوانیم؛ هدف تنها تمام‌کردن الفاظ نیست، بلکه فهم ادب بندگی و توجه به عظمت خداوند است.",
+        "https://isf.icpikw.ir/fa/NewsPrint.aspx?ID=3059",
+        "دعا و مناجات"
     )
 )
 
@@ -2023,6 +2049,12 @@ private fun MysticalSayingPage(navy: Color, gold: Color) {
                     fontSize = 21.sp, lineHeight = 38.sp, textAlign = TextAlign.Right, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(16.dp))
                 Text(saying.author, color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(5.dp))
+                Surface(color = gold.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
+                    Text("موضوع: " + saying.topic, color = navy, fontSize = 10.sp,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+                Spacer(Modifier.height(6.dp))
                 Text(saying.source, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
             }
         }
