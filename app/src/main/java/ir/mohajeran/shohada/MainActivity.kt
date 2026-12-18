@@ -2516,66 +2516,15 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
 @Composable
 private fun GalleryPage(navy: Color, gold: Color) {
     val uriHandler = LocalUriHandler.current
-    val context = LocalContext.current
-    data class ArchivePhoto(val title: String, val url: String, val note: String, val fitImage: Boolean = false)
     val archiveUrl = "https://yaransaleh.blogfa.com/category/13"
-    val archivePhotos = listOf(
-        ArchivePhoto(
-            "کلاژ گروهی شهدای مهاجران؛ تصویر ارسالی برای یادمان",
-            "https://iili.io/ouMjLYP.md.jpg",
-            "تصویر کلاژ ارسالی کاربر از شهدای مهاجران. به‌عنوان عکس گروهی در گالری نگهداری می‌شود؛ چهره‌های داخل آن هنوز جداگانه شناسایی و به پرونده افراد منتسب نشده‌اند.",
-            true
-        ),
-        ArchivePhoto(
-            "روایت تصویری قاسم عیوضی و جعفر لشکری",
-            "https://newsmedia.tasnimmedia.com/Tasnim/Uploaded/Image/139207021124582941227885.jpg",
-            "گزارش تسنیم: قاسم عیوضی در شلمچه، جعفر لشکری مجروح را به اورژانس رساند و هنگام بازگشت شهید شد؛ عکاس محمود بدرفر. تصویر خبری؛ بازنشر رسمی نیازمند بررسی حقوق اثر.",
-            true
-        ),
-        ArchivePhoto(
-            "شهید علی‌اکبر زنجانی",
-            "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B9%D9%84%DB%8C%20%D8%A7%DA%A9%D8%A8%D8%B1%20%D8%B2%D9%86%D8%AC%D8%A7%D9%86%DB%8C%20%D8%A7%D8%B2%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg",
-            "عنوان تصویر در آرشیو محلی؛ نیازمند تأیید نهایی خانواده و اجازه بازنشر"
-        ),
-        ArchivePhoto(
-            "شهید محسن خلجی",
-            "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%A8%D8%B2%D8%B1%DA%AF%D9%88%D8%A7%D8%B1%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%AE%D9%84%D8%AC%DB%8C%20%D8%A7%D8%B2%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg",
-            "آرشیو چند تصویر با عنوان شهید محسن خلجی دارد؛ تطبیق نسخه و اجازه انتشار لازم است"
-        ),
-        ArchivePhoto(
-            "دوران نوجوانی شهید محسن خلجی",
-            "https://veblogmajid.persiangig.com/image/%D8%AF%D9%88%D8%B1%D8%A7%D9%86%20%D9%86%D9%88%D8%AC%D9%88%D8%A7%D9%86%DB%8C%20%D8%B4%D9%87%DB%8C%D8%AF%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%AE%D9%84%D8%AC%DB%8C1.jpg",
-            "عنوان تصویر در آرشیو محلی؛ تطبیق تصویر و اجازه بازنشر لازم"
-        ),
-        ArchivePhoto(
-            "رزمندگان مهاجران",
-            "https://shohadayemohajeran55.persiangig.com/image/%D8%B1%D8%B2%D9%85%D9%86%D8%AF%DA%AF%D8%A7%D9%86%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86.jpg",
-            "عکس گروهی با عنوان محلی؛ افراد حاضر شناسایی نشده‌اند و به هیچ پرونده فردی منتسب نیست"
-        ),
-        ArchivePhoto(
-            "شهید رضا سلیمانی",
-            "https://veblogmajid.persiangig.com/image/%D8%B4%D9%87%DB%8C%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%B3%D9%84%DB%8C%D9%85%D8%A7%D9%86%DB%8C.jpg",
-            "به‌دلیل وجود شهید هم‌نام در منابع استان دیگر، تطبیق هویت با پرونده مهاجران ضروری است؛ تا آن زمان به هیچ پرونده‌ای منتسب نمی‌شود. اجازه بازنشر نیز لازم است."
-        ),
-        ArchivePhoto(
-            "گلزار شهدای شهر مهاجران",
-            "https://veblogmajid.persiangig.com/image/%DA%AF%D9%84%D8%B2%D8%A7%D8%B1%20%D8%B4%D9%87%D8%AF%D8%A7%DB%8C%20%D8%B4%D9%87%D8%B1%20%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%863657.JPG",
-            "تصویر مکان یادبود؛ منبع محلی، تاریخ ثبت و اجازه استفاده نیازمند بررسی"
-        ),
-        ArchivePhoto(
-            "مزار شهید محسن خلجی",
-            "https://veblogmajid.persiangig.com/image/%D9%85%D8%B2%D8%A7%D8%B1%20%D8%B4%D9%87%DB%8C%D8%AF%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%AE%D9%84%D8%AC%DB%8C.JPG",
-            "عنوان تصویر در آرشیو محلی؛ تطبیق مکان و اجازه بازنشر لازم است"
-        )
-    )
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         horizontalAlignment = Alignment.End
     ) {
-        Text("گالری تصاویر شهدای مهاجران", color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("گالری اسناد تصویری شهدای مهاجران", color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(
-            "چند تصویر گردآوری‌شده از پیوندهای آرشیوی و خبری؛ توضیح هر مورد وضعیت شناسایی و محدودیت‌های استفاده را مشخص می‌کند.",
+            "تصاویر تا زمان بررسی هویت، ارتباط با مهاجران و مجوز بازنشر در برنامه نمایش داده نمی‌شوند.",
             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
             lineHeight = 21.sp, textAlign = TextAlign.End
         )
@@ -2586,74 +2535,21 @@ private fun GalleryPage(navy: Color, gold: Color) {
             colors = CardDefaults.cardColors(containerColor = gold.copy(alpha = .14f))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End) {
-                Text("وضعیت حقوقی و پژوهشی تصاویر", color = navy, fontWeight = FontWeight.Bold)
+                Text("شرط انتشار تصویر", color = navy, fontWeight = FontWeight.Bold)
                 Text(
-                    "این‌ها تصاویر آرشیویِ دارای عنوان و منبع هستند، نه عکس‌های تأییدشده برای انتشار نهایی. پیش از استفاده رسمی باید هویت، ارتباط محلی، مالک اثر و اجازه خانواده/صاحب اثر تأیید شود. تصاویر از سرور منبع بارگذاری می‌شوند و برای نمایش به اینترنت نیاز دارند.",
+                    "تا وقتی هویت افراد، ارتباط تصویر با شهدای مهاجران و اجازه صاحب اثر یا خانواده تأیید نشده باشد، تصویر در نسخه عمومی برنامه نمایش داده نمی‌شود.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
                     lineHeight = 19.sp, textAlign = TextAlign.End
                 )
                 TextButton(onClick = { uriHandler.openUri(archiveUrl) }) {
-                    Text("مشاهده آرشیو اصلی و توضیحات منبع")
+                    Text("بررسی آرشیو منبع")
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
-        archivePhotos.forEach { photo ->
-            var sourceAttempt by remember(photo.url) { mutableIntStateOf(0) }
-            val imageRequest = remember(photo.url, sourceAttempt) {
-                val source = when (sourceAttempt) {
-                    0 -> photo.url
-                    1 -> "https://images.weserv.nl/?url=${Uri.encode(photo.url.substringAfter("://"))}"
-                    else -> "https://wsrv.nl/?url=${Uri.encode(photo.url.substringAfter("://"))}"
-                }
-                ImageRequest.Builder(context)
-                    .data(source)
-                    .crossfade(true)
-                    .addHeader("Referer", "https://yaransaleh.blogfa.com/")
-                    .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
-                    .build()
-            }
-            Card(
-                Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.End) {
-                    SubcomposeAsyncImage(
-                        model = imageRequest,
-                        onError = { if (sourceAttempt < 2) sourceAttempt += 1 },
-                        contentDescription = photo.title,
-                        modifier = Modifier.fillMaxWidth().height(if (photo.fitImage) 340.dp else 190.dp).clip(RoundedCornerShape(12.dp)),
-                        contentScale = if (photo.fitImage) ContentScale.Fit else ContentScale.Crop,
-                        loading = {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(color = gold, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
-                            }
-                        },
-                        error = {
-                            Box(Modifier.fillMaxWidth().height(if (photo.fitImage) 340.dp else 190.dp)) {
-                                MemorialArtworkTile(photo.title, Modifier.fillMaxSize())
-                                Text(
-                                    "عکس اصلی از میزبان دریافت نشد؛ این طرح جایگزین، عکس واقعی نیست",
-                                    modifier = Modifier.align(Alignment.BottomCenter)
-                                        .fillMaxWidth().background(Color(0xDD142638)).padding(7.dp),
-                                    color = Color.White, fontSize = 9.sp, textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(photo.title, color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text(photo.note, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 17.sp)
-                    TextButton(onClick = { uriHandler.openUri(photo.url) }) {
-                        Text("بازکردن فایل تصویر در میزبان اصلی")
-                    }
-                }
-            }
-        }
         SectionCard(
-            "تکمیل آرشیو",
-            "این بخش فقط آرشیو تصاویر تاریخیِ دارای منبع است و عکس اختصاصی به پرونده شهدا اضافه نمی‌کند. هر تصویر پیش از نمایش باید از نظر ارتباط با مهاجران، هویت افراد و اجازه بازنشر بررسی شود."
+            "گالری تصاویر؛ در انتظار تأیید",
+            "برای جلوگیری از انتساب اشتباه، فعلاً هیچ تصویر آرشیوی در برنامه نمایش داده نمی‌شود. تصاویر فقط پس از احراز ارتباط قطعی با مهاجران، شناسایی درست افراد و دریافت اجازه بازنشر به گالری افزوده خواهند شد. در پرونده هر شهید نیز نشان گل لاله نمایش داده می‌شود؛ نه تصویر تأییدنشده."
         )
     }
 }
