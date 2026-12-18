@@ -620,7 +620,7 @@ private fun SettingsSwitch(title: String, subtitle: String, checked: Boolean, on
 private fun Header(navy: Color, gold: Color, showNavigation: Boolean, onBack: () -> Unit, onHome: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(
-            Brush.verticalGradient(listOf(Color(0xFF102638), Color(0xFF1B3448)))
+            Brush.verticalGradient(listOf(Color(0xFF103A2D), Color(0xFF174B3B), Color(0xFF203A35)))
         ).padding(horizontal = 16.dp, vertical = 11.dp),
         horizontalAlignment = Alignment.End
     ) {
@@ -705,12 +705,12 @@ private fun HomeMemorialArtwork() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF103A2D)),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(
             Modifier.fillMaxWidth().height(158.dp).background(
-                Brush.horizontalGradient(listOf(Color(0xFF10283B), Color(0xFF29485A), Color(0xFF9A7540)))
+                Brush.horizontalGradient(listOf(Color(0xFF103A2D), Color(0xFF1B6047), Color(0xFF8A6A39)))
             )
         ) {
             Icon(Icons.Default.Forest, contentDescription = null, tint = Color.White.copy(alpha = .14f), modifier = Modifier.align(Alignment.BottomStart).size(130.dp))
@@ -736,7 +736,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
             Column(
                 Modifier.fillMaxWidth()
                     .background(
-                        Brush.linearGradient(listOf(Color(0xFF102638), Color(0xFF25465A), Color(0xFF765C32))),
+                        Brush.linearGradient(listOf(Color(0xFF103A2D), Color(0xFF176B45), Color(0xFF80643A))),
                         RoundedCornerShape(24.dp)
                     )
                     .padding(20.dp),
