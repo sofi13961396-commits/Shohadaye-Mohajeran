@@ -790,8 +790,16 @@ private suspend fun loadPrayerTimes(city: PrayerCity): List<PrayerTimeEntry> =
             setRequestProperty("Accept", "application/json")
         }
         try {
+            val statusCode = connection.responseCode
+            if (statusCode !in 200..299) {
+                throw java.io.IOException("Prayer-time service returned HTTP $statusCode")
+            }
             val response = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val timings = JSONObject(response).getJSONObject("data").getJSONObject("timings")
+            val root = JSONObject(response)
+            if (root.optInt("code", 0) != 200) {
+                throw java.io.IOException("Prayer-time service returned an invalid response")
+            }
+            val timings = root.getJSONObject("data").getJSONObject("timings")
             listOf(
                 "اذان صبح" to "Fajr", "طلوع آفتاب" to "Sunrise",
                 "اذان ظهر" to "Dhuhr", "اذان عصر" to "Asr",
@@ -965,7 +973,13 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
                 }
             }
             if (error && prayerTimes.isNotEmpty()) {
-                Text("اتصال برقرار نشد؛ آخرین زمان دریافت‌شده نمایش داده می‌شود.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                val cachedDate = prefs.getString("times_date_${city.name}", null)
+                Text(
+                    "اتصال برقرار نشد؛ آخرین زمان ذخیره‌شده نمایش داده می‌شود" +
+                        (cachedDate?.let { " (دریافت: $it)" } ?: "") + ".",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 10.sp
+                )
             }
             Text("زمان‌ها بر اساس افق شهر انتخابی و روش محاسباتی مؤسسه ژئوفیزیک دانشگاه تهران؛ ممکن است با جدول رسمی محل اختلاف جزئی داشته باشد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
         }
