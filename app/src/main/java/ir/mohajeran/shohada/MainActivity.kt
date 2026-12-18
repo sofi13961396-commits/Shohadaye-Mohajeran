@@ -878,6 +878,9 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
         loading = true
         error = false
         errorMessage = ""
+        // Clear the previous city's schedule before loading this city's cache.
+        // Otherwise a city without a saved cache could briefly show the old city's times.
+        prayerTimes = emptyList()
         // Cache-first: show the last saved schedule immediately, even before the
         // network request completes. This avoids an empty prayer panel on slow networks.
         val cachedText = prefs.getString("times_${city.name}", null)
