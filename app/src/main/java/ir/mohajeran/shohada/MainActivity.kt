@@ -1535,6 +1535,8 @@ private fun QuranPagePreview(
     onPrevious: () -> Unit,
     onNext: () -> Unit
 ) {
+    val context = LocalContext.current
+    val quranCache = remember { context.getSharedPreferences("quran_khatm_local", android.content.Context.MODE_PRIVATE) }
     var verses by remember(page) { mutableStateOf<List<QuranPageVerse>>(emptyList()) }
     var loading by remember(page) { mutableStateOf(true) }
     var loadError by remember(page) { mutableStateOf("") }
@@ -1542,6 +1544,25 @@ private fun QuranPagePreview(
     LaunchedEffect(page) {
         loading = true
         loadError = ""
+        // Show a previously downloaded page immediately; refresh it online when possible.
+        val cachedPage = quranCache.getString("quran_page_cache_$page", null)
+        if (!cachedPage.isNullOrBlank()) {
+            runCatching {
+                val array = JSONArray(cachedPage)
+                buildList {
+                    for (i in 0 until array.length()) {
+                        val item = array.getJSONObject(i)
+                        add(QuranPageVerse(
+                            ayahNumber = item.optInt("ayahNumber"),
+                            ayahInSurah = item.optInt("ayahInSurah"),
+                            surahName = item.optString("surahName"),
+                            arabic = item.optString("arabic"),
+                            translation = item.optString("translation")
+                        ))
+                    }
+                }
+            }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { verses = it }
+        }
         try {
             verses = withContext(Dispatchers.IO) {
                 fun requestEdition(edition: String): JSONArray {
@@ -1588,6 +1609,17 @@ private fun QuranPagePreview(
                         )
                     }
                 }
+            }.also { freshVerses ->
+                val cacheArray = JSONArray()
+                freshVerses.forEach { verse ->
+                    cacheArray.put(JSONObject()
+                        .put("ayahNumber", verse.ayahNumber)
+                        .put("ayahInSurah", verse.ayahInSurah)
+                        .put("surahName", verse.surahName)
+                        .put("arabic", verse.arabic)
+                        .put("translation", verse.translation))
+                }
+                quranCache.edit().putString("quran_page_cache_$page", cacheArray.toString()).apply()
             }
             if (verses.isEmpty()) loadError = "برای این صفحه متنی دریافت نشد."
         } catch (e: CancellationException) {
@@ -1619,11 +1651,11 @@ private fun QuranPagePreview(
             HorizontalDivider(color = Color(0xFFC6A45B), thickness = 1.dp)
             Spacer(Modifier.height(10.dp))
             when {
-                loading -> {
+                loading && verses.isEmpty() -> {
                     CircularProgressIndicator(color = gold, modifier = Modifier.align(Alignment.CenterHorizontally))
                     Text("در حال دریافت آیات و ترجمه…", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = navy, fontSize = 12.sp)
                 }
-                loadError.isNotBlank() -> {
+                loadError.isNotBlank() && verses.isEmpty() -> {
                     Text(loadError, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.End)
                     Text("متن قرآن از سرویس آنلاین دریافت می‌شود؛ برای مشاهده به اینترنت نیاز است.", modifier = Modifier.fillMaxWidth(), color = navy, fontSize = 11.sp, textAlign = TextAlign.End)
                 }
@@ -1650,6 +1682,11 @@ private fun QuranPagePreview(
                             )
                             HorizontalDivider(color = Color(0xFFE6DCC7))
                         }
+                    }
+                    if (loadError.isNotBlank()) {
+                        Text("اتصال برقرار نشد؛ نسخه ذخیره‌شده این صفحه نمایش داده می‌شود.",
+                            modifier = Modifier.fillMaxWidth(), color = Color(0xFF8A7651),
+                            fontSize = 10.sp, textAlign = TextAlign.End)
                     }
                     Text(
                         "متن عربی: رسم عثمانی  |  ترجمه فارسی: مکارم",
