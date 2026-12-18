@@ -481,6 +481,7 @@ private fun MemorialApp() {
                         "شهدا" -> MartyrsPage(navy, query, favoriteIds, persianDigits, onQuery = { query = it }, onSelect = { selected = it }, onToggleFavorite = { toggleFavorite(it) })
                         "ختم قرآن" -> QuranKhatmPage(navy, gold, persianDigits)
                         "آیه و حدیث روز" -> DailyWisdomPage(navy, gold)
+                        "کلام عرفانی روز" -> MysticalSayingPage(navy, gold)
                         "تقویم" -> OccasionsCalendarPage(navy, gold)
                         "تنظیمات" -> SettingsPage(navy, gold, darkMode, { value -> darkMode = value; settingsPrefs.edit().putBoolean("dark_mode_preference", value).apply() }, fontScale, { value -> fontScale = value; settingsPrefs.edit().putFloat("font_scale", value).apply() }, persianDigits, { value -> persianDigits = value; settingsPrefs.edit().putBoolean("persian_digits", value).apply() })
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
@@ -1095,6 +1096,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
     ) {
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item { PrayerTimesBar(navy, gold) }
+        item { HomeMysticalSayingCard(navy, gold) { onNavigate("کلام عرفانی روز") } }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item {
             Column(
@@ -1875,6 +1877,45 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
     }
 }
 
+private data class MysticalSaying(
+    val text: String,
+    val author: String,
+    val source: String,
+    val reflection: String,
+    val sourceUrl: String
+)
+
+private val mysticalSayings = listOf(
+    MysticalSaying(
+        "هر کسی کو دور ماند از اصل خویش / باز جوید روزگار وصل خویش",
+        "مولانا جلال‌الدین محمد بلخی",
+        "مثنوی معنوی، دفتر اول، سرآغاز",
+        "این بیت از شوق بازگشت به ریشه و حقیقت سخن می‌گوید؛ گاهی آرامش در شناختن اصل خویش و دوباره پیدا کردن راه معناست.",
+        "https://ganjoor.net/moulavi/masnavi/daftar1/sh1/"
+    ),
+    MysticalSaying(
+        "به جهان خُرَّم از آنم که جهان خُرَّم از اوست / عاشقم بر همه عالم که همه عالم از اوست",
+        "سعدی",
+        "مواعظ، غزلیات، غزل شمارهٔ ۱۳",
+        "نگاه عاشقانه به جهان، از دیدن نشانه‌های لطف و زیبایی در آفریده‌ها آغاز می‌شود؛ مهربانی با جهان، ریشه در شناخت سرچشمه هستی دارد.",
+        "https://ganjoor.net/saadi/mavaez/ghazal2/sh13"
+    ),
+    MysticalSaying(
+        "دوش وقت سحر، از غصه نجاتم دادند / واندر آن ظلمت شب، آب حیاتم دادند",
+        "حافظ",
+        "دیوان حافظ، غزلیات، غزل شمارهٔ ۱۸۳",
+        "سحر در شعر عرفانی می‌تواند نماد بیداری دل و امیدی باشد که پس از تاریکی و اندوه پدیدار می‌شود.",
+        "https://ganjoor.net/hafez/ghazal/sh183/"
+    ),
+    MysticalSaying(
+        "این جهان کوه است و فعل ما ندا / سوی ما آید نداها را صدا",
+        "مولانا جلال‌الدین محمد بلخی",
+        "مثنوی معنوی، دفتر اول، بخش ۹",
+        "رفتار و گفتار انسان بی‌اثر نمی‌ماند؛ آنچه در جهان می‌پراکنیم، به شکلی به زندگی خودمان و دیگران بازمی‌گردد.",
+        "https://ganjoor.net/moulavi/masnavi/daftar1/sh9"
+    )
+)
+
 private data class DailyWisdom(
     val verse: String, val verseMeaning: String, val verseSource: String,
     val hadith: String, val hadithMeaning: String, val hadithSource: String
@@ -1889,6 +1930,145 @@ private val dailyWisdoms = listOf(
     DailyWisdom("وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", "هر کس بر خدا توکل کند، خدا برای او کافی است.", "قرآن کریم، سوره طلاق، آیه ۳", "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "ایمان کامل نمی‌شود مگر آن‌که برای برادرش همان را بخواهد که برای خود می‌خواهد.", "صحیح بخاری، حدیث ۱۳؛ صحیح مسلم، حدیث ۴۵"),
     DailyWisdom("فَاذْكُرُونِي أَذْكُرْكُمْ", "پس مرا یاد کنید تا شما را یاد کنم.", "قرآن کریم، سوره بقره، آیه ۱۵۲", "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ", "هر کس به خدا و روز قیامت ایمان دارد، سخن نیک بگوید یا سکوت کند.", "صحیح بخاری، حدیث ۶۰۱۸؛ صحیح مسلم، حدیث ۴۷")
 )
+
+@Composable
+private fun HomeMysticalSayingCard(navy: Color, gold: Color, onOpen: () -> Unit) {
+    val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
+    val saying = mysticalSayings[(day - 1) % mysticalSayings.size]
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onOpen() },
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF263B55)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Brush.linearGradient(listOf(Color(0xFF172A40), Color(0xFF344C68), Color(0xFF68543A))))
+                .padding(17.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = Color.White.copy(alpha = .13f), shape = RoundedCornerShape(50)) {
+                    Text("حکمت و معرفت", color = Color.White, fontSize = 10.sp,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+                Spacer(Modifier.weight(1f))
+                Text("کلام عرفانی روز", color = Color(0xFFE7D09A), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("«" + saying.text + "»", color = Color.White, fontSize = 17.sp,
+                lineHeight = 31.sp, textAlign = TextAlign.Right, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(9.dp))
+            Text(saying.author, color = Color(0xFFE7D09A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text("برای خواندن برداشت و منبع، لمس کنید ←", color = Color.White.copy(alpha = .82f), fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+private fun MysticalSayingPage(navy: Color, gold: Color) {
+    val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
+    val todayIndex = (day - 1) % mysticalSayings.size
+    var selectedIndex by remember { mutableIntStateOf(todayIndex) }
+    val saying = mysticalSayings[selectedIndex]
+    val context = LocalContext.current
+    val cream = MaterialTheme.colorScheme.background
+    Column(
+        Modifier.fillMaxSize().background(cream).verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF172A40)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(Brush.linearGradient(listOf(Color(0xFF172A40), Color(0xFF344C68), Color(0xFF80643F))))
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                Text("چراغی برای دل و جان", color = Color(0xFFE7D09A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("کلام عرفانی روز", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                Text("هر روز، سخنی از گنجینه ادب و عرفان فارسی", color = Color.White.copy(alpha = .82f), fontSize = 11.sp)
+                Spacer(Modifier.height(14.dp))
+                Surface(color = Color.White.copy(alpha = .13f), shape = RoundedCornerShape(50)) {
+                    Text("سخن " + (selectedIndex + 1) + " از " + mysticalSayings.size, color = Color.White,
+                        fontSize = 10.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .28f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.End) {
+                Text("✦", color = gold, fontSize = 25.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("«" + saying.text + "»", color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 21.sp, lineHeight = 38.sp, textAlign = TextAlign.Right, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(16.dp))
+                Text(saying.author, color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(saying.source, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        SectionCard("برداشت امروز", saying.reflection)
+        Spacer(Modifier.height(8.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
+                Text("منبع و امانت در نقل", color = navy, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("متن بالا از اثر معرفی‌شده نقل شده است. برداشت زیر شعر، توضیح کوتاه تدوین‌کننده برنامه است و نقل‌قول از شاعر نیست.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 18.sp,
+                    textAlign = TextAlign.Right)
+                TextButton(onClick = {
+                    try {
+                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(saying.sourceUrl)))
+                    } catch (_: Exception) { }
+                }) {
+                    Text("مشاهده متن در گنجور", color = navy)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { selectedIndex = (selectedIndex + 1) % mysticalSayings.size }) {
+                Text("روز بعد", color = navy)
+            }
+            Text("مرور کلام‌ها", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            TextButton(onClick = { selectedIndex = Math.floorMod(selectedIndex - 1, mysticalSayings.size) }) {
+                Text("روز قبل", color = navy)
+            }
+        }
+        OutlinedButton(
+            onClick = {
+                val shareText = "کلام عرفانی روز\n«" + saying.text + "»\n— " + saying.author + "\n" + saying.source + "\n\n" + saying.sourceUrl
+                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                }
+                context.startActivity(android.content.Intent.createChooser(intent, "اشتراک‌گذاری کلام عرفانی"))
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Icon(Icons.Default.Share, contentDescription = null)
+            Spacer(Modifier.width(7.dp))
+            Text("اشتراک‌گذاری کلام امروز")
+        }
+        Spacer(Modifier.height(14.dp))
+    }
+}
 
 @Composable
 private fun DailyWisdomPage(navy: Color, gold: Color) {
