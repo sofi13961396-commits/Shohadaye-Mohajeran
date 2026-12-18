@@ -1,6 +1,7 @@
 package ir.mohajeran.shohada
 
 import android.os.Bundle
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -398,6 +399,27 @@ private fun MemorialApp() {
                 }
                 selected!!.tags.forEach { Text(it, color = navy, fontSize = 12.sp) }
                 val info = martyrInformation(selected!!)
+                OutlinedButton(
+                    onClick = {
+                        val shareText = buildString {
+                            append("یادمان شهدای مهاجران همدان\n")
+                            append("پرونده: ${selected!!.name} (${selected!!.id})\n\n")
+                            append("زندگی‌نامه و اطلاعات:\n$info\n\n")
+                            append("سخن رهبر انقلاب درباره شهدا:\n${martyrLeaderQuote(selected!!)}\n\n")
+                            append("یادداشت یادبود:\n${martyrMemorialNote(selected!!)}")
+                        }
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(Intent.createChooser(sendIntent, "اشتراک‌گذاری پرونده شهید"))
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.Share, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("اشتراک‌گذاری متن پرونده")
+                }
                 SectionCard("زندگی‌نامه و اطلاعات شهید", info)
                 SectionCard("سخن رهبر انقلاب درباره شهدا", martyrLeaderQuote(selected!!))
                 SectionCard("یادداشت یادبود؛ متن فرهنگی", martyrMemorialNote(selected!!))
@@ -1003,7 +1025,11 @@ private fun MartyrsPage(
     val filters = listOf("همه", "علاقه‌مندی‌ها", "سردار شاخص", "جاویدالاثر", "طلبه شهید", "خانواده دو شهید")
     val normalizedQuery = normalizeSearchText(query)
     val filtered = martyrs.filter { martyr ->
-        val searchableText = normalizeSearchText(listOf(martyr.name, martyr.id).plus(martyr.tags).joinToString(" "))
+        val searchableText = normalizeSearchText(
+            listOf(martyr.name, martyr.id, martyrInformation(martyr))
+                .plus(martyr.tags)
+                .joinToString(" ")
+        )
         val matchesQuery = normalizedQuery.isBlank() || searchableText.contains(normalizedQuery)
         val matchesTag = when (activeFilter) {
             "همه" -> true
@@ -1053,7 +1079,7 @@ private fun MartyrsPage(
             onValueChange = onQuery,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("جست‌وجوی نام، شناسه یا عنوان پرونده") },
+            placeholder = { Text("جست‌وجوی نام، شناسه، محل یا متن زندگی‌نامه") },
             trailingIcon = {
                 if (query.isNotBlank()) {
                     IconButton(onClick = { onQuery("") }) {
