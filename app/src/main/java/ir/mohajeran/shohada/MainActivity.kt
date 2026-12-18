@@ -1889,7 +1889,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                     else -> {
                         val update = QuranKhatmCoverage.addRange(coveredPages, from, to)
                         val overlap = (to - from + 1) - update.newlyCoveredPages
-                        val nextTotalPages = totalPages + (to - from + 1)
+                        val nextTotalPages = totalPages + update.newlyCoveredPages
                         val nextCompletedKhatms = completedKhatms + if (update.completed) 1 else 0
                         val line = "${reader.ifBlank { "قاری گرامی" }} | صفحات $from تا $to | ${dedication.ifBlank { "به نیابت از همه شهدا" }} | ${update.newlyCoveredPages} صفحه یکتا"
                         val nextRecords = listOf(line, records).filter { it.isNotBlank() }.take(30).joinToString("\n")
