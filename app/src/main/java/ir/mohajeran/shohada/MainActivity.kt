@@ -99,12 +99,20 @@ internal object BackupKeyDerivation {
  * Portable, password-encrypted backup for the app's currently persisted local data.
  * Format: 8-byte magic, 16-byte salt, 12-byte GCM nonce, authenticated ciphertext.
  */
+internal val memorialBackupPreferenceFiles = listOf(
+    "martyr_favorites",
+    "quran_khatm_local",
+    "memorial_settings",
+    "community_drafts_local",
+    "prayer_times_settings"
+)
+
 private object MemorialBackup {
     private const val MAGIC = "SHOHADA1"
     private const val ITERATIONS = 310_000
     private const val KEY_BITS = 256
     private const val MAX_BACKUP_BYTES = 10 * 1024 * 1024
-    private val preferenceFiles = listOf("martyr_favorites", "quran_khatm_local", "memorial_settings", "community_drafts_local")
+    private val preferenceFiles = memorialBackupPreferenceFiles
 
     fun create(context: android.content.Context, password: String): ByteArray {
         require(password.length >= 10) { "Backup password must contain at least 10 characters" }
