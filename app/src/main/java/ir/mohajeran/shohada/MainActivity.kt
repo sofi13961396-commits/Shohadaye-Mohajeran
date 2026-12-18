@@ -1432,7 +1432,7 @@ private fun MartyrsPage(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF123B2D)),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End) {
@@ -1453,8 +1453,8 @@ private fun MartyrsPage(
                 Text("مبنای فهرست و بررسی", color = navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text("اسامی اولیه بر پایه گزارش‌های یادواره ۵۸ شهید شهر مهاجران گردآوری شده‌اند. پرونده زندگی‌نامه، تصویر، تاریخ‌ها و پیوندهای خانوادگی هر شهید جداگانه نیازمند تطبیق و تکمیل است.", color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, lineHeight = 18.sp, textAlign = TextAlign.Right)
                 Spacer(Modifier.height(6.dp))
-                Text("منبع ۱: خبرگزاری تسنیم، ۷ اسفند ۱۳۹۶  ↗", color = Color(0xFF315B78), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1396/12/07/1667376/%D9%87%D9%85%D8%AF%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%D9%88%D8%A7%D8%B1%D9%87-58-%D8%B4%D9%87%DB%8C%D8%AF-%D9%88-3-%D8%B3%D8%B1%D8%AF%D8%A7%D8%B1-%D8%B1%D8%B4%DB%8C%D8%AF-%D8%B4%D9%87%D8%B1-%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D9%85%DB%8C-%D8%B4%D9%88%D8%AF") })
-                Text("منبع ۲: خبرگزاری تسنیم، ۱۹ بهمن ۱۳۹۷  ↗", color = Color(0xFF315B78), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1397/11/19/1942736/%D9%87%D9%85%D8%AF%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%D9%88%D8%A7%D8%B1%D9%87-58-%D8%B4%D9%87%DB%8C%D8%AF-%D8%B4%D9%87%D8%B1-%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86-%D8%AF%D8%B1-%D8%B4%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%AA-%D8%AD%D8%B6%D8%B1%D8%AA-%D8%B2%D9%87%D8%B1%D8%A7-%D8%B3-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D9%85%DB%8C-%D8%B4%D9%88%D8%AF") })
+                Text("منبع ۱: خبرگزاری تسنیم، ۷ اسفند ۱۳۹۶  ↗", color = Color(0xFF174735), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1396/12/07/1667376/%D9%87%D9%85%D8%AF%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%D9%88%D8%A7%D8%B1%D9%87-58-%D8%B4%D9%87%DB%8C%D8%AF-%D9%88-3-%D8%B3%D8%B1%D8%AF%D8%A7%D8%B1-%D8%B1%D8%B4%DB%8C%D8%AF-%D8%B4%D9%87%D8%B1-%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D9%85%DB%8C-%D8%B4%D9%88%D8%AF") })
+                Text("منبع ۲: خبرگزاری تسنیم، ۱۹ بهمن ۱۳۹۷  ↗", color = Color(0xFF174735), fontSize = 10.sp, modifier = Modifier.clickable { uriHandler.openUri("https://www.tasnimnews.ir/fa/news/1397/11/19/1942736/%D9%87%D9%85%D8%AF%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%D9%88%D8%A7%D8%B1%D9%87-58-%D8%B4%D9%87%DB%8C%D8%AF-%D8%B4%D9%87%D8%B1-%D9%85%D9%87%D8%A7%D8%AC%D8%B1%D8%A7%D9%86-%D8%AF%D8%B1-%D8%B4%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%AA-%D8%AD%D8%B6%D8%B1%D8%AA-%D8%B2%D9%87%D8%B1%D8%A7-%D8%B3-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D9%85%DB%8C-%D8%B4%D9%88%D8%AF") })
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -1856,15 +1856,15 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick={mode="juz"},modifier=Modifier.weight(1f),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(mode=="juz") Color(0xFF142638) else Color.LightGray,contentColor=if(mode=="juz") Color.White else navy)) { Icon(Icons.Default.Bookmark,null); Text("انتخاب جزء") }
-                    OutlinedButton(onClick={mode="page"},modifier=Modifier.weight(1f),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(mode=="page") Color(0xFF142638) else Color.LightGray,contentColor=if(mode=="page") Color.White else navy)) { Icon(Icons.Default.GridView,null); Text("انتخاب صفحه") }
+                    OutlinedButton(onClick={mode="juz"},modifier=Modifier.weight(1f),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(mode=="juz") Color(0xFF123B2D) else Color.LightGray,contentColor=if(mode=="juz") Color.White else navy)) { Icon(Icons.Default.Bookmark,null); Text("انتخاب جزء") }
+                    OutlinedButton(onClick={mode="page"},modifier=Modifier.weight(1f),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(mode=="page") Color(0xFF123B2D) else Color.LightGray,contentColor=if(mode=="page") Color.White else navy)) { Icon(Icons.Default.GridView,null); Text("انتخاب صفحه") }
                 }
                 if(mode=="juz") {
                     Text("جزءهای خوانده‌نشده خاکستری و جزءهای تکمیل‌شده سبز می‌شوند.",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     val starts=listOf(1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582)
                     starts.chunked(5).forEachIndexed { ri,row -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                         row.forEachIndexed { ci,from -> val n=ri*5+ci+1; val to=if(n==30)604 else starts[n]-1; val done=(from..to).all{it in coveredPages}
-                            OutlinedButton(onClick={showPreview(from);if(!done)saveSelectedPages((from..to).toSet(),"جزء $n")},modifier=Modifier.weight(1f).heightIn(min=46.dp),contentPadding=PaddingValues(1.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(done) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(done) Color.White else Color.DarkGray)) { Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(if(done) Icons.Default.CheckCircle else Icons.Default.Circle,null,Modifier.size(15.dp));Text("جزء "+displayDigits(n.toString(),persianDigits),fontSize=10.sp)} }
+                            OutlinedButton(onClick={showPreview(from);if(!done)saveSelectedPages((from..to).toSet(),"جزء $n")},modifier=Modifier.weight(1f).heightIn(min=46.dp),contentPadding=PaddingValues(1.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(done) Color(0xFF28734A) else Color(0xFFECE8DA),contentColor=if(done) Color.White else Color(0xFF66736A))) { Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(if(done) Icons.Default.CheckCircle else Icons.Default.Circle,null,Modifier.size(15.dp));Text("جزء "+displayDigits(n.toString(),persianDigits),fontSize=10.sp)} }
                         }; repeat(5-row.size){Spacer(Modifier.weight(1f))}
                     } }
                 } else {
@@ -1879,7 +1879,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                         }
                         if(expanded) pages.chunked(6).forEach { chunk -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                             chunk.forEach { p -> val selected=p in coveredPages
-                                OutlinedButton(onClick={showPreview(p);if(!selected)saveSelectedPages(setOf(p),"سوره $name، صفحه $p")},modifier=Modifier.weight(1f).heightIn(min=38.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(selected) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(selected) Color.White else Color.DarkGray)) { Text(displayDigits(p.toString(),persianDigits),fontSize=11.sp) }
+                                OutlinedButton(onClick={showPreview(p);if(!selected)saveSelectedPages(setOf(p),"سوره $name، صفحه $p")},modifier=Modifier.weight(1f).heightIn(min=38.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(selected) Color(0xFF28734A) else Color(0xFFECE8DA),contentColor=if(selected) Color.White else Color(0xFF66736A))) { Text(displayDigits(p.toString(),persianDigits),fontSize=11.sp) }
                             }; repeat(6-chunk.size){Spacer(Modifier.weight(1f))}
                         } }
                         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
@@ -1957,7 +1957,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                         }
                     }
                 }
-            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))) {
+            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF123B2D))) {
                 Text("ثبت بازه صفحات قرائت‌شده", color = Color.White)
             }
         }
@@ -2091,7 +2091,7 @@ private fun HomeMysticalSayingCard(navy: Color, gold: Color, onOpen: () -> Unit)
     ) {
         Column(
             Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF172A40), Color(0xFF344C68), Color(0xFF68543A))))
+                .background(Brush.linearGradient(listOf(Color(0xFF123B2D), Color(0xFF1D6045), Color(0xFF8A6A39))))
                 .padding(17.dp),
             horizontalAlignment = Alignment.End
         ) {
@@ -2129,12 +2129,12 @@ private fun MysticalSayingPage(navy: Color, gold: Color) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF172A40)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF123B2D)),
             elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
         ) {
             Column(
                 Modifier.fillMaxWidth()
-                    .background(Brush.linearGradient(listOf(Color(0xFF172A40), Color(0xFF344C68), Color(0xFF80643F))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF123B2D), Color(0xFF1D6045), Color(0xFF9A7737))))
                     .padding(20.dp),
                 horizontalAlignment = Alignment.End
             ) {
@@ -2245,7 +2245,7 @@ private fun DailyWisdomPage(navy: Color, gold: Color) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF123B2D)),
             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Box(Modifier.fillMaxWidth()) {
@@ -2692,7 +2692,7 @@ private fun LocalEvidenceQueuePage(
         Button(
             onClick = { picker.launch(mimeTypes) },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF123B2D))
         ) {
             Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
             Spacer(Modifier.width(6.dp))
@@ -2908,7 +2908,7 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF142638))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF123B2D))
                 ) {
                     Icon(Icons.Default.Send, contentDescription = null, tint = Color.White)
                     Spacer(Modifier.width(7.dp))
