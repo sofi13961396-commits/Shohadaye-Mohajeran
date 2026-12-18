@@ -5,6 +5,14 @@ import org.junit.Test
 
 class BackupKeyDerivationTest {
     @Test
+    fun encryptedBackupIncludesPrayerCityAndCachedTimesPreferences() {
+        org.junit.Assert.assertTrue("prayer_times_settings" in memorialBackupPreferenceFiles)
+        org.junit.Assert.assertTrue("memorial_settings" in memorialBackupPreferenceFiles)
+        org.junit.Assert.assertTrue("martyr_favorites" in memorialBackupPreferenceFiles)
+        org.junit.Assert.assertTrue("quran_khatm_local" in memorialBackupPreferenceFiles)
+    }
+
+    @Test
     fun matchesPbkdf2HmacSha256KnownVector() {
         val actual = BackupKeyDerivation.derive(
             password = "password",
