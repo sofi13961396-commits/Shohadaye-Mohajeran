@@ -1223,12 +1223,20 @@ private fun HomeTile(
     gold: Color,
     onClick: () -> Unit
 ) {
+    val accent = when {
+        title.contains("قرآن") || title.contains("آیه") -> Color(0xFF82A995)
+        title.contains("شهدا") || title.contains("یادمان") -> Color(0xFFC58B72)
+        title.contains("گالری") || title.contains("تصویر") -> Color(0xFF879DC5)
+        title.contains("تقویم") || title.contains("اوقات") -> Color(0xFF9B8AB8)
+        title.contains("منابع") || title.contains("کتاب") -> Color(0xFFC2A15D)
+        else -> Color(0xFF83AAA7)
+    }
     Card(
         modifier = modifier.heightIn(min = 116.dp).clickable { onClick() },
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .34f))
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .34f))
     ) {
         Column(
             Modifier.fillMaxWidth().padding(14.dp),
@@ -1239,9 +1247,9 @@ private fun HomeTile(
                 Icon(Icons.Default.ChevronLeft, contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.weight(1f))
-                Surface(color = gold.copy(alpha = .17f), shape = RoundedCornerShape(15.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .32f))) {
-                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                Surface(color = accent.copy(alpha = .16f), shape = RoundedCornerShape(15.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .32f))) {
+                    Icon(icon, contentDescription = null, tint = accent,
                         modifier = Modifier.padding(11.dp).size(27.dp))
                 }
             }
