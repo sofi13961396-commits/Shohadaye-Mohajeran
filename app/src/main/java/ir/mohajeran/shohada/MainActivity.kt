@@ -2964,8 +2964,10 @@ private fun ResearchLibraryPage(navy: Color, gold: Color) {
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),horizontalAlignment=Alignment.End) {
         Text("کتابخانه و منابع پژوهش",color=navy,fontSize=22.sp,fontWeight=FontWeight.Bold)
-        Text("منابع منتشرشده برای بررسی فهرست و پرونده‌ها؛ هر منبع فقط در محدوده محتوای خودش معتبر است.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=11.sp,lineHeight=19.sp,textAlign=TextAlign.End)
+        Text("منابع منتشرشده و اسناد ارسالی برای بررسی فهرست و پرونده‌ها؛ هر منبع فقط در محدوده محتوای خودش معتبر است.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=11.sp,lineHeight=19.sp,textAlign=TextAlign.End)
         Spacer(Modifier.height(10.dp))
+        SectionCard("اسناد بی‌نام؛ در انتظار شناسایی", unmatchedSubmittedDocuments())
+        Spacer(Modifier.height(8.dp))
         OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("جست‌وجوی عنوان، ناشر یا موضوع")},trailingIcon={Icon(Icons.Default.Search,contentDescription=null)})
         Spacer(Modifier.height(8.dp))
         Row(
