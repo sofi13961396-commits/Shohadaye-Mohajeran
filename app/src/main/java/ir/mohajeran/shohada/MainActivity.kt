@@ -718,7 +718,7 @@ private fun HomeMemorialArtwork() {
             Icon(Icons.Default.MilitaryTech, contentDescription = null, tint = Color(0xFFFFE2A0), modifier = Modifier.align(Alignment.CenterStart).padding(start = 24.dp).size(54.dp))
             Column(Modifier.align(Alignment.CenterEnd).padding(horizontal = 18.dp), horizontalAlignment = Alignment.End) {
                 Text("یادشان چراغ راه ماست", color = Color(0xFFFFD98A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("گنجینه تصویری شهدای مهاجران", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text("گنجینه یاد و خاطرات شهدای مهاجران", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                 Text("نام‌ها، روایت‌ها و خاطرات یک شهر", color = Color.White.copy(alpha = .85f), fontSize = 10.sp)
             }
         }
@@ -778,37 +778,37 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
             }
         }
         item {
-            Text("دسترسی سریع", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+            Text("راه‌های ورود به یادمان", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HomeTile("فهرست شهدا", "۵۸ پرونده", Icons.Default.Groups, Modifier.weight(1f), navy, gold) { onNavigate("شهدا") }
-                HomeTile("ختم قرآن", "مشارکت مردمی", Icons.Default.MenuBook, Modifier.weight(1f), navy, gold) { onNavigate("ختم قرآن") }
+                HomeTile("پرونده‌های شهدا", "۵۸ نام و یاد", Icons.Default.Groups, Modifier.weight(1f), navy, gold) { onNavigate("شهدا") }
+                HomeTile("ختم قرآن به یاد شهدا", "نذر تلاوت و مشارکت", Icons.Default.MenuBook, Modifier.weight(1f), navy, gold) { onNavigate("ختم قرآن") }
             }
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HomeTile("گالری تصاویر", "آرشیو تصویری", Icons.Default.PhotoLibrary, Modifier.weight(1f), navy, gold) { onNavigate("گالری") }
-                HomeTile("ارسال اطلاعات", "اصلاحیه و خاطره", Icons.Default.VolunteerActivism, Modifier.weight(1f), navy, gold) { onNavigate("ارسال اطلاعات به مدیر") }
+                HomeTile("اسناد و تصاویر یادمان", "آرشیو مستند مهاجران", Icons.Default.PhotoLibrary, Modifier.weight(1f), navy, gold) { onNavigate("گالری") }
+                HomeTile("همراهی در تکمیل یادمان", "خاطره، سند و اصلاح اطلاعات", Icons.Default.VolunteerActivism, Modifier.weight(1f), navy, gold) { onNavigate("ارسال اطلاعات به مدیر") }
             }
         }
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item {
-            Text("بخش‌های یادمان", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+            Text("گنجینه‌های یادمان", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
         }
-        item { MenuCard("تقویم و مناسبت‌ها", "تقویم شمسی و مناسبت‌های تطبیق‌داده‌شده", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
-        item { MenuCard("تاریخچه دفاع مقدس", "رویدادها، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
-        item { MenuCard("خاطرات و روایت‌ها", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.AutoStories, navy) { onNavigate("خاطرات و روایت‌ها") } }
-        item { MenuCard("خانواده‌های دو شهید", "معرفی سه خانواده دارای دو شهید", Icons.Default.FamilyRestroom, navy) { onNavigate("خانواده‌های دو شهید") } }
-        item { MenuCard("مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها", Icons.Default.Map, navy) { onNavigate("مناطق عملیاتی") } }
-        item { MenuCard("یادمان‌ها و مکان‌ها", "گلزار و مکان‌های تأییدشده", Icons.Default.LocationOn, navy) { onNavigate("یادمان‌ها و مکان‌ها") } }
-        item { MenuCard("شهدای گمنام", "یادمان مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("شهدای گمنام") } }
-        item { MenuCard("کتابخانه و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("کتابخانه و منابع") } }
-        item { MenuCard("تنظیمات برنامه", "ظاهر، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
-        item { MenuCard("راهنما و حریم خصوصی", "روش استفاده و اعتبار منابع", Icons.Default.Policy, navy) { onNavigate("راهنما و حریم خصوصی") } }
-        item { MenuCard("درباره پروژه", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
+        item { MenuCard("تقویم ایثار و مناسبت‌ها", "روزشمار شمسی و مناسبت‌های تأییدشده", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
+        item { MenuCard("روزشمار دفاع مقدس", "رویدادها، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
+        item { MenuCard("روایت‌های ایثار و خاطرات", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.AutoStories, navy) { onNavigate("خاطرات و روایت‌ها") } }
+        item { MenuCard("خانواده‌های ایثارگر", "معرفی سه خانواده دارای دو شهید", Icons.Default.FamilyRestroom, navy) { onNavigate("خانواده‌های دو شهید") } }
+        item { MenuCard("جبهه‌ها و مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها", Icons.Default.Map, navy) { onNavigate("مناطق عملیاتی") } }
+        item { MenuCard("گلزارها و یادمان‌ها", "گلزار و مکان‌های تأییدشده", Icons.Default.LocationOn, navy) { onNavigate("یادمان‌ها و مکان‌ها") } }
+        item { MenuCard("یادمان شهدای گمنام", "بخش مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("شهدای گمنام") } }
+        item { MenuCard("کتابخانه اسناد و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("کتابخانه و منابع") } }
+        item { MenuCard("تنظیمات یادمان", "ظاهر، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
+        item { MenuCard("راهنمای یادمان و حریم خصوصی", "روش استفاده و اعتبار منابع", Icons.Default.Policy, navy) { onNavigate("راهنما و حریم خصوصی") } }
+        item { MenuCard("درباره یادمان شهدای مهاجران", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
         item { Spacer(Modifier.height(8.dp)) }
     }
 }
