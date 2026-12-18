@@ -1167,8 +1167,8 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
 @Composable
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxSize().background(cream).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item { HomeMemorialArtwork() }
@@ -1176,31 +1176,46 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { HomeMysticalSayingCard(navy, gold) { onNavigate("کلام عرفانی روز") } }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatCard("۵۸", "شهید", Modifier.weight(1f), navy)
-                StatCard("۲", "جاویدالاثر", Modifier.weight(1f), navy, "مصطفی قنبری\nغدیر جمشیدی")
-                StatCard("۳", "سردار شاخص", Modifier.weight(1f), navy, "حسن صوفی\nمحمدتقی ترکمنی\nمحمد الوندی")
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .24f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    StatCard("۵۸", "شهید", Modifier.weight(1f), navy)
+                    StatCard("۲", "جاویدالاثر", Modifier.weight(1f), navy, "مصطفی قنبری\nغدیر جمشیدی")
+                    StatCard("۳", "سردار شاخص", Modifier.weight(1f), navy, "حسن صوفی\nمحمدتقی ترکمنی\nمحمد الوندی")
+                }
             }
         }
         item {
-            Text("راه‌های ورود به یادمان", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(4.dp).height(22.dp).background(gold, RoundedCornerShape(4.dp)))
+                Spacer(Modifier.width(8.dp))
+                Text("دسترسی سریع", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                Text("بخش‌های اصلی یادمان", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 HomeTile("پرونده‌های شهدا", "۵۸ نام و یاد", Icons.Default.Groups, Modifier.weight(1f), navy, gold) { onNavigate("شهدا") }
-                HomeTile("ختم قرآن به یاد شهدا", "نذر تلاوت و مشارکت", Icons.Default.MenuBook, Modifier.weight(1f), navy, gold) { onNavigate("ختم قرآن") }
+                HomeTile("ختم قرآن", "نذر تلاوت به یاد شهدا", Icons.Default.MenuBook, Modifier.weight(1f), navy, gold) { onNavigate("ختم قرآن") }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HomeTile("اسناد و تصاویر یادمان", "آرشیو مستند مهاجران", Icons.Default.PhotoLibrary, Modifier.weight(1f), navy, gold) { onNavigate("گالری") }
-                HomeTile("همراهی در تکمیل یادمان", "خاطره، سند و اصلاح اطلاعات", Icons.Default.VolunteerActivism, Modifier.weight(1f), navy, gold) { onNavigate("ارسال اطلاعات به مدیر") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                HomeTile("گالری یادمان", "اسناد و تصاویر", Icons.Default.PhotoLibrary, Modifier.weight(1f), navy, gold) { onNavigate("گالری") }
+                HomeTile("همراهی با یادمان", "ارسال خاطره و اصلاح", Icons.Default.VolunteerActivism, Modifier.weight(1f), navy, gold) { onNavigate("ارسال اطلاعات به مدیر") }
             }
         }
         item {
-            Text("گنجینه‌های یادمان", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(4.dp).height(22.dp).background(gold, RoundedCornerShape(4.dp)))
+                Spacer(Modifier.width(8.dp))
+                Text("بخش‌های فرهنگی و پژوهشی", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                Text("گنجینه یادمان", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            }
         }
         item { MenuCard("تقویم ایثار و مناسبت‌ها", "روزشمار شمسی و مناسبت‌های تأییدشده", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
         item { MenuCard("روزشمار دفاع مقدس", "رویدادها، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
@@ -1208,8 +1223,8 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { MenuCard("یادمان شهدای گمنام", "بخش مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("شهدای گمنام") } }
         item { MenuCard("کتابخانه اسناد و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("کتابخانه و منابع") } }
         item { MenuCard("تنظیمات یادمان", "ظاهر، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
-        item { MenuCard("راهنمای یادمان و حریم خصوصی", "روش استفاده و اعتبار منابع", Icons.Default.Policy, navy) { onNavigate("راهنما و حریم خصوصی") } }
-        item { MenuCard("درباره یادمان شهدای مهاجران", "معرفی آرشیو و معیارهای اعتبارسنجی", Icons.Default.Info, navy) { onNavigate("درباره") } }
+        item { MenuCard("راهنما و حریم خصوصی", "روش استفاده و اعتبار منابع", Icons.Default.Policy, navy) { onNavigate("راهنما و حریم خصوصی") } }
+        item { MenuCard("درباره یادمان شهدای مهاجران", "معرفی آرشیو و معیارهای پژوهش", Icons.Default.Info, navy) { onNavigate("درباره") } }
         item { Spacer(Modifier.height(8.dp)) }
     }
 }
@@ -1225,7 +1240,7 @@ private fun HomeTile(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.heightIn(min = 132.dp).clickable { onClick() },
+        modifier = modifier.heightIn(min = 116.dp).clickable { onClick() },
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
