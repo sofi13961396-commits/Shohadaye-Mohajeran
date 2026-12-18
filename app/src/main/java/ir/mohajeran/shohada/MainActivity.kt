@@ -1266,35 +1266,35 @@ private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onOpen() },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF176B45)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFE0EEE4)),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF0D5138), Color(0xFF176B45), Color(0xFF287A50))))
+                .background(Brush.linearGradient(listOf(Color(0xFFE7F1E8), Color(0xFFC9E0D0), Color(0xFFF2F0E3))))
                 .padding(18.dp),
             horizontalAlignment = Alignment.End
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
-                    Text("قرآن کریم", color = Color.White, fontSize = 10.sp,
+                    Text("قرآن کریم", color = Color(0xFF456B58), fontSize = 10.sp,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                 }
                 Spacer(Modifier.weight(1f))
-                Text("آیه امروز", color = gold, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("آیه امروز", color = Color(0xFF9A7740), fontSize = 17.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(13.dp))
-            Text(today.verse, color = Color.White, fontSize = 23.sp,
+            Text(today.verse, color = Color(0xFF263B32), fontSize = 23.sp,
                 lineHeight = 40.sp, textAlign = TextAlign.Right, fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(9.dp))
-            Text(today.verseMeaning, color = Color.White.copy(alpha = .92f),
+            Text(today.verseMeaning, color = Color(0xFF40574B),
                 fontSize = 13.sp, lineHeight = 24.sp, textAlign = TextAlign.Right)
             Spacer(Modifier.height(9.dp))
-            Text(today.verseSource, color = gold, fontSize = 10.sp, textAlign = TextAlign.Right)
+            Text(today.verseSource, color = Color(0xFF8A6A39), fontSize = 10.sp, textAlign = TextAlign.Right)
             Spacer(Modifier.height(8.dp))
             Text("برای مشاهده حدیث روز و آرشیو، لمس کنید ←",
-                color = Color.White.copy(alpha = .85f), fontSize = 11.sp)
+                color = Color(0xFF53695D), fontSize = 11.sp)
         }
     }
 }
@@ -2098,12 +2098,12 @@ private fun HomeMysticalSayingCard(navy: Color, gold: Color, onOpen: () -> Unit)
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onOpen() },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF123B2D)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF62536F)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
             Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF123B2D), Color(0xFF1D6045), Color(0xFF8A6A39))))
+                .background(Brush.linearGradient(listOf(Color(0xFF4F526D), Color(0xFF80677D), Color(0xFFB78370))))
                 .padding(17.dp),
             horizontalAlignment = Alignment.End
         ) {
