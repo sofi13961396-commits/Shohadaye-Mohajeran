@@ -1767,6 +1767,15 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
     Column(Modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp), horizontalAlignment = Alignment.End) {
         Text("ختم قرآن کریم", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
         Text("سهمی از تلاوت؛ با ثبت بازه صفحات، پوشش واقعی قرآن محاسبه می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        if (previewPage in 1..604) {
+            Spacer(Modifier.height(12.dp))
+            QuranPagePreview(
+                page = previewPage, navy = navy, gold = gold, persianDigits = persianDigits,
+                onClose = { previewPage = 0 },
+                onPrevious = { if (previewPage > 1) previewPage-- },
+                onNext = { if (previewPage < 604) previewPage++ }
+            )
+        }
         Spacer(Modifier.height(14.dp))
         SectionCard("نیت و هدف", "هر فرد می‌تواند بخشی از قرآن را بخواند و ثواب آن را به نیابت از یک شهید یا همه شهدای مهاجران هدیه کند. برای جلوگیری از دوباره‌شماری، شماره صفحه آغاز و پایان ثبت می‌شود.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1820,15 +1829,6 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
             if (ok) { totalPages=total; completedKhatms=completed; coveredPages=next; records=nextRecords; canUndo=true
                 validationMessage=if(finished) "ختم کامل ثبت شد؛ همه گزینه‌ها برای دور بعد خاکستری شدند." else title+" ثبت شد." }
             else validationMessage="ذخیره‌سازی ناموفق بود."
-        }
-        if (previewPage in 1..604) {
-            Spacer(Modifier.height(12.dp))
-            QuranPagePreview(
-                page = previewPage, navy = navy, gold = gold, persianDigits = persianDigits,
-                onClose = { previewPage = 0 },
-                onPrevious = { if (previewPage > 1) previewPage-- },
-                onNext = { if (previewPage < 604) previewPage++ }
-            )
         }
         Spacer(Modifier.height(14.dp))
         Card(Modifier.fillMaxWidth(), shape=RoundedCornerShape(20.dp)) {
