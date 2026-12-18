@@ -1538,7 +1538,8 @@ private fun QuranPagePreview(
     onNext: () -> Unit
 ) {
     val context = LocalContext.current
-    val quranCache = remember { context.getSharedPreferences("quran_khatm_local", android.content.Context.MODE_PRIVATE) }
+    // Keep reading cache separate from khatm progress so backups stay small.
+    val quranCache = remember { context.getSharedPreferences("quran_page_cache", android.content.Context.MODE_PRIVATE) }
     var verses by remember(page) { mutableStateOf<List<QuranPageVerse>>(emptyList()) }
     var loading by remember(page) { mutableStateOf(true) }
     var loadError by remember(page) { mutableStateOf("") }
@@ -1621,7 +1622,22 @@ private fun QuranPagePreview(
                         .put("arabic", verse.arabic)
                         .put("translation", verse.translation))
                 }
-                quranCache.edit().putString("quran_page_cache_$page", cacheArray.toString()).apply()
+                val cacheKey = "quran_page_cache_$page"
+                val timeKey = "quran_page_cache_time_$page"
+                val editor = quranCache.edit()
+                    .putString(cacheKey, cacheArray.toString())
+                    .putLong(timeKey, System.currentTimeMillis())
+                val cachedPages = quranCache.all.keys
+                    .filter { it.startsWith("quran_page_cache_time_") }
+                    .mapNotNull { key -> key.removePrefix("quran_page_cache_time_").toIntOrNull()?.let { it to (quranCache.getLong(key, 0L)) } }
+                    .toMutableList()
+                cachedPages.removeAll { it.first == page }
+                cachedPages.add(page to System.currentTimeMillis())
+                cachedPages.sortedBy { it.second }.take((cachedPages.size - 20).coerceAtLeast(0)).forEach { (oldPage, _) ->
+                    editor.remove("quran_page_cache_$oldPage")
+                    editor.remove("quran_page_cache_time_$oldPage")
+                }
+                editor.apply()
             }
             if (verses.isEmpty()) loadError = "برای این صفحه متنی دریافت نشد."
         } catch (e: CancellationException) {
