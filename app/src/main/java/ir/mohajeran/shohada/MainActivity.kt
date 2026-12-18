@@ -267,7 +267,7 @@ private object MemorialBackup {
         SecretKeySpec(BackupKeyDerivation.derive(password, salt, ITERATIONS, KEY_BITS / 8), "AES")
 }
 
-private data class Martyr(val id: String, val name: String, val tags: List<String> = emptyList())
+internal data class Martyr(val id: String, val name: String, val tags: List<String> = emptyList())
 
 internal val martyrNames = listOf(
 "سید جواد موسوی","علی‌اکبر زنجانی","حسن صوفی","محمدتقی ترکمنی","محمد الوندی",
