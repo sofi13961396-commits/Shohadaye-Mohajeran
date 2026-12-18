@@ -1454,7 +1454,7 @@ private fun MartyrsPage(
         }
         Spacer(Modifier.height(12.dp))
         Text("فهرست ۵۸ شهید", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-        Text("برای هر نام، عکس آرشیویِ قابل تطبیق یا طرح هنری یادبود و متن معرفی اولیه نمایش داده می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 17.sp, textAlign = TextAlign.End)
+        Text("برای هر نام، نشان گل لاله و متن معرفی اولیه نمایش داده می‌شود؛ عکس اختصاصی فقط پس از احراز هویت و مجوز انتشار قابل افزودن است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 17.sp, textAlign = TextAlign.End)
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(
             value = query,
