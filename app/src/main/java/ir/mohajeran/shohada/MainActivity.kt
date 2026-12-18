@@ -800,13 +800,18 @@ private suspend fun loadPrayerTimes(city: PrayerCity): List<PrayerTimeEntry> =
                 throw java.io.IOException("Prayer-time service returned an invalid response")
             }
             val timings = root.getJSONObject("data").getJSONObject("timings")
-            listOf(
+            val entries = listOf(
                 "اذان صبح" to "Fajr", "طلوع آفتاب" to "Sunrise",
                 "اذان ظهر" to "Dhuhr", "اذان عصر" to "Asr",
                 "غروب آفتاب" to "Sunset", "اذان مغرب" to "Maghrib", "اذان عشا" to "Isha"
             ).map { (label, key) ->
-                PrayerTimeEntry(label, key, timings.optString(key, "--:--").substringBefore(" "))
+                PrayerTimeEntry(label, key, timings.optString(key, "").substringBefore(" ").trim())
             }
+            val validTime = Regex("(?:[01]\\d|2[0-3]):[0-5]\\d")
+            if (entries.any { !validTime.matches(it.time) }) {
+                throw java.io.IOException("Prayer-time response contains missing or invalid times")
+            }
+            entries
         } finally {
             connection.disconnect()
         }
