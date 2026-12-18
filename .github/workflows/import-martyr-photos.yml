@@ -1,0 +1,43 @@
+name: Import martyr photos and build APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SHOHADA3_GITHUB_UPLOAD.zip"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Extract verified archive into app assets
+        run: |
+          test -f SHOHADA3_GITHUB_UPLOAD.zip
+          mkdir -p app/src/main/assets/martyrs
+          unzip -o SHOHADA3_GITHUB_UPLOAD.zip -d /tmp/martyr-photos
+          find /tmp/martyr-photos -type f -iname '*.jpg' -exec cp {} app/src/main/assets/martyrs/ \;
+          count=$(find app/src/main/assets/martyrs -type f -iname '*.jpg' | wc -l)
+          test "$count" -eq 60
+          echo "Imported $count photos"
+      - name: Commit imported photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/martyrs
+          git commit -m "Add 60 prepared martyr photos to app assets" || echo "No changes to commit"
+          git push
+      - name: Build Android APK
+        run: chmod +x ./gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shohadaye-Mohajeran-with-photos
+          path: app/build/outputs/apk/debug/*.apk
