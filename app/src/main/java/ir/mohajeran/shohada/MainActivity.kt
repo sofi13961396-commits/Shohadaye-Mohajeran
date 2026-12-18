@@ -822,6 +822,7 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
     var prayerTimes by remember { mutableStateOf<List<PrayerTimeEntry>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var cachedTimesAreToday by remember { mutableStateOf(false) }
     var refreshKey by remember { mutableIntStateOf(0) }
     var clockTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
@@ -832,6 +833,7 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
         try {
             val freshTimes = loadPrayerTimes(city)
             prayerTimes = freshTimes
+            cachedTimesAreToday = true
             val cached = org.json.JSONArray().apply {
                 freshTimes.forEach { entry ->
                     put(org.json.JSONObject().apply {
@@ -852,6 +854,10 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
         } catch (_: Exception) {
             error = true
             val cachedText = prefs.getString("times_${city.name}", null)
+            val today = SimpleDateFormat("dd-MM-yyyy", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("Asia/Tehran")
+            }.format(Date())
+            cachedTimesAreToday = prefs.getString("times_date_${city.name}", null) == today
             if (!cachedText.isNullOrBlank()) {
                 try {
                     val cached = org.json.JSONArray(cachedText)
@@ -970,7 +976,8 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
                     }
                 }
                 Spacer(Modifier.height(9.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (cachedTimesAreToday) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(
                         modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -991,6 +998,14 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
                             Text(sunriseRemainingText, color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         }
                     }
+                    }
+                } else {
+                    Text(
+                        "زمان‌های ذخیره‌شده مربوط به روز دیگری است؛ برای نمایش شمارش معکوس دقیق، اینترنت را وصل و زمان‌ها را به‌روزرسانی کنید.",
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 11.sp,
+                        lineHeight = 17.sp
+                    )
                 }
             }
             if (error && prayerTimes.isNotEmpty()) {
