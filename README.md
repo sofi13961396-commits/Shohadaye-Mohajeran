@@ -23,8 +23,8 @@
 گردش‌کار Android CI در GitHub Actions آزمون‌های واحد، Android lint و ساخت نسخه debug و release را اجرا می‌کند. خروجی‌ها در بخش Artifacts همان اجرای workflow قرار می‌گیرند.
 
 - `Shohadaye-Mohajeran-debug-internal`: فقط برای آزمایش داخلی.
-- `Shohadaye-Mohajeran-1.0.27-release-unsigned`: نسخه انتشار بدون امضا؛ برای نصب عمومی یا بارگذاری در بازار/مایکت آماده نیست.
-- `Shohadaye-Mohajeran-1.0.27-release-signed`: فقط پس از تنظیم موفق کلید امضا ساخته می‌شود.
+- `Shohadaye-Mohajeran-1.0.28-release-unsigned`: نسخه انتشار بدون امضا؛ برای نصب عمومی یا بارگذاری در بازار/مایکت آماده نیست.
+- `Shohadaye-Mohajeran-1.0.28-release-signed`: فقط پس از تنظیم موفق کلید امضا ساخته می‌شود.
 
 ## فعال‌سازی امن امضای انتشار
 
