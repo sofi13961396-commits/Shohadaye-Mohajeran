@@ -47,9 +47,9 @@ private val verifiedWarMilestones = listOf(
     VerifiedWarMilestone(
         "۶ مهر ۱۳۵۹",
         "قطعنامه ۴۷۹ شورای امنیت",
-        "شورای امنیت از دو کشور خواست فوراً از ادامه استفاده از زور خودداری کنند و اختلاف را از راه مسالمت‌آمیز پیگیری کنند.",
-        "متن فارسی قطعنامه ۴۷۹ شورای امنیت در ویکی‌نبشته",
-        "https://fa.wikisource.org/wiki/قطعنامه_۴۷۹_شورای_امنیت_سازمان_ملل_متحد"
+        "قطعنامه ۴۷۹ در ۶ مهر ۱۳۵۹ تصویب شد؛ در آن از ایران و عراق خواسته شد از ادامه توسل به زور خودداری کنند.",
+        "مؤسسه تنظیم و نشر آثار امام خمینی؛ بررسی قطعنامه‌های شورای امنیت",
+        "https://isf.icpikw.ir/fa/c3_2594/کلمات-قصار/سیره-عملی-امام-در-مواجهه-با-قطعنامه-598"
     ),
     VerifiedWarMilestone(
         "۲ فروردین ۱۳۶۱",
@@ -68,23 +68,23 @@ private val verifiedWarMilestones = listOf(
     VerifiedWarMilestone(
         "بهمن ۱۳۶۴",
         "عملیات والفجر ۸",
-        "دانشنامه آزاد پارسی ویکیجو، عملیات والفجر ۸ و تصرف بندر فاو را از رویدادهای مهم مرحله پایانی جنگ می‌داند.",
-        "دانشنامه آزاد پارسی ویکیجو، مدخل جنگ ایران و عراق",
-        "https://wikijoo.ir/index.php/جنگ_ایران_و_عراق"
+        "عملیات والفجر ۸ در ساعت ۲۲:۱۰ روز ۲۰ بهمن ۱۳۶۴ در محور فاو آغاز شد.",
+        "خبرگزاری تسنیم؛ گزارش عملیات والفجر ۸",
+        "https://www.tasnimnews.ir/fa/news/1392/11/20/277963/والفجر-8-یکی-از-موفق-ترین-عملیات-های-جنگی-ایران-بود/amp"
     ),
     VerifiedWarMilestone(
         "۲۹ تیر ۱۳۶۶",
         "تصویب قطعنامه ۵۹۸",
-        "شورای امنیت سازمان ملل قطعنامه ۵۹۸ را با هدف پایان دادن به اقدامات نظامی تصویب کرد.",
-        "دانشنامه آزاد پارسی ویکیجو، مدخل قطعنامه ۵۹۸ شورای امنیت",
-        "https://wikijoo.ir/index.php/قطعنامه_۵۹۸_شورای_امنیت"
+        "قطعنامه ۵۹۸ در ۲۹ تیر ۱۳۶۶ در شورای امنیت تصویب شد.",
+        "مؤسسه تنظیم و نشر آثار امام خمینی؛ روند تصویب قطعنامه ۵۹۸",
+        "https://isf.icpikw.ir/fa/c3_2594/کلمات-قصار/سیره-عملی-امام-در-مواجهه-با-قطعنامه-598"
     ),
     VerifiedWarMilestone(
-        "۲۶ تیر ۱۳۶۷",
+        "۲۷ تیر ۱۳۶۷",
         "اعلام پذیرش قطعنامه ۵۹۸ از سوی ایران",
-        "دانشنامه آزاد پارسی ویکیجو اعلام می‌کند که ایران در ۲۶ تیر ۱۳۶۷ پذیرش قطعنامه ۵۹۸ را به شورای امنیت اطلاع داد.",
-        "دانشنامه آزاد پارسی ویکیجو، مدخل قطعنامه ۵۹۸ شورای امنیت",
-        "https://wikijoo.ir/index.php/قطعنامه_۵۹۸_شورای_امنیت"
+        "رئیس‌جمهور وقت ایران در ۲۷ تیر ۱۳۶۷ طی نامه‌ای به دبیرکل سازمان ملل، پذیرش رسمی قطعنامه ۵۹۸ را اعلام کرد.",
+        "مؤسسه تنظیم و نشر آثار امام خمینی؛ نامه پذیرش قطعنامه",
+        "https://isf.icpikw.ir/fa/c3_3279/پیشنهاد-سردبیر/سیره-عملی-امام-در-مواجهه-با-قطعنامه-598"
     ),
     VerifiedWarMilestone(
         "۲۹ مرداد ۱۳۶۷",
@@ -123,12 +123,12 @@ fun WarHistoryPage(navy: Color, gold: Color) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF60445E)),
             elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
         ) {
             Column(
                 Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(Color(0xFF142638), Color(0xFF29465B), Color(0xFF142638)))
+                    Brush.linearGradient(listOf(Color(0xFF60445E), Color(0xFF8A657F), Color(0xFF60445E)))
                 ).padding(20.dp),
                 horizontalAlignment = Alignment.End
             ) {
@@ -170,7 +170,7 @@ fun WarHistoryPage(navy: Color, gold: Color) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     Text("گاه‌شمار مستند اولیه", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("تاریخ‌ها میلادی هستند تا پیش از تطبیق تقویمی، تبدیل نادرست نمایش داده نشود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                    Text("تاریخ رویدادها به تقویم هجری شمسی نمایش داده شده‌اند.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     Spacer(Modifier.height(6.dp))
                 }
                 items(verifiedWarMilestones) { event ->
