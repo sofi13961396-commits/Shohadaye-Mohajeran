@@ -1716,7 +1716,7 @@ private fun QuranPagePreview(
                             Spacer(Modifier.height(5.dp))
                             Text(
                                 verse.arabic + "  ﴿" + displayDigits(verse.ayahInSurah.toString(), persianDigits) + "﴾",
-                                modifier = Modifier.fillMaxWidth(), color = Color(0xFF172B3B),
+                                modifier = Modifier.fillMaxWidth(), color = Color(0xFF174735),
                                 fontSize = 29.sp, lineHeight = 52.sp, textAlign = TextAlign.Right,
                                 fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium
                             )
@@ -2086,7 +2086,7 @@ private fun HomeMysticalSayingCard(navy: Color, gold: Color, onOpen: () -> Unit)
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onOpen() },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF263B55)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF123B2D)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
@@ -2474,7 +2474,7 @@ private fun MemorialArtworkTile(name: String, modifier: Modifier = Modifier) {
     val initials = name.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.toString() }.joinToString(" ")
     Box(
         modifier.clip(RoundedCornerShape(16.dp)).background(
-            Brush.linearGradient(listOf(Color(0xFF132A3D), Color(0xFF345064), Color(0xFFB18A4A)))
+            Brush.linearGradient(listOf(Color(0xFF123B2D), Color(0xFF1D6045), Color(0xFFB18A4A)))
         )
     ) {
         Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color.White.copy(alpha = .10f), modifier = Modifier.align(Alignment.TopStart).size(58.dp))
@@ -2529,7 +2529,7 @@ private fun ArchivalPhotoPreview(url: String, title: String, modifier: Modifier 
                 Text(
                     "تصویر آرشیوی در دسترس نیست؛ این طرح، عکس واقعی شهید نیست",
                     modifier = Modifier.align(Alignment.BottomCenter)
-                        .fillMaxWidth().background(Color(0xDD142638)).padding(5.dp),
+                        .fillMaxWidth().background(Color(0xDD0D3025)).padding(5.dp),
                     color = Color.White, fontSize = 8.sp, textAlign = TextAlign.Center
                 )
             }
@@ -2802,7 +2802,7 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
                             runCatching { context.startActivity(intent) }.onFailure { feedback = "روبیکا نصب نیست یا امکان بازکردن آن وجود ندارد. شماره ۰۹۱۸۵۸۵۸۸۵۳ را در روبیکا جست‌وجو کنید." }
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2874B8))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF176B45))
                     ) { Text("ارسال با روبیکا", color = Color.White) }
                     Button(
                         onClick = {
