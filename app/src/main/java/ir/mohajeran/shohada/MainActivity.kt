@@ -384,14 +384,11 @@ private fun MemorialApp() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(Icons.Default.AddPhotoAlternate, contentDescription = null,
-                            modifier = Modifier.size(42.dp), tint = gold)
-                        Spacer(Modifier.height(10.dp))
-                        Text("عکس شهید", fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                        Text("🌷", fontSize = 92.sp, lineHeight = 104.sp)
+                        Spacer(Modifier.height(8.dp))
+                        Text("یاد و نام شهید گرامی",
+                            fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface)
-                        Text("محل قرارگیری تصویر اختصاصی این شهید",
-                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center)
                     }
                 }
                 OutlinedButton(onClick = { toggleFavorite(selected!!.id) }, modifier = Modifier.fillMaxWidth()) {
@@ -400,10 +397,6 @@ private fun MemorialApp() {
                     Text(if (selected!!.id in favoriteIds) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها")
                 }
                 selected!!.tags.forEach { Text(it, color = navy, fontSize = 12.sp) }
-                if (uploadedPhotoPath == null && archivalPhotoUrl(selected!!.name) == null) {
-                    MemorialArtworkTile(selected!!.name, Modifier.fillMaxWidth().height(170.dp))
-                    Text("طرح هنری یادبود است و عکس واقعی شهید محسوب نمی‌شود؛ تصویر مستند پس از تطبیق با خانواده افزوده خواهد شد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.End)
-                }
                 val info = martyrInformation(selected!!)
                 SectionCard("زندگی‌نامه و اطلاعات شهید", info)
                 if (selected!!.name == "مهدی جمعه" || selected!!.name == "مجید جمعه" ||
