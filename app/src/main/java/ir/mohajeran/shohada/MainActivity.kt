@@ -2872,6 +2872,48 @@ private fun CommunityDraftPage(navy: Color, gold: Color) {
         Card(
             Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .35f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
+                Text("ارسال در ایتا و روبیکا", color = navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("برای همراهی و تکمیل یادمان، مطالب و اسناد را به این شماره ارسال کنید:", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.End)
+                Spacer(Modifier.height(6.dp))
+                Text("۰۹۱۸۵۸۵۸۸۵۳", color = navy, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                setPackage("ir.rubika.app")
+                                putExtra(android.content.Intent.EXTRA_TEXT, "سلام، برای تکمیل یادمان شهدای مهاجران پیام می‌فرستم.")
+                            }
+                            runCatching { context.startActivity(intent) }.onFailure { feedback = "روبیکا نصب نیست یا امکان بازکردن آن وجود ندارد. شماره ۰۹۱۸۵۸۵۸۸۵۳ را در روبیکا جست‌وجو کنید." }
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2874B8))
+                    ) { Text("ارسال با روبیکا", color = Color.White) }
+                    Button(
+                        onClick = {
+                            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                setPackage("org.eitaa.messenger")
+                                putExtra(android.content.Intent.EXTRA_TEXT, "سلام، برای تکمیل یادمان شهدای مهاجران پیام می‌فرستم.")
+                            }
+                            runCatching { context.startActivity(intent) }.onFailure { feedback = "ایتا نصب نیست یا امکان بازکردن آن وجود ندارد. شماره ۰۹۱۸۵۸۵۸۸۵۳ را در ایتا جست‌وجو کنید." }
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF159A83))
+                    ) { Text("ارسال با ایتا", color = Color.White) }
+                }
+                Text("پس از بازشدن پیام‌رسان، شماره را جست‌وجو و پیام را ارسال کنید.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.End)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
