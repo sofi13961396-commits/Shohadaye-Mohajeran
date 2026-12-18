@@ -34,6 +34,8 @@ class MartyrCatalogTest {
         assertTrue(martyrNameDisambiguation("غلامعلی سلیمانی").contains("کمندعلی سلیمانی"))
         assertTrue(martyrNameDisambiguation("علی باقری").contains("علیرضا باقری"))
         assertTrue(martyrNameDisambiguation("یدالله زارعی").contains("رابطه برادری"))
+        assertTrue(martyrNameDisambiguation("فضلعلی نجاری").contains("فرضعلی زارعی"))
+        assertTrue(martyrNameDisambiguation("مسلم ملایی").contains("مولایی"))
         assertEquals("", martyrNameDisambiguation("احمد رشیدی"))
     }
 
