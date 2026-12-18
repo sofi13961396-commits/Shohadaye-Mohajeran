@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launcher_background">#142638</color>
+    <color name="launcher_background">#34445F</color>
     <color name="memorial_navy">#142638</color>
     <color name="memorial_gold">#C6A45B</color>
 </resources>
