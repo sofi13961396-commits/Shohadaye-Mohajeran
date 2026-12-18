@@ -12,6 +12,12 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
@@ -750,12 +756,199 @@ private fun HomeMemorialArtwork() {
 }
 
 @Composable
+private data class PrayerCity(val name: String, val latitude: Double, val longitude: Double)
+private val prayerCities = listOf(
+    PrayerCity("مهاجران (همدان)", 35.07649, 48.61612),
+    PrayerCity("همدان", 34.7918, 48.5261), PrayerCity("تهران", 35.6892, 51.3890),
+    PrayerCity("قم", 34.6416, 50.8746), PrayerCity("اراک", 34.0917, 49.6892),
+    PrayerCity("کرمانشاه", 34.3142, 47.0650), PrayerCity("سنندج", 35.3219, 46.9862),
+    PrayerCity("تبریز", 38.0962, 46.2738), PrayerCity("ارومیه", 37.5527, 45.0761),
+    PrayerCity("رشت", 37.2808, 49.5832), PrayerCity("اصفهان", 32.6546, 51.6680),
+    PrayerCity("شیراز", 29.5918, 52.5837), PrayerCity("مشهد", 36.2972, 59.6067),
+    PrayerCity("اهواز", 31.3183, 48.6706), PrayerCity("یزد", 31.8974, 54.3569),
+    PrayerCity("کرج", 35.8400, 50.9391), PrayerCity("زنجان", 36.6736, 48.4787),
+    PrayerCity("قزوین", 36.2688, 50.0041), PrayerCity("بندرعباس", 27.1832, 56.2666),
+    PrayerCity("بوشهر", 28.9234, 50.8203), PrayerCity("زاهدان", 29.4963, 60.8629),
+    PrayerCity("اردبیل", 38.2498, 48.2933), PrayerCity("گرگان", 36.8427, 54.4439),
+    PrayerCity("ساری", 36.5633, 53.0601), PrayerCity("خرم‌آباد", 33.4878, 48.3558),
+    PrayerCity("ایلام", 33.6374, 46.4227), PrayerCity("یاسوج", 30.6682, 51.5879),
+    PrayerCity("شهرکرد", 32.3256, 50.8644), PrayerCity("بیرجند", 32.8663, 59.2211),
+    PrayerCity("کاشان", 33.9850, 51.4100)
+)
+private data class PrayerTimeEntry(val label: String, val key: String, val time: String)
+
+private suspend fun loadPrayerTimes(city: PrayerCity): List<PrayerTimeEntry> =
+    withContext(Dispatchers.IO) {
+        val date = SimpleDateFormat("dd-MM-yyyy", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Asia/Tehran")
+        }.format(Date())
+        val address = "https://api.aladhan.com/v1/timings/" + date +
+            "?latitude=" + city.latitude + "&longitude=" + city.longitude + "&method=7"
+        val connection = (URL(address).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 12000
+            readTimeout = 12000
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            val response = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val timings = JSONObject(response).getJSONObject("data").getJSONObject("timings")
+            listOf(
+                "اذان صبح" to "Fajr", "طلوع آفتاب" to "Sunrise",
+                "اذان ظهر" to "Dhuhr", "اذان عصر" to "Asr",
+                "غروب آفتاب" to "Sunset", "اذان مغرب" to "Maghrib", "اذان عشا" to "Isha"
+            ).map { (label, key) ->
+                PrayerTimeEntry(label, key, timings.optString(key, "--:--").substringBefore(" "))
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+@Composable
+private fun PrayerTimesBar(navy: Color, gold: Color) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("prayer_times_settings", android.content.Context.MODE_PRIVATE) }
+    var selectedCityName by remember { mutableStateOf(prefs.getString("city", "مهاجران (همدان)") ?: "مهاجران (همدان)") }
+    val city = prayerCities.firstOrNull { it.name == selectedCityName } ?: prayerCities.first()
+    var menuExpanded by remember { mutableStateOf(false) }
+    var prayerTimes by remember { mutableStateOf<List<PrayerTimeEntry>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf(false) }
+    var refreshKey by remember { mutableIntStateOf(0) }
+    var clockTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(selectedCityName, refreshKey) {
+        loading = true
+        error = false
+        try {
+            prayerTimes = loadPrayerTimes(city)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            error = true
+        } finally {
+            loading = false
+        }
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000)
+            clockTick = System.currentTimeMillis()
+        }
+    }
+    val iranNow = SimpleDateFormat("HH:mm", Locale.US).apply {
+        timeZone = TimeZone.getTimeZone("Asia/Tehran")
+    }.format(Date(clockTick))
+    val nowMinutes = (iranNow.substringBefore(":").toIntOrNull() ?: 0) * 60 +
+        (iranNow.substringAfter(":").toIntOrNull() ?: 0)
+    val upcoming = prayerTimes.filter { it.key in setOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha") }
+        .mapNotNull { item ->
+            val h = item.time.substringBefore(":").toIntOrNull() ?: return@mapNotNull null
+            val m = item.time.substringAfter(":").toIntOrNull() ?: return@mapNotNull null
+            val minutes = h * 60 + m
+            if (minutes > nowMinutes) item to minutes else null
+        }.minByOrNull { it.second }
+    val nextPrayer = upcoming?.first ?: prayerTimes.firstOrNull { it.key == "Fajr" }
+    val remainingMinutes = upcoming?.second?.minus(nowMinutes)
+        ?: prayerTimes.firstOrNull { it.key == "Fajr" }?.time?.let { time ->
+            val h = time.substringBefore(":").toIntOrNull() ?: 0
+            val m = time.substringAfter(":").toIntOrNull() ?: 0
+            24 * 60 - nowMinutes + h * 60 + m
+        }
+    val remainingText = remainingMinutes?.let { "%02d:%02d".format(it / 60, it % 60) } ?: "--:--"
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .38f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { refreshKey++ }) {
+                    Icon(Icons.Default.Refresh, contentDescription = "به‌روزرسانی اوقات شرعی", tint = navy)
+                }
+                Spacer(Modifier.weight(1f))
+                Text("اوقات شرعی", color = navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(6.dp))
+                Icon(Icons.Default.Mosque, contentDescription = null, tint = gold)
+            }
+            Box {
+                OutlinedButton(onClick = { menuExpanded = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(selectedCityName, fontSize = 12.sp)
+                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    prayerCities.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option.name, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) },
+                            onClick = {
+                                selectedCityName = option.name
+                                prefs.edit().putString("city", option.name).apply()
+                                menuExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            if (loading && prayerTimes.isEmpty()) {
+                Text("در حال دریافت اوقات شرعی…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            } else if (error && prayerTimes.isEmpty()) {
+                Text("دریافت زمان‌ها ممکن نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+            } else {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Color(0xFF176B45),
+                    shape = RoundedCornerShape(15.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(horizontalAlignment = Alignment.Start) {
+                            Text("زمان باقی‌مانده", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
+                            Text(remainingText, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("نماز بعدی", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
+                            Text(nextPrayer?.label ?: "—", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text(nextPrayer?.time ?: "--:--", color = Color(0xFFF2D99A), fontSize = 12.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    prayerTimes.forEach { entry ->
+                        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
+                            Column(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(entry.label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, maxLines = 1)
+                                Text(entry.time, color = navy, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+            if (error && prayerTimes.isNotEmpty()) {
+                Text("اتصال برقرار نشد؛ آخرین زمان دریافت‌شده نمایش داده می‌شود.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+            }
+            Text("زمان‌ها بر اساس افق شهر انتخابی و روش محاسباتی مؤسسه ژئوفیزیک دانشگاه تهران؛ ممکن است با جدول رسمی محل اختلاف جزئی داشته باشد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
+        }
+    }
+}
+
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
+        item { PrayerTimesBar(navy, gold) }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item {
             Column(
