@@ -529,13 +529,11 @@ private fun MemorialApp() {
                         "تنظیمات" -> SettingsPage(navy, gold, darkMode, { value -> darkMode = value; settingsPrefs.edit().putBoolean("dark_mode_preference", value).apply() }, fontScale, { value -> fontScale = value; settingsPrefs.edit().putFloat("font_scale", value).apply() }, persianDigits, { value -> persianDigits = value; settingsPrefs.edit().putBoolean("persian_digits", value).apply() })
                         "تاریخچه دفاع مقدس" -> WarHistoryPage(navy, gold)
                         "گالری" -> GalleryPage(navy, gold)
-                        "خاطرات و روایت‌ها" -> CollectionHubPage("خاطرات و روایت‌ها", "روایت‌های خانواده‌ها، همرزمان و اهالی مهاجران؛ هر روایت با نام راوی، زمان ثبت و وضعیت بررسی.", listOf("خاطرات خانواده‌ها" to "روایت‌های دریافتی پس از ثبت منبع و رضایت راوی منتشر می‌شوند.", "خاطرات همرزمان" to "نام یگان، دوره حضور و ارتباط روایت با شهید باید تا حد امکان مشخص باشد.", "تاریخ شفاهی مهاجران" to "مصاحبه‌های صوتی و تصویری پس از پیاده‌سازی، بررسی و اجازه انتشار افزوده می‌شوند."), navy, gold)
                         "مناطق عملیاتی" -> CollectionHubPage("مناطق عملیاتی", "این بخش به‌تدریج با تطبیق پرونده شهدا و منابع تاریخی تکمیل می‌شود.", listOf("مناطق ذکرشده در منابع" to "نام منطقه فقط زمانی به پرونده شهید پیوند می‌خورد که منبع معتبر آن را تأیید کند.", "نقشه جغرافیایی" to "نقشه تعاملی پس از گردآوری و بازبینی داده‌های مکانی افزوده می‌شود.", "گاه‌شمار عملیات‌ها" to "گاه‌شمار موجود در بخش تاریخچه دفاع مقدس قابل مشاهده است."), navy, gold)
                         "شهدای گمنام" -> CollectionHubPage("شهدای گمنام مدفون در مهاجران", "گزارش یادواره از وجود دو شهید گمنام مدفون در مهاجران خبر می‌دهد. این بخش جدا از فهرست ۵۸ شهید نام‌دار نگهداری می‌شود.", listOf("اطلاعات یادمان" to "تعداد اعلام‌شده در گزارش محلی: دو شهید گمنام.", "مشخصات و تصاویر" to "هرگونه مشخصات، تصویر یا جزئیات تدفین فقط پس از تأیید مسئولان یادمان و سند معتبر افزوده می‌شود."), navy, gold)
                         "کتابخانه و منابع" -> ResearchLibraryPage(navy, gold)
                         "ارسال اطلاعات به مدیر" -> CommunityDraftPage(navy, gold)
                         "راهنما و حریم خصوصی" -> HelpPrivacyPage(navy, gold)
-                        "یادمان‌ها و مکان‌ها" -> PlacesMemorialsPage(navy, gold)
                         else -> AboutPage(navy, gold)
                     }
                     }
@@ -1178,9 +1176,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         }
         item { MenuCard("تقویم ایثار و مناسبت‌ها", "روزشمار شمسی و مناسبت‌های تأییدشده", Icons.Default.CalendarMonth, navy) { onNavigate("تقویم") } }
         item { MenuCard("روزشمار دفاع مقدس", "رویدادها، عملیات‌ها و جبهه‌ها", Icons.Default.History, navy) { onNavigate("تاریخچه دفاع مقدس") } }
-        item { MenuCard("روایت‌های ایثار و خاطرات", "گفته‌های خانواده‌ها و همرزمان با ذکر منبع", Icons.Default.AutoStories, navy) { onNavigate("خاطرات و روایت‌ها") } }
         item { MenuCard("جبهه‌ها و مناطق عملیاتی", "روایت حضور شهدا در جبهه‌ها", Icons.Default.Map, navy) { onNavigate("مناطق عملیاتی") } }
-        item { MenuCard("گلزارها و یادمان‌ها", "گلزار و مکان‌های تأییدشده", Icons.Default.LocationOn, navy) { onNavigate("یادمان‌ها و مکان‌ها") } }
         item { MenuCard("یادمان شهدای گمنام", "بخش مستقل شهدای گمنام مدفون در مهاجران", Icons.Default.LocalFlorist, navy) { onNavigate("شهدای گمنام") } }
         item { MenuCard("کتابخانه اسناد و منابع", "کتاب‌ها، خبرها و اسناد پژوهشی", Icons.Default.LibraryBooks, navy) { onNavigate("کتابخانه و منابع") } }
         item { MenuCard("تنظیمات یادمان", "ظاهر، نمایش و حریم خصوصی", Icons.Default.Settings, navy) { onNavigate("تنظیمات") } }
