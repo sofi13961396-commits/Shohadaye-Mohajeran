@@ -1849,7 +1849,7 @@ private fun GalleryPage(navy: Color, gold: Color) {
     ) {
         Text("گالری تصاویر شهدای مهاجران", color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(
-            "آرشیو تصویری محلی با ذکر منبع؛ تصاویر زیر از صفحه «نقطه وصل | شهدای مهاجران» شناسایی شده‌اند.",
+            "چند تصویر گردآوری‌شده از پیوندهای آرشیوی و خبری؛ توضیح هر مورد وضعیت شناسایی و محدودیت‌های استفاده را مشخص می‌کند.",
             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
             lineHeight = 21.sp, textAlign = TextAlign.End
         )
@@ -1919,8 +1919,8 @@ private fun GalleryPage(navy: Color, gold: Color) {
                     Spacer(Modifier.height(8.dp))
                     Text(photo.title, color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text(photo.note, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 17.sp)
-                    TextButton(onClick = { uriHandler.openUri(archiveUrl) }) {
-                        Text("منبع تصویر و مشاهده نسخه اصلی")
+                    TextButton(onClick = { uriHandler.openUri(photo.url) }) {
+                        Text("بازکردن فایل تصویر در میزبان اصلی")
                     }
                 }
             }
