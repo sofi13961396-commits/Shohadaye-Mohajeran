@@ -1956,7 +1956,7 @@ private fun HomeMysticalSayingCard(navy: Color, gold: Color, onOpen: () -> Unit)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = Color.White.copy(alpha = .13f), shape = RoundedCornerShape(50)) {
-                    Text("حکمت و معرفت", color = Color.White, fontSize = 10.sp,
+                    Text("یاد خدا و سلوک الی‌الله", color = Color.White, fontSize = 10.sp,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                 }
                 Spacer(Modifier.weight(1f))
@@ -1999,7 +1999,7 @@ private fun MysticalSayingPage(navy: Color, gold: Color) {
             ) {
                 Text("چراغی برای دل و جان", color = Color(0xFFE7D09A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text("کلام عرفانی روز", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                Text("هر روز، سخنی از گنجینه ادب و عرفان فارسی", color = Color.White.copy(alpha = .82f), fontSize = 11.sp)
+                Text("هر روز، سخنی از عارفان درباره پیوند با خداوند", color = Color.White.copy(alpha = .82f), fontSize = 11.sp)
                 Spacer(Modifier.height(14.dp))
                 Surface(color = Color.White.copy(alpha = .13f), shape = RoundedCornerShape(50)) {
                     Text("سخن " + (selectedIndex + 1) + " از " + mysticalSayings.size, color = Color.White,
@@ -2035,7 +2035,7 @@ private fun MysticalSayingPage(navy: Color, gold: Color) {
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
                 Text("منبع و امانت در نقل", color = navy, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Text("متن بالا از اثر معرفی‌شده نقل شده است. برداشت زیر شعر، توضیح کوتاه تدوین‌کننده برنامه است و نقل‌قول از شاعر نیست.",
+                Text("این بخش به یاد خدا، محبت و قرب الهی و راه بندگی می‌پردازد. متن نقل‌شده و توضیح تدوین‌کننده از یکدیگر جدا هستند؛ در موارد نقل غیرمستقیم، انتساب با احتیاط بیان می‌شود.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 18.sp,
                     textAlign = TextAlign.Right)
                 TextButton(onClick = {
@@ -2043,7 +2043,7 @@ private fun MysticalSayingPage(navy: Color, gold: Color) {
                         context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(saying.sourceUrl)))
                     } catch (_: Exception) { }
                 }) {
-                    Text("مشاهده متن در گنجور", color = navy)
+                    Text("مشاهده منبع نقل", color = navy)
                 }
             }
         }
