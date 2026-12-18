@@ -56,6 +56,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -940,7 +941,7 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
     }.format(Date(clockTick))
     val nowMinutes = (iranNow.substringBefore(":").toIntOrNull() ?: 0) * 60 +
         (iranNow.substringAfter(":").toIntOrNull() ?: 0)
-    val upcoming = prayerTimes.filter { it.key in setOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha") }
+    val upcoming = prayerTimes.filter { it.key in setOf("Fajr", "Dhuhr", "Maghrib", "Isha") }
         .mapNotNull { item ->
             val h = item.time.substringBefore(":").toIntOrNull() ?: return@mapNotNull null
             val m = item.time.substringAfter(":").toIntOrNull() ?: return@mapNotNull null
@@ -1142,44 +1143,6 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         item { PrayerTimesBar(navy, gold) }
         item { HomeMysticalSayingCard(navy, gold) { onNavigate("کلام عرفانی روز") } }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
-        item {
-            Column(
-                Modifier.fillMaxWidth()
-                    .background(
-                        Brush.linearGradient(listOf(Color(0xFF103A2D), Color(0xFF176B45), Color(0xFF80643A))),
-                        RoundedCornerShape(24.dp)
-                    )
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.End
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(color = Color.White.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
-                        Text("یادمان دیجیتال", color = Color(0xFFF0D99F), fontSize = 10.sp,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Icon(Icons.Default.MilitaryTech, contentDescription = null,
-                        tint = Color(0xFFE0C27B), modifier = Modifier.size(32.dp))
-                }
-                Spacer(Modifier.height(10.dp))
-                Text("به یاد ۵۸ شهید مهاجران", color = Color(0xFFE7CB88), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text("نام‌ها می‌مانند؛ روایت‌ها زنده‌اند", color = Color.White, fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.End)
-                Text("گنجینه‌ای محلی برای حفظ زندگی، ایثار و خاطرات شهدای مهاجران همدان",
-                    color = Color.White.copy(alpha = .86f), fontSize = 11.sp, lineHeight = 19.sp,
-                    textAlign = TextAlign.End)
-                Spacer(Modifier.height(14.dp))
-                Button(
-                    onClick = { onNavigate("شهدا") },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE0C27B)),
-                    shape = RoundedCornerShape(13.dp)
-                ) {
-                    Text("ورود به فهرست شهدا", color = Color(0xFF142638), fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color(0xFF142638))
-                }
-            }
-        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatCard("۵۸", "شهید", Modifier.weight(1f), navy)
@@ -1675,13 +1638,15 @@ private fun QuranPagePreview(
                             Text(
                                 verse.arabic + "  ﴿" + displayDigits(verse.ayahInSurah.toString(), persianDigits) + "﴾",
                                 modifier = Modifier.fillMaxWidth(), color = Color(0xFF172B3B),
-                                fontSize = 24.sp, lineHeight = 43.sp, textAlign = TextAlign.Right
+                                fontSize = 29.sp, lineHeight = 52.sp, textAlign = TextAlign.Right,
+                                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium
                             )
                             Spacer(Modifier.height(5.dp))
                             Text(
                                 verse.translation.ifBlank { "ترجمه این آیه در دسترس نیست." },
                                 modifier = Modifier.fillMaxWidth(), color = Color(0xFF55534D),
-                                fontSize = 15.sp, lineHeight = 27.sp, textAlign = TextAlign.Right
+                                fontSize = 16.sp, lineHeight = 30.sp, textAlign = TextAlign.Right,
+                                fontFamily = FontFamily.Serif
                             )
                             HorizontalDivider(color = Color(0xFFE6DCC7))
                         }
