@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 
 /**
@@ -333,12 +334,12 @@ private fun MemorialApp() {
         favoriteIds = if (id in favoriteIds) favoriteIds - id else favoriteIds + id
         favoritesPrefs.edit().putStringSet("ids", favoriteIds.toSet()).apply()
     }
-    // Memorial palette: deep Iranian green, warm ivory and restrained gold.
-    // The national tricolor is used only as a subtle accent, not as a busy background.
-    val navy = if (darkMode) Color(0xFFB7D7C5) else Color(0xFF174B38)
-    val gold = Color(0xFFC5A45B)
-    val cream = if (darkMode) Color(0xFF101B17) else Color(0xFFF5F3EA)
-    val surface = if (darkMode) Color(0xFF1B2A23) else Color(0xFFFFFEFA)
+    // Soft memorial palette: blush, lilac, warm ivory and restrained gold.
+    // Iranian green remains available in small memorial accents.
+    val navy = if (darkMode) Color(0xFFE7C9DD) else Color(0xFF68465F)
+    val gold = Color(0xFFB68A58)
+    val cream = if (darkMode) Color(0xFF19151C) else Color(0xFFFFF7F8)
+    val surface = if (darkMode) Color(0xFF28212B) else Color(0xFFFFFEFF)
     val pages = listOf("خانه", "شهدا", "ختم قرآن", "گالری", "درباره")
     val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.MenuBook, Icons.Default.PhotoLibrary, Icons.Default.Info)
 
@@ -349,14 +350,14 @@ private fun MemorialApp() {
             primary = navy, onPrimary = Color(0xFF10251B), secondary = gold,
             onSecondary = Color(0xFF183629), tertiary = Color(0xFFB94A43),
             onTertiary = Color.White, background = cream, surface = surface,
-            onSurface = Color(0xFFF0F2EC), surfaceVariant = Color(0xFF293B31),
-            onSurfaceVariant = Color(0xFFB9C8BE), outline = Color(0xFF53685B)
+            onSurface = Color(0xFFF4EDF3), surfaceVariant = Color(0xFF382D3B),
+            onSurfaceVariant = Color(0xFFD0C2CF), outline = Color(0xFF66566A)
         ) else lightColorScheme(
             primary = navy, onPrimary = Color.White, secondary = gold,
             onSecondary = Color(0xFF183629), tertiary = Color(0xFFB94A43),
             onTertiary = Color.White, background = cream, surface = surface,
-            onSurface = Color(0xFF26342C), surfaceVariant = Color(0xFFE7EDE5),
-            onSurfaceVariant = Color(0xFF65736A), outline = Color(0xFFD1D9CE)
+            onSurface = Color(0xFF3B303B), surfaceVariant = Color(0xFFF4E8EF),
+            onSurfaceVariant = Color(0xFF796B78), outline = Color(0xFFE5D4DF)
         ),
         shapes = Shapes(
             small = RoundedCornerShape(12.dp),
@@ -1736,6 +1737,8 @@ private fun QuranPagePreview(
 @Composable
 private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
     val context = LocalContext.current
+    val scrollState = rememberScrollState()
+    val scrollScope = rememberCoroutineScope()
     var previewPage by remember { mutableIntStateOf(0) }
     val prefs = remember { context.getSharedPreferences("quran_khatm_local", android.content.Context.MODE_PRIVATE) }
     var reader by remember { mutableStateOf("") }
@@ -1761,7 +1764,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
         }
     }.joinToString("").take(3)
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp), horizontalAlignment = Alignment.End) {
         Text("ختم قرآن کریم", color = navy, fontSize = 23.sp, fontWeight = FontWeight.Bold)
         Text("سهمی از تلاوت؛ با ثبت بازه صفحات، پوشش واقعی قرآن محاسبه می‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
@@ -1795,6 +1798,10 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
         var openSurah by remember { mutableIntStateOf(1) }
         val surahs = listOf("فاتحه","بقره","آل‌عمران","نساء","مائده","انعام","اعراف","انفال","توبه","یونس","هود","یوسف","رعد","ابراهیم","حجر","نحل","اسراء","کهف","مریم","طه","انبیاء","حج","مؤمنون","نور","فرقان","شعراء","نمل","قصص","عنکبوت","روم","لقمان","سجده","احزاب","سبأ","فاطر","یس","صافات","ص","زمر","غافر","فصلت","شوری","زخرف","دخان","جاثیه","احقاف","محمد","فتح","حجرات","ق","ذاریات","طور","نجم","قمر","رحمن","واقعه","حدید","مجادله","حشر","ممتحنه","صف","جمعه","منافقون","تغابن","طلاق","تحریم","ملک","قلم","حاقه","معارج","نوح","جن","مزمل","مدثر","قیامت","انسان","مرسلات","نبأ","نازعات","عبس","تکویر","انفطار","مطففین","انشقاق","بروج","طارق","اعلی","غاشیه","فجر","بلد","شمس","لیل","ضحی","شرح","تین","علق","قدر","بینه","زلزله","عادیات","قارعه","تکاثر","عصر","همزه","فیل","قریش","ماعون","کوثر","کافرون","نصر","مسد","اخلاص","فلق","ناس")
         val surahStarts = listOf(1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604)
+        fun showPreview(page: Int) {
+            previewPage = page.coerceIn(1, QuranKhatmCoverage.PAGE_COUNT)
+            scrollScope.launch { scrollState.animateScrollTo(0) }
+        }
         fun saveSelectedPages(selected: Set<Int>, title: String) {
             val fresh = selected.filter { it in 1..604 && it !in coveredPages }.toSet()
             if (fresh.isEmpty()) { validationMessage = "این بخش قبلاً ثبت شده است."; return }
@@ -1814,6 +1821,15 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                 validationMessage=if(finished) "ختم کامل ثبت شد؛ همه گزینه‌ها برای دور بعد خاکستری شدند." else title+" ثبت شد." }
             else validationMessage="ذخیره‌سازی ناموفق بود."
         }
+        if (previewPage in 1..604) {
+            Spacer(Modifier.height(12.dp))
+            QuranPagePreview(
+                page = previewPage, navy = navy, gold = gold, persianDigits = persianDigits,
+                onClose = { previewPage = 0 },
+                onPrevious = { if (previewPage > 1) previewPage-- },
+                onNext = { if (previewPage < 604) previewPage++ }
+            )
+        }
         Spacer(Modifier.height(14.dp))
         Card(Modifier.fillMaxWidth(), shape=RoundedCornerShape(20.dp)) {
             Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment=Alignment.End) {
@@ -1831,7 +1847,7 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                     val starts=listOf(1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582)
                     starts.chunked(5).forEachIndexed { ri,row -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                         row.forEachIndexed { ci,from -> val n=ri*5+ci+1; val to=if(n==30)604 else starts[n]-1; val done=(from..to).all{it in coveredPages}
-                            OutlinedButton(onClick={previewPage=from;if(!done)saveSelectedPages((from..to).toSet(),"جزء $n")},modifier=Modifier.weight(1f).heightIn(min=46.dp),contentPadding=PaddingValues(1.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(done) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(done) Color.White else Color.DarkGray)) { Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(if(done) Icons.Default.CheckCircle else Icons.Default.Circle,null,Modifier.size(15.dp));Text("جزء "+displayDigits(n.toString(),persianDigits),fontSize=10.sp)} }
+                            OutlinedButton(onClick={showPreview(from);if(!done)saveSelectedPages((from..to).toSet(),"جزء $n")},modifier=Modifier.weight(1f).heightIn(min=46.dp),contentPadding=PaddingValues(1.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(done) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(done) Color.White else Color.DarkGray)) { Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(if(done) Icons.Default.CheckCircle else Icons.Default.Circle,null,Modifier.size(15.dp));Text("جزء "+displayDigits(n.toString(),persianDigits),fontSize=10.sp)} }
                         }; repeat(5-row.size){Spacer(Modifier.weight(1f))}
                     } }
                 } else {
@@ -1846,22 +1862,13 @@ private fun QuranKhatmPage(navy: Color, gold: Color, persianDigits: Boolean) {
                         }
                         if(expanded) pages.chunked(6).forEach { chunk -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                             chunk.forEach { p -> val selected=p in coveredPages
-                                OutlinedButton(onClick={previewPage=p;if(!selected)saveSelectedPages(setOf(p),"سوره $name، صفحه $p")},modifier=Modifier.weight(1f).heightIn(min=38.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(selected) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(selected) Color.White else Color.DarkGray)) { Text(displayDigits(p.toString(),persianDigits),fontSize=11.sp) }
+                                OutlinedButton(onClick={showPreview(p);if(!selected)saveSelectedPages(setOf(p),"سوره $name، صفحه $p")},modifier=Modifier.weight(1f).heightIn(min=38.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(selected) Color(0xFF28734A) else Color(0xFFE2E2E2),contentColor=if(selected) Color.White else Color.DarkGray)) { Text(displayDigits(p.toString(),persianDigits),fontSize=11.sp) }
                             }; repeat(6-chunk.size){Spacer(Modifier.weight(1f))}
                         } }
                         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
-        }
-        if (previewPage in 1..604) {
-            Spacer(Modifier.height(12.dp))
-            QuranPagePreview(
-                page = previewPage, navy = navy, gold = gold, persianDigits = persianDigits,
-                onClose = { previewPage = 0 },
-                onPrevious = { if (previewPage > 1) previewPage-- },
-                onNext = { if (previewPage < 604) previewPage++ }
-            )
         }
         if(validationMessage.isNotBlank()) Text(validationMessage,color=if(validationMessage.contains("ثبت")||validationMessage.contains("ختم")) Color(0xFF28734A) else MaterialTheme.colorScheme.error,fontSize=12.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.End)
         Spacer(Modifier.height(8.dp))
