@@ -793,8 +793,11 @@ private fun HomeMemorialArtwork() {
             Icon(Icons.Default.MilitaryTech, contentDescription = null, tint = Color(0xFFFFE2A0), modifier = Modifier.align(Alignment.CenterStart).padding(start = 24.dp).size(54.dp))
             Column(Modifier.align(Alignment.CenterEnd).padding(horizontal = 18.dp), horizontalAlignment = Alignment.End) {
                 Text("یادشان چراغ راه ماست", color = Color(0xFFFFD98A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("گنجینه یاد و خاطرات شهدای مهاجران", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("نام‌ها، روایت‌ها و خاطرات یک شهر", color = Color.White.copy(alpha = .85f), fontSize = 10.sp)
+                Spacer(Modifier.height(5.dp))
+                Text("یادمان شهدای مهاجران", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text("به یاد ۵۸ شهید سرافراز این دیار", color = Color.White.copy(alpha = .92f), fontSize = 11.sp)
+                Spacer(Modifier.height(7.dp))
+                Box(Modifier.width(118.dp).height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFFFD98A)))))
             }
         }
     }
@@ -1144,6 +1147,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
+        item { HomeMemorialArtwork() }
         item { PrayerTimesBar(navy, gold) }
         item { HomeMysticalSayingCard(navy, gold) { onNavigate("کلام عرفانی روز") } }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
