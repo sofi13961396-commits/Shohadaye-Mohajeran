@@ -857,7 +857,7 @@ private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onOpen() },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF176B45)),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
