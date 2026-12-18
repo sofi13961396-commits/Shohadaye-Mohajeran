@@ -755,7 +755,6 @@ private fun HomeMemorialArtwork() {
     }
 }
 
-@Composable
 private data class PrayerCity(val name: String, val latitude: Double, val longitude: Double)
 private val prayerCities = listOf(
     PrayerCity("مهاجران (همدان)", 35.07649, 48.61612),
