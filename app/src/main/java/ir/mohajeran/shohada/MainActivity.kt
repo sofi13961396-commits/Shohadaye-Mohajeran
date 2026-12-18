@@ -305,27 +305,6 @@ private fun MemorialApp() {
     BackHandler(enabled = selected != null || page != "خانه") { if (selected != null) selected = null else returnToPreviousPage() }
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
-    val photoPrefs = remember { context.getSharedPreferences("martyr_uploaded_photos", android.content.Context.MODE_PRIVATE) }
-    var uploadedPhotoPath by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(selected?.id) {
-        uploadedPhotoPath = selected?.let { photoPrefs.getString(it.id, null) }
-    }
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        val martyr = selected
-        if (uri != null && martyr != null) {
-            runCatching {
-                val directory = File(context.filesDir, "martyr_photos").apply { mkdirs() }
-                val destination = File(directory, "${martyr.id}.jpg")
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    FileOutputStream(destination).use { output -> input.copyTo(output) }
-                } ?: error("امکان خواندن تصویر وجود ندارد")
-                photoPrefs.edit().putString(martyr.id, destination.absolutePath).apply()
-                uploadedPhotoPath = destination.absolutePath
-            }.onFailure { error ->
-                android.widget.Toast.makeText(context, "ذخیره عکس انجام نشد: ${error.localizedMessage ?: "خطا"}", android.widget.Toast.LENGTH_LONG).show()
-            }
-        }
-    }
     val settingsPrefs = remember { context.getSharedPreferences("memorial_settings", android.content.Context.MODE_PRIVATE) }
     var darkMode by remember { mutableStateOf(settingsPrefs.getBoolean("dark_mode_preference", false)) }
     var fontScale by remember { mutableFloatStateOf(settingsPrefs.getFloat("font_scale", 1f)) }
@@ -394,29 +373,26 @@ private fun MemorialApp() {
                         Text("یاد و نامش گرامی", color = Color(0xFFD8DDE1), fontSize = 11.sp)
                     }
                 }
-                if (uploadedPhotoPath != null && File(uploadedPhotoPath!!).exists()) {
-                    Spacer(Modifier.height(12.dp))
-                    AsyncImage(
-                        model = File(uploadedPhotoPath!!),
-                        contentDescription = "عکس انتخاب‌شده برای ${selected!!.name}",
-                        modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(14.dp)),
-                        contentScale = ContentScale.Fit
-                    )
-                    Text("عکس انتخاب‌شده روی همین گوشی ذخیره شده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.End)
-                } else {
-                    archivalPhotoUrl(selected!!.name)?.let { photoUrl ->
-                        Spacer(Modifier.height(12.dp))
-                        ArchivalPhotoPreview(photoUrl, "تصویر آرشیوی ${selected!!.name}", Modifier.fillMaxWidth().height(230.dp))
-                        Text("تصویر از آرشیو محلی؛ وضعیت تطبیق نهایی و اجازه بازنشر نیازمند بررسی است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.End)
-                    }
-                }
-                OutlinedButton(
-                    onClick = { photoPicker.launch("image/*") },
-                    modifier = Modifier.fillMaxWidth()
+                Spacer(Modifier.height(12.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth().height(230.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                 ) {
-                    Icon(Icons.Default.AddPhotoAlternate, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (uploadedPhotoPath == null) "افزودن عکس از گالری" else "تغییر عکس انتخاب‌شده")
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(Icons.Default.AddPhotoAlternate, contentDescription = null,
+                            modifier = Modifier.size(42.dp), tint = gold)
+                        Spacer(Modifier.height(10.dp))
+                        Text("عکس شهید", fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface)
+                        Text("محل قرارگیری تصویر اختصاصی این شهید",
+                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center)
+                    }
                 }
                 OutlinedButton(onClick = { toggleFavorite(selected!!.id) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(if (selected!!.id in favoriteIds) Icons.Default.Star else Icons.Default.StarBorder, contentDescription = null, tint = gold)
