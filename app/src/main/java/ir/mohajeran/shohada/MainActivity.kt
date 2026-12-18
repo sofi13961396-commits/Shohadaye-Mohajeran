@@ -440,22 +440,28 @@ private fun MemorialApp() {
                     "یادداشت درباره اعتبار اطلاعات",
                     "این پرونده بر پایه فهرست یادواره و مطالب گردآوری‌شده تنظیم شده است. جزئیات فردی مانند تاریخ‌ها، محل شهادت، یگان خدمتی و خاطرات باید با اسناد خانواده، بنیاد شهید یا منابع معتبر تطبیق داده شوند. هرجا سند کافی در دسترس نبوده، از حدس‌زدن و ساختن جزئیات خودداری شده است."
                 )
-                Text(
-                    if (selected!!.name == "احمد رشیدی") "مشاهده پرونده احمد رشیدی در نوید شاهد ↗"
-                    else "جستجوی «${selected!!.name}» در نوید شاهد ↗",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.fillMaxWidth().clickable {
+                OutlinedButton(
+                    onClick = {
                         val navidUrl = if (selected!!.name == "احمد رشیدی") {
                             "https://hamedan.navideshahed.com/fa/news/528198/"
                         } else {
-                            val query = Uri.encode("site:navideshahed.com \"${selected!!.name}\"")
+                            val query = Uri.encode("site:hamedan.navideshahed.com \"${selected!!.name}\"")
                             "https://www.google.com/search?q=$query"
                         }
-                        uriHandler.openUri(navidUrl)
-                    }.padding(vertical = 8.dp)
-                )
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(navidUrl)))
+                        }.onFailure {
+                            android.widget.Toast.makeText(context, "مرورگر برای بازکردن پیوند در دسترس نیست.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (selected!!.name == "احمد رشیدی") "بازکردن پرونده در نوید شاهد همدان ↗"
+                        else "جست‌وجوی نام در نوید شاهد همدان ↗",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
                 if (selected!!.name != "احمد رشیدی") {
                     Text(
                         "نتایج فقط از دامنه نوید شاهد جستجو می‌شوند؛ پیش از استناد، نام و مشخصات فردی را با پرونده شهید تطبیق دهید.",
