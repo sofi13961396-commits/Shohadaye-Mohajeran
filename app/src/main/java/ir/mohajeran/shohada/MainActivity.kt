@@ -433,20 +433,23 @@ private fun MemorialApp() {
                 )
                 Text(
                     if (selected!!.name == "احمد رشیدی") "مشاهده پرونده احمد رشیدی در نوید شاهد ↗"
-                    else "جستجوی نام «${selected!!.name}» در بانک اطلاعات نوید شاهد ↗",
+                    else "جستجوی «${selected!!.name}» در نوید شاهد ↗",
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth().clickable {
-                        val navidUrl = if (selected!!.name == "احمد رشیدی")
+                        val navidUrl = if (selected!!.name == "احمد رشیدی") {
                             "https://hamedan.navideshahed.com/fa/news/528198/"
-                        else "https://navideshahed.com/fa/research-farsi"
+                        } else {
+                            val query = Uri.encode("site:navideshahed.com \"${selected!!.name}\"")
+                            "https://www.google.com/search?q=$query"
+                        }
                         uriHandler.openUri(navidUrl)
                     }.padding(vertical = 8.dp)
                 )
                 if (selected!!.name != "احمد رشیدی") {
                     Text(
-                        "صفحه اختصاصی این نام هنوز با مشخصات فردی تطبیق قطعی نشده است؛ صفحه رسمی جستجو باز می‌شود و باید نام همین شهید را جستجو کنید.",
+                        "نتایج فقط از دامنه نوید شاهد جستجو می‌شوند؛ پیش از استناد، نام و مشخصات فردی را با پرونده شهید تطبیق دهید.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
                         lineHeight = 16.sp,
