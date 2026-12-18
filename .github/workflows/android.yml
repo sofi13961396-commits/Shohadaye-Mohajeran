@@ -40,20 +40,20 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release-signed.apk
       - name: Upload signed release APK
         if: ${{ hashFiles('app/build/outputs/apk/release/app-release-signed.apk') != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Shohadaye-Mohajeran-${{ env.APP_VERSION }}-release-signed
           path: app/build/outputs/apk/release/app-release-signed.apk
           if-no-files-found: error
       - name: Upload unsigned release APK (fallback only)
         if: ${{ env.SHOHADA_SIGNING_ENABLED != 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Shohadaye-Mohajeran-${{ env.APP_VERSION }}-release-unsigned
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
       - name: Upload debug APK for internal testing only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Shohadaye-Mohajeran-debug-internal
           path: app/build/outputs/apk/debug/app-debug.apk
