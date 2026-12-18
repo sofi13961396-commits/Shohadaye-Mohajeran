@@ -334,12 +334,12 @@ private fun MemorialApp() {
         favoriteIds = if (id in favoriteIds) favoriteIds - id else favoriteIds + id
         favoritesPrefs.edit().putStringSet("ids", favoriteIds.toSet()).apply()
     }
-    // Soft memorial palette: blush, lilac, warm ivory and restrained gold.
-    // Iranian green remains available in small memorial accents.
-    val navy = if (darkMode) Color(0xFFE7C9DD) else Color(0xFF68465F)
-    val gold = Color(0xFFB68A58)
-    val cream = if (darkMode) Color(0xFF19151C) else Color(0xFFFFF7F8)
-    val surface = if (darkMode) Color(0xFF28212B) else Color(0xFFFFFEFF)
+    // Premium Iranian memorial palette: deep jade, antique gold and warm ivory.
+    // Blush and lilac remain subtle accents inside selected editorial sections.
+    val navy = if (darkMode) Color(0xFFE5D0A0) else Color(0xFF174735)
+    val gold = Color(0xFFC6A45B)
+    val cream = if (darkMode) Color(0xFF111C17) else Color(0xFFF5F1E7)
+    val surface = if (darkMode) Color(0xFF1D2B24) else Color(0xFFFFFDF7)
     val pages = listOf("خانه", "شهدا", "ختم قرآن", "گالری", "درباره")
     val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.MenuBook, Icons.Default.PhotoLibrary, Icons.Default.Info)
 
@@ -347,17 +347,17 @@ private fun MemorialApp() {
     CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * fontScale)) {
     MaterialTheme(
         colorScheme = if (darkMode) darkColorScheme(
-            primary = navy, onPrimary = Color(0xFF10251B), secondary = gold,
-            onSecondary = Color(0xFF183629), tertiary = Color(0xFFB94A43),
-            onTertiary = Color.White, background = cream, surface = surface,
-            onSurface = Color(0xFFF4EDF3), surfaceVariant = Color(0xFF382D3B),
-            onSurfaceVariant = Color(0xFFD0C2CF), outline = Color(0xFF66566A)
+            primary = navy, onPrimary = Color(0xFF14251C), secondary = gold,
+            onSecondary = Color(0xFF14251C), tertiary = Color(0xFFD58D9C),
+            onTertiary = Color(0xFF25151B), background = cream, surface = surface,
+            onSurface = Color(0xFFF4F0E6), surfaceVariant = Color(0xFF293A30),
+            onSurfaceVariant = Color(0xFFC9D2C9), outline = Color(0xFF596B5F)
         ) else lightColorScheme(
             primary = navy, onPrimary = Color.White, secondary = gold,
-            onSecondary = Color(0xFF183629), tertiary = Color(0xFFB94A43),
+            onSecondary = Color(0xFF14251C), tertiary = Color(0xFFB66C7B),
             onTertiary = Color.White, background = cream, surface = surface,
-            onSurface = Color(0xFF3B303B), surfaceVariant = Color(0xFFF4E8EF),
-            onSurfaceVariant = Color(0xFF796B78), outline = Color(0xFFE5D4DF)
+            onSurface = Color(0xFF26362D), surfaceVariant = Color(0xFFECE8DA),
+            onSurfaceVariant = Color(0xFF66736A), outline = Color(0xFFD8CFB9)
         ),
         shapes = Shapes(
             small = RoundedCornerShape(12.dp),
@@ -382,16 +382,29 @@ private fun MemorialApp() {
                 Card(
                     Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF142638)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF123B2D)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End) {
-                        Icon(Icons.Default.MilitaryTech, contentDescription = null,
-                            tint = Color(0xFFE8D19A), modifier = Modifier.size(34.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text(selected!!.name, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text(selected!!.id, color = Color(0xFFE8D19A), fontSize = 12.sp)
-                        Text("یاد و نامش گرامی", color = Color(0xFFD8DDE1), fontSize = 11.sp)
+                    Box(Modifier.fillMaxWidth().background(
+                        Brush.horizontalGradient(listOf(Color(0xFF0D3025), Color(0xFF1D6045), Color(0xFF9A7737)))
+                    )) {
+                        Icon(Icons.Default.LocalFlorist, contentDescription = null,
+                            tint = Color.White.copy(alpha = .10f), modifier = Modifier.align(Alignment.BottomStart).size(112.dp))
+                        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.End) {
+                            Surface(color = Color(0xFFC6A45B).copy(alpha = .18f), shape = RoundedCornerShape(50)) {
+                                Text("پرونده یادبود", color = Color(0xFFFFE3A0), fontSize = 10.sp,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp))
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Icon(Icons.Default.MilitaryTech, contentDescription = null,
+                                tint = Color(0xFFFFE3A0), modifier = Modifier.size(34.dp))
+                            Spacer(Modifier.height(7.dp))
+                            Text(selected!!.name, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            Text(selected!!.id, color = Color(0xFFFFE3A0), fontSize = 12.sp)
+                            Text("یاد و نامش گرامی", color = Color.White.copy(alpha = .88f), fontSize = 11.sp)
+                            Spacer(Modifier.height(9.dp))
+                            Box(Modifier.width(90.dp).height(2.dp).background(Color(0xFFE2C17A)))
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -695,18 +708,18 @@ private fun SettingsSwitch(title: String, subtitle: String, checked: Boolean, on
 private fun Header(navy: Color, gold: Color, showNavigation: Boolean, onBack: () -> Unit, onHome: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(
-            Brush.verticalGradient(listOf(Color(0xFF103A2D), Color(0xFF174B3B), Color(0xFF203A35)))
+            Brush.verticalGradient(listOf(Color(0xFF0C3024), Color(0xFF15523B), Color(0xFF1D4032)))
         ).padding(horizontal = 16.dp, vertical = 11.dp),
         horizontalAlignment = Alignment.End
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("یادمان و آرشیو دیجیتال", color = Color(0xFFE4C77F), fontSize = 10.sp, fontWeight = FontWeight.Medium)
-                Text("شهدای مهاجران", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text("گنجینه ملی ایثار و مقاومت", color = Color(0xFFE8CF91), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                Text("یادمان شهدای مهاجران", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
             }
             Surface(
-                modifier = Modifier.size(48.dp),
-                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.size(52.dp),
+                shape = CircleShape,
                 color = Color(0xFFC6A45B).copy(alpha = .16f),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45B).copy(alpha = .55f))
             ) {
@@ -779,17 +792,18 @@ private fun HomeLeadersStrip() {
 private fun HomeMemorialArtwork() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF103A2D)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0C27B).copy(alpha = .55f))
     ) {
         Box(
-            Modifier.fillMaxWidth().height(158.dp).background(
-                Brush.horizontalGradient(listOf(Color(0xFF103A2D), Color(0xFF1B6047), Color(0xFF8A6A39)))
+            Modifier.fillMaxWidth().height(184.dp).background(
+                Brush.horizontalGradient(listOf(Color(0xFF0B3024), Color(0xFF176044), Color(0xFF9A7737)))
             )
         ) {
-            Icon(Icons.Default.Forest, contentDescription = null, tint = Color.White.copy(alpha = .14f), modifier = Modifier.align(Alignment.BottomStart).size(130.dp))
-            Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color(0xFFE6C47A).copy(alpha = .30f), modifier = Modifier.align(Alignment.BottomEnd).size(92.dp))
+            Icon(Icons.Default.Forest, contentDescription = null, tint = Color.White.copy(alpha = .12f), modifier = Modifier.align(Alignment.BottomStart).size(150.dp))
+            Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color(0xFFFFE2A0).copy(alpha = .34f), modifier = Modifier.align(Alignment.BottomEnd).size(112.dp))
             Icon(Icons.Default.MilitaryTech, contentDescription = null, tint = Color(0xFFFFE2A0), modifier = Modifier.align(Alignment.CenterStart).padding(start = 24.dp).size(54.dp))
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp)) {
                 Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF23965A)))
@@ -797,10 +811,10 @@ private fun HomeMemorialArtwork() {
                 Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFD64B45)))
             }
             Column(Modifier.align(Alignment.CenterEnd).padding(horizontal = 18.dp), horizontalAlignment = Alignment.End) {
-                Text("یادشان چراغ راه ماست", color = Color(0xFFFFD98A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(5.dp))
-                Text("یادمان شهدای مهاجران", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text("به یاد ۵۸ شهید سرافراز این دیار", color = Color.White.copy(alpha = .92f), fontSize = 11.sp)
+                Text("به نام ایران، به یاد ایثار", color = Color(0xFFFFE2A0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text("یادمان شهدای مهاجران", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                Text("۵۸ ستاره؛ یک تاریخ پرافتخار", color = Color.White.copy(alpha = .94f), fontSize = 11.sp)
                 Spacer(Modifier.height(7.dp))
                 Box(Modifier.width(118.dp).height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFFFD98A)))))
             }
@@ -1207,10 +1221,10 @@ private fun HomeTile(
 ) {
     Card(
         modifier = modifier.heightIn(min = 132.dp).clickable { onClick() },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .22f))
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .34f))
     ) {
         Column(
             Modifier.fillMaxWidth().padding(14.dp),
@@ -1221,9 +1235,10 @@ private fun HomeTile(
                 Icon(Icons.Default.ChevronLeft, contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.weight(1f))
-                Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(14.dp)) {
-                    Icon(icon, contentDescription = null, tint = Color(0xFF9A7737),
-                        modifier = Modifier.padding(10.dp).size(25.dp))
+                Surface(color = gold.copy(alpha = .17f), shape = RoundedCornerShape(15.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .32f))) {
+                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(11.dp).size(27.dp))
                 }
             }
             Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -1300,12 +1315,14 @@ private fun StatCard(number: String, label: String, modifier: Modifier, navy: Co
 private fun MenuCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, navy: Color, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45B).copy(alpha = .25f))
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFC6A45B).copy(alpha = .16f), modifier = Modifier.size(44.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFC6A45B).copy(alpha = .17f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45B).copy(alpha = .28f)), modifier = Modifier.size(46.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(icon, contentDescription = null, tint = Color(0xFF9A7737), modifier = Modifier.size(25.dp))
                 }
