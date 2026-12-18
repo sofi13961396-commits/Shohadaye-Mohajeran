@@ -20,6 +20,28 @@ class MartyrContentTest {
     }
 
     @Test
+    fun sharedSurnamesDoNotCreateUnverifiedSiblingClaims() {
+        val names = listOf(
+            "مهدی جمعه", "مجید جمعه",
+            "یدالله زارعی", "مهدی زارعی",
+            "علی اسماعیلی", "صفدر اسماعیلی"
+        )
+        names.forEach { name ->
+            val martyr = Martyr("TEST", name)
+            assertTrue(
+                "$name must not be assigned an unverified sibling relationship",
+                !martyrInformation(martyr).contains("برادر شهید")
+            )
+        }
+        listOf("یدالله زارعی", "مهدی زارعی", "فرضعلی زارعی", "نایب‌علی زارعی").forEach { name ->
+            assertTrue(
+                "$name disambiguation must not infer kinship from surname",
+                martyrNameDisambiguation(name).contains("نسبت خانوادگی")
+            )
+        }
+    }
+
+    @Test
     fun leaderQuoteIsClearlyAttributedAsGeneralStatement() {
         val martyr = Martyr("SH-001", martyrNames.first())
         val quote = martyrLeaderQuote(martyr)
