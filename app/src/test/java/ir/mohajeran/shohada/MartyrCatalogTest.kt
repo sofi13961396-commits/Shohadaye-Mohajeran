@@ -18,6 +18,13 @@ class MartyrCatalogTest {
     }
 
     @Test
+    fun searchNormalizationMatchesPersianArabicAndLatinDigits() {
+        assertEquals("martyr 123", normalizeSearchText("Martyr ۱۲۳"))
+        assertEquals("martyr 123", normalizeSearchText("Martyr ١٢٣"))
+        assertEquals("ی علی", normalizeSearchText("ي  عَلِي"))
+    }
+
+    @Test
     fun catalogPreservesKnownBoundaryEntriesAndSpecialNames() {
         assertEquals("سید جواد موسوی", martyrNames.first())
         assertEquals("مهدی جمعه", martyrNames.last())
