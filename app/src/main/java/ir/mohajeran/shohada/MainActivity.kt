@@ -898,25 +898,28 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .38f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = .30f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { refreshKey++ }) {
                     Icon(Icons.Default.Refresh, contentDescription = "به‌روزرسانی اوقات شرعی", tint = navy)
                 }
                 Spacer(Modifier.weight(1f))
-                Text("اوقات شرعی", color = navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("اوقات شرعی", color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(6.dp))
                 Icon(Icons.Default.Mosque, contentDescription = null, tint = gold)
             }
             Box {
-                OutlinedButton(onClick = { menuExpanded = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(17.dp))
-                    Spacer(Modifier.width(5.dp))
+                OutlinedButton(
+                    onClick = { menuExpanded = true },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
                     Text(selectedCityName, fontSize = 12.sp)
                     Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                 }
@@ -933,40 +936,28 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             if (loading && prayerTimes.isEmpty()) {
-                Text("در حال دریافت اوقات شرعی…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text("در حال دریافت زمان‌ها…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             } else if (error && prayerTimes.isEmpty()) {
-                Text("دریافت زمان‌ها ممکن نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                Text("دریافت زمان‌ها ممکن نشد؛ اینترنت را بررسی کنید.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
             } else {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFF176B45),
-                    shape = RoundedCornerShape(15.dp)
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(horizontalAlignment = Alignment.Start) {
-                            Text("زمان باقی‌مانده", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
-                            Text(remainingText, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(Modifier.weight(1f))
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text("نماز بعدی", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
-                            Text(nextPrayer?.label ?: "—", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                            Text(nextPrayer?.time ?: "--:--", color = Color(0xFFF2D99A), fontSize = 12.sp)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    prayerTimes.forEach { entry ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
-                            Column(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(entry.label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, maxLines = 1)
-                                Text(entry.time, color = navy, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    prayerTimes.filter { it.key in setOf("Fajr", "Sunrise", "Dhuhr", "Maghrib") }.forEach { entry ->
+                        Surface(
+                            modifier = Modifier.weight(1f, fill = false),
+                            color = Color(0xFF176B45),
+                            shape = RoundedCornerShape(11.dp)
+                        ) {
+                            Column(
+                                Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(entry.label, color = Color.White.copy(alpha = .85f), fontSize = 10.sp, maxLines = 1)
+                                Text(entry.time, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -975,17 +966,14 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
             if (error && prayerTimes.isNotEmpty()) {
                 val cachedDate = prefs.getString("times_date_${city.name}", null)
                 Text(
-                    "اتصال برقرار نشد؛ آخرین زمان ذخیره‌شده نمایش داده می‌شود" +
-                        (cachedDate?.let { " (دریافت: $it)" } ?: "") + ".",
+                    "نمایش آخرین زمان ذخیره‌شده" + (cachedDate?.let { "؛ دریافت: $it" } ?: ""),
                     color = MaterialTheme.colorScheme.error,
                     fontSize = 10.sp
                 )
             }
-            Text("زمان‌ها بر اساس افق شهر انتخابی و روش محاسباتی مؤسسه ژئوفیزیک دانشگاه تهران؛ ممکن است با جدول رسمی محل اختلاف جزئی داشته باشد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
         }
     }
 }
-
 @Composable
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(
