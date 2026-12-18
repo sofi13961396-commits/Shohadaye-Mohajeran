@@ -334,12 +334,12 @@ private fun MemorialApp() {
         favoriteIds = if (id in favoriteIds) favoriteIds - id else favoriteIds + id
         favoritesPrefs.edit().putStringSet("ids", favoriteIds.toSet()).apply()
     }
-    // Premium Iranian memorial palette: deep jade, antique gold and warm ivory.
-    // Blush and lilac remain subtle accents inside selected editorial sections.
-    val navy = if (darkMode) Color(0xFFE5D0A0) else Color(0xFF174735)
+    // 2026 editorial palette: midnight blue, champagne gold, ivory,
+    // soft sage, mist green and restrained rose/lilac accents.
+    val navy = if (darkMode) Color(0xFFE8D9B8) else Color(0xFF34445F)
     val gold = Color(0xFFC6A45B)
-    val cream = if (darkMode) Color(0xFF111C17) else Color(0xFFF5F1E7)
-    val surface = if (darkMode) Color(0xFF1D2B24) else Color(0xFFFFFDF7)
+    val cream = if (darkMode) Color(0xFF171D28) else Color(0xFFF4F3EE)
+    val surface = if (darkMode) Color(0xFF242C39) else Color(0xFFFFFEFA)
     val pages = listOf("خانه", "شهدا", "ختم قرآن", "گالری", "درباره")
     val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.MenuBook, Icons.Default.PhotoLibrary, Icons.Default.Info)
 
@@ -347,17 +347,17 @@ private fun MemorialApp() {
     CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * fontScale)) {
     MaterialTheme(
         colorScheme = if (darkMode) darkColorScheme(
-            primary = navy, onPrimary = Color(0xFF14251C), secondary = gold,
-            onSecondary = Color(0xFF14251C), tertiary = Color(0xFFD58D9C),
-            onTertiary = Color(0xFF25151B), background = cream, surface = surface,
-            onSurface = Color(0xFFF4F0E6), surfaceVariant = Color(0xFF293A30),
-            onSurfaceVariant = Color(0xFFC9D2C9), outline = Color(0xFF596B5F)
+            primary = navy, onPrimary = Color(0xFF202A3A), secondary = gold,
+            onSecondary = Color(0xFF292316), tertiary = Color(0xFFD99BA8),
+            onTertiary = Color(0xFF2D1C25), background = cream, surface = surface,
+            onSurface = Color(0xFFF4F0E8), surfaceVariant = Color(0xFF343E4D),
+            onSurfaceVariant = Color(0xFFD0D2D7), outline = Color(0xFF697486)
         ) else lightColorScheme(
             primary = navy, onPrimary = Color.White, secondary = gold,
-            onSecondary = Color(0xFF14251C), tertiary = Color(0xFFB66C7B),
+            onSecondary = Color(0xFF292316), tertiary = Color(0xFFB96F83),
             onTertiary = Color.White, background = cream, surface = surface,
-            onSurface = Color(0xFF26362D), surfaceVariant = Color(0xFFECE8DA),
-            onSurfaceVariant = Color(0xFF66736A), outline = Color(0xFFD8CFB9)
+            onSurface = Color(0xFF303847), surfaceVariant = Color(0xFFE9E9E5),
+            onSurfaceVariant = Color(0xFF687383), outline = Color(0xFFD8D6CF)
         ),
         shapes = Shapes(
             small = RoundedCornerShape(12.dp),
@@ -455,16 +455,12 @@ private fun MemorialApp() {
                     Spacer(Modifier.width(8.dp))
                     Text("اشتراک‌گذاری متن پرونده")
                 }
-                SectionCard(
-                    "یادداشت درباره اعتبار اطلاعات",
-                    "این پرونده بر پایه فهرست یادواره و مطالب گردآوری‌شده تنظیم شده است. جزئیات فردی مانند تاریخ‌ها، محل شهادت، یگان خدمتی و خاطرات باید با اسناد خانواده، بنیاد شهید یا منابع معتبر تطبیق داده شوند. هرجا سند کافی در دسترس نبوده، از حدس‌زدن و ساختن جزئیات خودداری شده است."
-                )
                 OutlinedButton(
                     onClick = {
                         val navidUrl = if (selected!!.name == "احمد رشیدی") {
                             "https://hamedan.navideshahed.com/fa/news/528198/"
                         } else {
-                            val query = Uri.encode("site:hamedan.navideshahed.com \"${selected!!.name}\"")
+                            val query = Uri.encode("site:hamedan.navideshahed.com/fa/news/ \"${selected!!.name}\" شهید مهاجران")
                             "https://www.google.com/search?q=$query"
                         }
                         runCatching {
@@ -476,18 +472,9 @@ private fun MemorialApp() {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        if (selected!!.name == "احمد رشیدی") "بازکردن پرونده در نوید شاهد همدان ↗"
-                        else "جست‌وجوی نام در نوید شاهد همدان ↗",
+                        if (selected!!.name == "احمد رشیدی") "پرونده شهید احمد رشیدی در نوید شاهد ↗"
+                        else "جست‌وجوی «" + selected!!.name + "» در نوید شاهد همدان ↗",
                         fontWeight = FontWeight.SemiBold
-                    )
-                }
-                if (selected!!.name != "احمد رشیدی") {
-                    Text(
-                        "نتایج فقط از دامنه نوید شاهد جستجو می‌شوند؛ پیش از استناد، نام و مشخصات فردی را با پرونده شهید تطبیق دهید.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 10.sp,
-                        lineHeight = 16.sp,
-                        textAlign = TextAlign.End
                     )
                 }
                 SectionCard("زندگی‌نامه و اطلاعات شهید", info)
@@ -496,9 +483,6 @@ private fun MemorialApp() {
                 }
                 SectionCard("سخن رهبر انقلاب درباره شهدا", martyrLeaderQuote(selected!!))
                 SectionCard("یادداشت یادبود؛ متن فرهنگی", martyrMemorialNote(selected!!))
-                martyrNameDisambiguation(selected!!.name).takeIf { it.isNotBlank() }?.let {
-                    SectionCard("دقت در تشابه نام‌ها", it)
-                }
                 Text(
                     "آرشیو زندگی‌نامه‌ها ↗",
                     color = MaterialTheme.colorScheme.primary,
@@ -798,20 +782,20 @@ private fun HomeMemorialArtwork() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF103A2D)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF34445F)),
         elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0C27B).copy(alpha = .55f))
     ) {
         Box(
             Modifier.fillMaxWidth().height(184.dp).background(
-                Brush.horizontalGradient(listOf(Color(0xFF0B3024), Color(0xFF176044), Color(0xFF9A7737)))
+                Brush.horizontalGradient(listOf(Color(0xFF34445F), Color(0xFF71617D), Color(0xFFB58D62)))
             )
         ) {
-            Icon(Icons.Default.Forest, contentDescription = null, tint = Color.White.copy(alpha = .12f), modifier = Modifier.align(Alignment.BottomStart).size(150.dp))
-            Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color(0xFFFFE2A0).copy(alpha = .34f), modifier = Modifier.align(Alignment.BottomEnd).size(112.dp))
+            Icon(Icons.Default.Forest, contentDescription = null, tint = Color(0xFFE7F0E9).copy(alpha = .16f), modifier = Modifier.align(Alignment.BottomStart).size(150.dp))
+            Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color(0xFFF6DDE2).copy(alpha = .40f), modifier = Modifier.align(Alignment.BottomEnd).size(112.dp))
             Icon(Icons.Default.MilitaryTech, contentDescription = null, tint = Color(0xFFFFE2A0), modifier = Modifier.align(Alignment.CenterStart).padding(start = 24.dp).size(54.dp))
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp)) {
-                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF23965A)))
+                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF9BC7A8)))
                 Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFF5F1E8)))
                 Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFD64B45)))
             }
@@ -3072,7 +3056,6 @@ private fun HelpPrivacyPage(navy: Color, gold: Color) {
         Text("راهنمای شفاف استفاده از یادمان دیجیتال شهدای مهاجران", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         Spacer(Modifier.height(12.dp))
         SectionCard("۱. جست‌وجو و مشاهده پرونده‌ها", "از بخش شهدا نام یا شناسه را جست‌وجو کنید. برچسب‌ها برای محدودکردن فهرست به سرداران شاخص، جاویدالاثرها و طلبه‌های شهید هستند.")
-        SectionCard("۲. اعتبار اطلاعات", "فهرست اولیه بر پایه گزارش یادواره تنظیم شده است. هر زندگی‌نامه، تاریخ، تصویر یا نسبت خانوادگی باید جداگانه با منبع معتبر تطبیق شود. موارد ناقص یا اختلافی قطعی معرفی نمی‌شوند.")
         SectionCard("۳. تصاویر و اسناد", "فقط تصاویر و اسنادی منتشر می‌شوند که ارتباط آن‌ها با مهاجران و صاحب اثرشان احراز شده باشد و اجازه لازم برای انتشار وجود داشته باشد. تصویر ناشناس یا ساخته‌شده با هوش مصنوعی به‌عنوان عکس واقعی شهید استفاده نمی‌شود.")
         SectionCard("۴. مشارکت و انتشار", "فرم مشارکت، پیش‌نویس متن و اسناد را روی همین گوشی نگه می‌دارد. برای ارسال، می‌توانید پیام‌رسان ایتا یا روبیکا را باز کنید و پیام را به شماره ۰۹۱۸۵۸۵۸۸۵۳ بفرستید؛ ارسال نهایی را خودتان در پیام‌رسان انجام می‌دهید. هیچ موردی بدون بررسی و تأیید مدیر عمومی نمی‌شود.")
         SectionCard("۵. حریم خصوصی", "نسخه فعلی ترجیحات برنامه را روی همین دستگاه ذخیره می‌کند. حساب کاربری، ارسال اطلاعات به سرور، همگام‌سازی ابری و پشتیبان‌گیری آنلاین هنوز راه‌اندازی نشده‌اند. اطلاعات خصوصی خانواده‌ها نباید بدون رضایت منتشر شود.")
@@ -3109,7 +3092,6 @@ private fun AboutPage(navy: Color, gold: Color) {
         Text("درباره یادمان شهدای مهاجران", color = navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         SectionCard("هدف", "حفظ و ارائه مستند زندگی، خاطرات و اسناد شهدای مرتبط با مهاجران همدان.")
-        SectionCard("روش اعتبارسنجی", "اطلاعات اختلافی بدون سند قطعی نمی‌شوند؛ منبع و میزان اطمینان هر مدرک ثبت خواهد شد.")
         SectionCard("سیاست تصاویر", "فقط عکس‌های مختص مهاجران و شهدای مرتبط با مهاجران. تصاویر نامشخص تا زمان شناسایی منتشر نمی‌شوند.")
         Text("نسخه اولیه؛ محتوا به‌تدریج با اسناد معتبر تکمیل می‌شود.", color = gold, fontSize = 12.sp)
     }
