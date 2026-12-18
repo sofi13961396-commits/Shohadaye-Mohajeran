@@ -1381,9 +1381,17 @@ internal fun displayDigits(value: String, enabled: Boolean): String {
     return value.map { char -> if (char in '0'..'9') "۰۱۲۳۴۵۶۷۸۹"[char - '0'] else char }.joinToString("")
 }
 
-private fun normalizeSearchText(value: String): String {
+internal fun normalizeSearchText(value: String): String {
     return value
         .lowercase()
+        .map { char ->
+            when (char) {
+                in '۰'..'۹' -> ('0'.code + (char.code - '۰'.code)).toChar()
+                in '٠'..'٩' -> ('0'.code + (char.code - '٠'.code)).toChar()
+                else -> char
+            }
+        }
+        .joinToString("")
         .replace('ي', 'ی')
         .replace('ى', 'ی')
         .replace('ك', 'ک')
