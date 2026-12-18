@@ -845,8 +845,8 @@ private suspend fun loadPrayerTimes(city: PrayerCity): List<PrayerTimeEntry> =
             val timings = root.getJSONObject("data").getJSONObject("timings")
             val entries = listOf(
                 "اذان صبح" to "Fajr", "طلوع آفتاب" to "Sunrise",
-                "اذان ظهر" to "Dhuhr", "اذان عصر" to "Asr",
-                "غروب آفتاب" to "Sunset", "اذان مغرب" to "Maghrib", "اذان عشا" to "Isha"
+                "اذان ظهر" to "Dhuhr", "غروب آفتاب" to "Sunset",
+                "اذان مغرب" to "Maghrib", "اذان عشا" to "Isha"
             ).map { (label, key) ->
                 PrayerTimeEntry(label, key, timings.optString(key, "").substringBefore(" ").trim())
             }
@@ -894,10 +894,12 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
                 val cached = org.json.JSONArray(cachedText)
                 (0 until cached.length()).mapNotNull { index ->
                     val item = cached.optJSONObject(index) ?: return@mapNotNull null
+                    val key = item.optString("key")
+                    if (key == "Asr") return@mapNotNull null
                     val time = item.optString("time", "")
                     if (!time.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))) return@mapNotNull null
-                    PrayerTimeEntry(item.optString("label"), item.optString("key"), time)
-                }.takeIf { it.size == 7 }
+                    PrayerTimeEntry(item.optString("label"), key, time)
+                }.takeIf { it.size == 6 }
             }.getOrNull()?.let { prayerTimes = it }
         }
         try {
