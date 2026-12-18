@@ -432,12 +432,14 @@ private fun MemorialApp() {
                 }
                 selected!!.tags.forEach { Text(it, color = navy, fontSize = 12.sp) }
                 val info = martyrInformation(selected!!)
+                val submittedDocuments = martyrSubmittedDocuments(selected!!)
                 OutlinedButton(
                     onClick = {
                         val shareText = buildString {
                             append("یادمان شهدای مهاجران همدان\n")
                             append("پرونده: ${selected!!.name} (${selected!!.id})\n\n")
                             append("زندگی‌نامه و اطلاعات:\n$info\n\n")
+                            if (submittedDocuments.isNotBlank()) append("زندگی‌نامه و اسناد ارسالی:\n$submittedDocuments\n\n")
                             append("سخن رهبر انقلاب درباره شهدا:\n${martyrLeaderQuote(selected!!)}\n\n")
                             append("یادداشت یادبود:\n${martyrMemorialNote(selected!!)}")
                         }
@@ -489,6 +491,9 @@ private fun MemorialApp() {
                     )
                 }
                 SectionCard("زندگی‌نامه و اطلاعات شهید", info)
+                if (submittedDocuments.isNotBlank()) {
+                    SectionCard("زندگی‌نامه و اسناد ارسالی", submittedDocuments)
+                }
                 SectionCard("سخن رهبر انقلاب درباره شهدا", martyrLeaderQuote(selected!!))
                 SectionCard("یادداشت یادبود؛ متن فرهنگی", martyrMemorialNote(selected!!))
                 martyrNameDisambiguation(selected!!.name).takeIf { it.isNotBlank() }?.let {
