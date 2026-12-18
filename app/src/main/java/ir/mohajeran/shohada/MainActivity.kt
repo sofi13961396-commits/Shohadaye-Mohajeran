@@ -820,12 +820,43 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
     LaunchedEffect(selectedCityName, refreshKey) {
         loading = true
         error = false
+        prayerTimes = emptyList()
         try {
-            prayerTimes = loadPrayerTimes(city)
+            val freshTimes = loadPrayerTimes(city)
+            prayerTimes = freshTimes
+            val cached = org.json.JSONArray().apply {
+                freshTimes.forEach { entry ->
+                    put(org.json.JSONObject().apply {
+                        put("label", entry.label)
+                        put("key", entry.key)
+                        put("time", entry.time)
+                    })
+                }
+            }
+            prefs.edit()
+                .putString("times_${city.name}", cached.toString())
+                .putString("times_date_${city.name}", SimpleDateFormat("dd-MM-yyyy", Locale.US).apply {
+                    timeZone = TimeZone.getTimeZone("Asia/Tehran")
+                }.format(Date()))
+                .apply()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             error = true
+            val cachedText = prefs.getString("times_${city.name}", null)
+            if (!cachedText.isNullOrBlank()) {
+                try {
+                    val cached = org.json.JSONArray(cachedText)
+                    prayerTimes = (0 until cached.length()).mapNotNull { index ->
+                        val item = cached.optJSONObject(index) ?: return@mapNotNull null
+                        val time = item.optString("time", "")
+                        if (!time.matches(Regex("\\d{2}:\\d{2}"))) return@mapNotNull null
+                        PrayerTimeEntry(item.optString("label"), item.optString("key"), time)
+                    }
+                } catch (_: Exception) {
+                    prayerTimes = emptyList()
+                }
+            }
         } finally {
             loading = false
         }
