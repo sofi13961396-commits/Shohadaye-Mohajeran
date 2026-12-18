@@ -1102,11 +1102,12 @@ private fun MartyrsPage(
                                 Text(martyrShortDescription(martyr), color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 9.sp, maxLines = 2, lineHeight = 13.sp)
                             }
-                            val photoUrl = archivalPhotoUrl(martyr.name)
-                            if (photoUrl != null) {
-                                ArchivalPhotoPreview(photoUrl, "تصویر آرشیوی ${martyr.name}", Modifier.size(66.dp))
-                            } else {
-                                MemorialArtworkTile(martyr.name, Modifier.size(66.dp))
+                            Box(
+                                Modifier.size(66.dp).clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("🌷", fontSize = 38.sp, lineHeight = 42.sp)
                             }
                         }
                     }
