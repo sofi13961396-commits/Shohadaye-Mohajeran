@@ -38,56 +38,56 @@ private data class VerifiedWarMilestone(
 
 private val verifiedWarMilestones = listOf(
     VerifiedWarMilestone(
-        "۲۲ سپتامبر ۱۹۸۰",
+        "۳۱ شهریور ۱۳۵۹",
         "آغاز جنگ ایران و عراق",
         "دانشنامه ایرانیکا آغاز جنگ را با تهاجم عراق به ایران در این تاریخ ثبت کرده است.",
-        "دانشنامه ایرانیکا، مدخل جنگ ایران و عراق",
-        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
+        "دانشنامه آزاد پارسی ویکیجو، مدخل جنگ ایران و عراق",
+        "https://wikijoo.ir/index.php/جنگ_ایران_و_عراق"
     ),
     VerifiedWarMilestone(
-        "۲۸ سپتامبر ۱۹۸۰",
+        "۶ مهر ۱۳۵۹",
         "قطعنامه ۴۷۹ شورای امنیت",
         "شورای امنیت از دو کشور خواست فوراً از ادامه استفاده از زور خودداری کنند و اختلاف را از راه مسالمت‌آمیز پیگیری کنند.",
-        "دانشنامه ایرانیکا، بخش واکنش بین‌المللی",
-        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
+        "متن فارسی قطعنامه ۴۷۹ شورای امنیت در ویکی‌نبشته",
+        "https://fa.wikisource.org/wiki/قطعنامه_۴۷۹_شورای_امنیت_سازمان_ملل_متحد"
     ),
     VerifiedWarMilestone(
-        "۲۲ مارس ۱۹۸۲",
+        "۲ فروردین ۱۳۶۱",
         "آغاز عملیات فتح‌المبین",
         "دانشنامه ایرانیکا این عملیات را در منطقه شوش و دزفول و در این تاریخ ثبت کرده است.",
-        "دانشنامه ایرانیکا، روند جنگ",
-        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
+        "منابع فارسی تاریخ دفاع مقدس",
+        "https://khakriz.roshd.ir/Operations/View/tabid/141/ArticleId/113/.html"
     ),
     VerifiedWarMilestone(
-        "۲۴ تا ۲۵ مه ۱۹۸۲",
+        "۳ خرداد ۱۳۶۱",
         "آزادسازی خرمشهر",
         "دانشنامه ایرانیکا ورود نیروهای ایرانی به خرمشهر را در این بازه زمانی ثبت می‌کند.",
-        "دانشنامه ایرانیکا، روند جنگ",
-        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
+        "منابع فارسی تاریخ دفاع مقدس",
+        "https://www.tasnimnews.ir/fa/news/1400/03/03/2508558/آنچه-باید-در-خصوص-آزادسازی-خرمشهر-بدانیم-موشن-گرافی/amp"
     ),
     VerifiedWarMilestone(
-        "فوریه ۱۹۸۶",
+        "بهمن ۱۳۶۴",
         "عملیات والفجر ۸",
         "دانشنامه ایرانیکا این عملیات و تصرف شبه‌جزیره فاو را از رویدادهای مهم این مرحله جنگ می‌داند.",
-        "دانشنامه ایرانیکا، روند جنگ",
-        "https://www.iranicaonline.org/articles/iraq-vii-iran-iraq-war/"
+        "منابع فارسی تاریخ دفاع مقدس",
+        "https://wikijoo.ir/index.php/جنگ_ایران_و_عراق"
     ),
     VerifiedWarMilestone(
-        "۲۰ ژوئیه ۱۹۸۷",
+        "۲۹ تیر ۱۳۶۶",
         "تصویب قطعنامه ۵۹۸",
         "شورای امنیت سازمان ملل قطعنامه ۵۹۸ را با هدف پایان دادن به اقدامات نظامی تصویب کرد.",
         "سازمان ملل، پیشینه گروه ناظران نظامی ایران و عراق",
-        "https://peacekeeping.un.org/sites/default/files/past/uniimogbackgr.html"
+        "https://wikijoo.ir/index.php/قطعنامه_۵۹۸_شورای_امنیت"
     ),
     VerifiedWarMilestone(
-        "۱۷ ژوئیه ۱۹۸۸",
+        "۲۶ تیر ۱۳۶۷",
         "اعلام پذیرش قطعنامه ۵۹۸ از سوی ایران",
         "بر اساس گزارش سازمان ملل، ایران پذیرش رسمی قطعنامه را در این تاریخ به دبیرکل اطلاع داد.",
         "سازمان ملل، پیشینه گروه ناظران نظامی ایران و عراق",
-        "https://peacekeeping.un.org/sites/default/files/past/uniimogbackgr.html"
+        "https://wikijoo.ir/index.php/جنگ_ایران_و_عراق"
     ),
     VerifiedWarMilestone(
-        "۲۰ اوت ۱۹۸۸",
+        "۲۹ مرداد ۱۳۶۷",
         "برقراری آتش‌بس",
         "آتش‌بس رسمی برقرار شد و گروه ناظران نظامی سازمان ملل برای نظارت بر توقف مخاصمات و عقب‌نشینی نیروها مستقر شد.",
         "سازمان ملل، UNIIMOG",
