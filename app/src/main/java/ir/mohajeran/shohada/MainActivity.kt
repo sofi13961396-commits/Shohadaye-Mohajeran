@@ -941,6 +941,7 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
     }
 }
 
+@Composable
 private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
