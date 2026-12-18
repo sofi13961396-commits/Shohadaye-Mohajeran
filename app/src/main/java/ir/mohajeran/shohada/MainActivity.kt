@@ -333,10 +333,12 @@ private fun MemorialApp() {
         favoriteIds = if (id in favoriteIds) favoriteIds - id else favoriteIds + id
         favoritesPrefs.edit().putStringSet("ids", favoriteIds.toSet()).apply()
     }
-    val navy = if (darkMode) Color(0xFFE5D6B5) else Color(0xFF142638)
-    val gold = Color(0xFFC6A45B)
-    val cream = if (darkMode) Color(0xFF101820) else Color(0xFFF7F4EC)
-    val surface = if (darkMode) Color(0xFF1B2935) else Color.White
+    // Memorial palette: deep Iranian green, warm ivory and restrained gold.
+    // The national tricolor is used only as a subtle accent, not as a busy background.
+    val navy = if (darkMode) Color(0xFFB7D7C5) else Color(0xFF174B38)
+    val gold = Color(0xFFC5A45B)
+    val cream = if (darkMode) Color(0xFF101B17) else Color(0xFFF5F3EA)
+    val surface = if (darkMode) Color(0xFF1B2A23) else Color(0xFFFFFEFA)
     val pages = listOf("خانه", "شهدا", "ختم قرآن", "گالری", "درباره")
     val icons = listOf(Icons.Default.Home, Icons.Default.Groups, Icons.Default.MenuBook, Icons.Default.PhotoLibrary, Icons.Default.Info)
 
@@ -344,15 +346,17 @@ private fun MemorialApp() {
     CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * fontScale)) {
     MaterialTheme(
         colorScheme = if (darkMode) darkColorScheme(
-            primary = navy, onPrimary = Color(0xFF142638), secondary = gold,
-            onSecondary = Color(0xFF142638), background = cream, surface = surface,
-            onSurface = Color(0xFFF2EEE5), surfaceVariant = Color(0xFF263746),
-            onSurfaceVariant = Color(0xFFB8C2C9), outline = Color(0xFF526575)
+            primary = navy, onPrimary = Color(0xFF10251B), secondary = gold,
+            onSecondary = Color(0xFF183629), tertiary = Color(0xFFB94A43),
+            onTertiary = Color.White, background = cream, surface = surface,
+            onSurface = Color(0xFFF0F2EC), surfaceVariant = Color(0xFF293B31),
+            onSurfaceVariant = Color(0xFFB9C8BE), outline = Color(0xFF53685B)
         ) else lightColorScheme(
             primary = navy, onPrimary = Color.White, secondary = gold,
-            onSecondary = Color(0xFF142638), background = cream, surface = surface,
-            onSurface = Color(0xFF202C35), surfaceVariant = Color(0xFFEDE7DA),
-            onSurfaceVariant = Color(0xFF66727B), outline = Color(0xFFD8D0C2)
+            onSecondary = Color(0xFF183629), tertiary = Color(0xFFB94A43),
+            onTertiary = Color.White, background = cream, surface = surface,
+            onSurface = Color(0xFF26342C), surfaceVariant = Color(0xFFE7EDE5),
+            onSurfaceVariant = Color(0xFF65736A), outline = Color(0xFFD1D9CE)
         ),
         shapes = Shapes(
             small = RoundedCornerShape(12.dp),
@@ -786,6 +790,11 @@ private fun HomeMemorialArtwork() {
             Icon(Icons.Default.Forest, contentDescription = null, tint = Color.White.copy(alpha = .14f), modifier = Modifier.align(Alignment.BottomStart).size(130.dp))
             Icon(Icons.Default.LocalFlorist, contentDescription = null, tint = Color(0xFFE6C47A).copy(alpha = .30f), modifier = Modifier.align(Alignment.BottomEnd).size(92.dp))
             Icon(Icons.Default.MilitaryTech, contentDescription = null, tint = Color(0xFFFFE2A0), modifier = Modifier.align(Alignment.CenterStart).padding(start = 24.dp).size(54.dp))
+            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp)) {
+                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF23965A)))
+                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFF5F1E8)))
+                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFD64B45)))
+            }
             Column(Modifier.align(Alignment.CenterEnd).padding(horizontal = 18.dp), horizontalAlignment = Alignment.End) {
                 Text("یادشان چراغ راه ماست", color = Color(0xFFFFD98A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(5.dp))
