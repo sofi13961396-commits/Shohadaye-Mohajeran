@@ -895,6 +895,13 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
             24 * 60 - nowMinutes + h * 60 + m
         }
     val remainingText = remainingMinutes?.let { "%02d:%02d".format(it / 60, it % 60) } ?: "--:--"
+    val sunriseMinutes = prayerTimes.firstOrNull { it.key == "Sunrise" }?.time?.let { time ->
+        val h = time.substringBefore(":").toIntOrNull() ?: return@let null
+        val m = time.substringAfter(":").toIntOrNull() ?: return@let null
+        h * 60 + m
+    }
+    val sunriseRemaining = sunriseMinutes?.let { if (it > nowMinutes) it - nowMinutes else 24 * 60 - nowMinutes + it }
+    val sunriseRemainingText = sunriseRemaining?.let { "%02d:%02d".format(it / 60, it % 60) } ?: "--:--"
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -959,6 +966,29 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
                                 Text(entry.label, color = Color.White.copy(alpha = .85f), fontSize = 10.sp, maxLines = 1)
                                 Text(entry.time, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                             }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(9.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Column(Modifier.padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("مانده تا اذان بعدی", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                            Text("${nextPrayer?.label ?: "اذان"} · $remainingText", color = navy, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Column(Modifier.padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("مانده تا طلوع آفتاب", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                            Text(sunriseRemainingText, color = navy, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
