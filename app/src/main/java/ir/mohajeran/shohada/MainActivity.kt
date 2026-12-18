@@ -731,6 +731,7 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
         Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item { TodayApprovedOccasionBanner(navy, gold) { onNavigate("تقویم") } }
         item {
             Column(
@@ -793,7 +794,6 @@ private fun HomePage(navy: Color, gold: Color, cream: Color, onNavigate: (String
                 HomeTile("همراهی در تکمیل یادمان", "خاطره، سند و اصلاح اطلاعات", Icons.Default.VolunteerActivism, Modifier.weight(1f), navy, gold) { onNavigate("ارسال اطلاعات به مدیر") }
             }
         }
-        item { HomeDailyVerseCard(navy, gold) { onNavigate("آیه و حدیث روز") } }
         item {
             Text("گنجینه‌های یادمان", color = navy, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
@@ -824,7 +824,7 @@ private fun HomeTile(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.heightIn(min = 124.dp).clickable { onClick() },
+        modifier = modifier.heightIn(min = 132.dp).clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
@@ -861,7 +861,10 @@ private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(18.dp),
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF0D5138), Color(0xFF176B45), Color(0xFF287A50))))
+                .padding(18.dp),
             horizontalAlignment = Alignment.End
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -889,9 +892,21 @@ private fun HomeDailyVerseCard(navy: Color, gold: Color, onOpen: () -> Unit) {
 
 @Composable
 private fun StatCard(number: String, label: String, modifier: Modifier, navy: Color) {
-    Column(modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(number, color = navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45B).copy(alpha = .20f))
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 5.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(number, color = navy, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(2.dp))
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+        }
     }
 }
 
