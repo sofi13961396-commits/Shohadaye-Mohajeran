@@ -37,7 +37,7 @@ jobs:
           git push
       - name: Build Android APK
         run: chmod +x ./gradlew && ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Shohadaye-Mohajeran-with-photos
           path: app/build/outputs/apk/debug/*.apk
