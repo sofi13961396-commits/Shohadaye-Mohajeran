@@ -861,6 +861,7 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
     var prayerTimes by remember { mutableStateOf<List<PrayerTimeEntry>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf("") }
     var cachedTimesAreToday by remember { mutableStateOf(false) }
     var refreshKey by remember { mutableIntStateOf(0) }
     var clockTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -868,7 +869,25 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
     LaunchedEffect(selectedCityName, refreshKey) {
         loading = true
         error = false
-        prayerTimes = emptyList()
+        errorMessage = ""
+        // Cache-first: show the last saved schedule immediately, even before the
+        // network request completes. This avoids an empty prayer panel on slow networks.
+        val cachedText = prefs.getString("times_${city.name}", null)
+        val today = SimpleDateFormat("dd-MM-yyyy", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Asia/Tehran")
+        }.format(Date())
+        cachedTimesAreToday = prefs.getString("times_date_${city.name}", null) == today
+        if (!cachedText.isNullOrBlank()) {
+            runCatching {
+                val cached = org.json.JSONArray(cachedText)
+                (0 until cached.length()).mapNotNull { index ->
+                    val item = cached.optJSONObject(index) ?: return@mapNotNull null
+                    val time = item.optString("time", "")
+                    if (!time.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))) return@mapNotNull null
+                    PrayerTimeEntry(item.optString("label"), item.optString("key"), time)
+                }.takeIf { it.size == 7 }
+            }.getOrNull()?.let { prayerTimes = it }
+        }
         try {
             val freshTimes = loadPrayerTimes(city)
             prayerTimes = freshTimes
@@ -884,31 +903,16 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
             }
             prefs.edit()
                 .putString("times_${city.name}", cached.toString())
-                .putString("times_date_${city.name}", SimpleDateFormat("dd-MM-yyyy", Locale.US).apply {
-                    timeZone = TimeZone.getTimeZone("Asia/Tehran")
-                }.format(Date()))
+                .putString("times_date_${city.name}", today)
                 .apply()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
             error = true
-            val cachedText = prefs.getString("times_${city.name}", null)
-            val today = SimpleDateFormat("dd-MM-yyyy", Locale.US).apply {
-                timeZone = TimeZone.getTimeZone("Asia/Tehran")
-            }.format(Date())
-            cachedTimesAreToday = prefs.getString("times_date_${city.name}", null) == today
-            if (!cachedText.isNullOrBlank()) {
-                try {
-                    val cached = org.json.JSONArray(cachedText)
-                    prayerTimes = (0 until cached.length()).mapNotNull { index ->
-                        val item = cached.optJSONObject(index) ?: return@mapNotNull null
-                        val time = item.optString("time", "")
-                        if (!time.matches(Regex("\\d{2}:\\d{2}"))) return@mapNotNull null
-                        PrayerTimeEntry(item.optString("label"), item.optString("key"), time)
-                    }
-                } catch (_: Exception) {
-                    prayerTimes = emptyList()
-                }
+            errorMessage = when (failure) {
+                is java.net.UnknownHostException -> "اتصال به سرویس اوقات شرعی برقرار نشد؛ اینترنت یا دسترسی سرویس را بررسی کنید."
+                is java.net.SocketTimeoutException -> "پاسخ سرویس اوقات شرعی دیر رسید؛ دوباره تلاش کنید."
+                else -> "دریافت آنلاین زمان‌ها ناموفق بود؛ آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود."
             }
         } finally {
             loading = false
@@ -1031,7 +1035,7 @@ private fun PrayerTimesBar(navy: Color, gold: Color) {
                 }
                 Text("در حال دریافت زمان‌های شرعی شهر انتخاب‌شده…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             } else if (error && prayerTimes.isEmpty()) {
-                Text("دریافت زمان‌ها ممکن نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp, lineHeight = 17.sp)
+                Text(errorMessage.ifBlank { "دریافت زمان‌ها ممکن نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید." }, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, lineHeight = 17.sp)
             } else {
                 val visibleTimes = prayerTimes.filter { it.key in setOf("Fajr", "Sunrise", "Dhuhr", "Maghrib") }
                 visibleTimes.chunked(2).forEach { pair ->
