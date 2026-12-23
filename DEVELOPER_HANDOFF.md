@@ -2,7 +2,7 @@
 
 ## وضعیت فعلی
 - شناسه بسته: `ir.mohajeran.shohada`
-- نسخه ثبت‌شده در Gradle: `1.0.27` (versionCode 28)
+- نسخه ثبت‌شده در Gradle: `1.0.28` (versionCode 29)
 - حداقل Android: API 23
 - compile/target SDK: 35
 - رابط کاربری: Kotlin + Jetpack Compose + Material 3
